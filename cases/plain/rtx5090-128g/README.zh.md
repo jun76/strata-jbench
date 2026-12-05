@@ -12,27 +12,27 @@
 
 | | |
 | --- | --- |
-| GPU | NVIDIA GeForce RTX 5090 (32 GB, PCIe 5.0 x16) · driver 580.178.04 / CUDA 13.0 · 功耗上限 500 W（默认 575 W） |
+| GPU | NVIDIA GeForce RTX 5090 (32 GB, PCIe 5.0 x16) · driver 580.196.07 / CUDA 13.0 · 功耗上限 500 W（默认 575 W） |
 | CPU | Intel Core i7-14700 · 20 核 / 28 线程，最高 5.4 GHz · governor powersave · PL1 65 W / PL2 219 W |
 | 内存 | 128 GB（DDR5-5600 64 GB × 2，2 通道；操作系统可见 123.2 GiB） |
 | 主板 | MSI Z790 GAMING PLUS WIFI (MS-7E06) |
 | 模型存放 | Fanxiang S880E 2TB (NVMe) |
-| OS | Ubuntu 26.10 (Linux 7.3.0-10-generic) |
-| 推理引擎 | strata 0.2.23 (build 0.1.70) · Sync-Strata 0.1.4 |
+| OS | Ubuntu 26.10 (Linux 7.3.0-11-generic) |
+| 推理引擎 | strata 0.2.27 (build 0.1.74.4) · Sync-Strata 0.1.4 |
 
 未使用 Strata 桌面应用。用 CLI <code>strata launch --no-tui</code> 在专用端口（18600）启动引擎，由 <code>scripts/bench_runner.py</code> 直接调用其 OpenAI 兼容的 HTTP API（<code>POST /v1/chat/completions</code>，流式）进行测量。只有 Tier 2 是对同一引擎运行 Strata 自带的基准测试 <code>strata bench run --suite standard-v1</code>。
 
-环境 <code>rtx5090-128g</code> · RUN_ID 2026-11-28-inkling 的记录（machine.json）
+环境 <code>rtx5090-128g</code> · RUN_ID 2026-12-05-qwen4-ling 的记录（machine.json）
 
 ## 概要
 
-- 用例: 2,417
-- 正式测量请求: 8,013
-- 引擎启动: 201
-- 预估: 40 小时
+- 用例: 2,749
+- 正式测量请求: 9,135
+- 引擎启动: 215
+- 预估: 44 小时
 - 基准模型: qwen IQ3_S （env.json 的 ref，否则为 Strata 针对此 RAM + VRAM 推荐的模型）
-- 完成: 2,344
-- 失败: 44
+- 完成: 2,577
+- 失败: 113
 
 
 ## 各 Tier 明细
@@ -40,11 +40,11 @@
 | Tier | 内容 | 模型 | 用例 | 请求 | 预估 h | 完成 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | [0](tier-0.zh.md) | 验证测量工具（基准模型 × 启动 3 次、用 Gyro-S 对照作者的数值、确认编程成果的展开） | 2 | 25 | 183 | 0.5 | 25 |
-| [1](tier-1.zh.md) | 所有模型的基础速度（decode 5 种 × temperature 3 档，prefill 4K / 32K / 128K）；支持 DFlash2 的模型的 decode 也用 DFlash2 测量 | 39 | 987 | 2,961 | 4.3 | 933 |
-| [2](tier-2.zh.md) | 官方 standard-v1（thinking xhigh，temperature 1.0），整个套件 3 次 | 36 | 540 | 1,620 | 5.3 | 540 |
-| [3](tier-3.zh.md) | 推理 effort none / high × 4 题，编程（帆船）仅 high（所有模型） | 39 | 346 | 1,038 | 12.1 | 337 |
-| [4a](tier-4a.zh.md) | 预留上下文的代价（128K / 256K / 1M 下相同的 4K 输入） | 39 | 107 | 321 | 2.3 | 105 |
-| [4b](tier-4b.zh.md) | 训练长度内的长文本（32K / 128K / 256K；基准模型、各系列最大的模型、最小的模型） | 8 | 96 | 288 | 2.5 | 88 |
+| [1](tier-1.zh.md) | 所有模型的基础速度（decode 5 种 × temperature 3 档，prefill 4K / 32K / 128K）；支持 DFlash2 的模型的 decode 也用 DFlash2 测量 | 46 | 1,113 | 3,339 | 4.8 | 1023 |
+| [2](tier-2.zh.md) | 官方 standard-v1（thinking xhigh，temperature 1.0），整个套件 3 次 | 43 | 645 | 1,935 | 6.2 | 615 |
+| [3](tier-3.zh.md) | 推理 effort none / high × 4 题，编程（帆船）仅 high（所有模型） | 46 | 409 | 1,227 | 14.5 | 382 |
+| [4a](tier-4a.zh.md) | 预留上下文的代价（128K / 256K / 1M 下相同的 4K 输入） | 46 | 121 | 363 | 2.6 | 116 |
+| [4b](tier-4b.zh.md) | 训练长度内的长文本（32K / 128K / 256K；基准模型、各系列最大的模型、最小的模型） | 10 | 120 | 360 | 3.0 | 100 |
 | [4c](tier-4c.zh.md) | 扩展范围的长文本（512K / 1M；基准模型、最小与最大的模型） | 3 | 24 | 72 | 7.7 | 24 |
 | [4d](tier-4d.zh.md) | YaRN 的影响（基准模型，相同输入只改设置） | 1 | 16 | 48 | 1.1 | 16 |
 | [5](tier-5.zh.md) | 每次只改一个启动选项（基准模型、最大与最小的模型；含自动 tune） | 3 | 276 | 828 | 4.0 | 276 |
@@ -93,6 +93,13 @@
 | Strata | inkling-2-mini | GSQ-RCO-IQ3_XXS | 10.6 | ISTA-DASLab 的量化（另一模型 Inkling-2-Mini，GSQ-RCO，Strata 列表中没有的文件） | 无记录 ([2026-11-28-inkling](../../../published/plain/rtx5090-128g/2026-11-28-inkling/models.json)) |
 | Strata | inkling-2-mini | GSQ-RCO-Q2_K_XL | 9.8 | ISTA-DASLab 的量化（另一模型 Inkling-2-Mini，GSQ-RCO，Strata 列表中没有的文件） | 无记录 ([2026-11-28-inkling](../../../published/plain/rtx5090-128g/2026-11-28-inkling/models.json)) |
 | Strata | inkling-2-mini | GSQ-RCO-IQ2_S | 9.0 | ISTA-DASLab 的量化（另一模型 Inkling-2-Mini，GSQ-RCO，Strata 列表中没有的文件） | 无记录 ([2026-11-28-inkling](../../../published/plain/rtx5090-128g/2026-11-28-inkling/models.json)) |
+| Strata | ling-3.2-air | SQ-96 | 86.8 | Strata 的量化（另一模型 Ling-3.2-Air，唯一的构建） | 无记录 ([2026-12-05-qwen4-ling](../../../published/plain/rtx5090-128g/2026-12-05-qwen4-ling/models.json)) |
+| Strata | qwen4-35b-a3b | Compact | 33.3 | Strata 的量化（另一模型 Qwen4-35B-A3B，最小，含 PLE-Q8_0 表） | [strata-engine/Qwen4-35B-A3B-Strata @ `e41f363`](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/tree/e41f3637798568c4e0f7844bf14c217bbbe0f69e) ([2026-12-05-qwen4-ling](../../../published/plain/rtx5090-128g/2026-12-05-qwen4-ling/models.json)) |
+| Strata | qwen4-35b-a3b | Balanced | 44.4 | Strata 的量化（另一模型 Qwen4-35B-A3B，中间，含 PLE-Q8_0 表） | [strata-engine/Qwen4-35B-A3B-Strata @ `e41f363`](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/tree/e41f3637798568c4e0f7844bf14c217bbbe0f69e) ([2026-12-05-qwen4-ling](../../../published/plain/rtx5090-128g/2026-12-05-qwen4-ling/models.json)) |
+| Strata | qwen4-35b-a3b | Ultra | 49.8 | Strata 的量化（另一模型 Qwen4-35B-A3B，最大，含 PLE-Q8_0 表） | [strata-engine/Qwen4-35B-A3B-Strata @ `e41f363`](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/tree/e41f3637798568c4e0f7844bf14c217bbbe0f69e) ([2026-12-05-qwen4-ling](../../../published/plain/rtx5090-128g/2026-12-05-qwen4-ling/models.json)) |
+| Strata | qwen4-35b-a3b | UD-Q4_K_XL | 36.2 | Unsloth 的量化（另一模型 Qwen4-35B-A3B，Strata 默认的 GGUF） | [unsloth/Qwen4-35B-A3B-GGUF @ `85a5118`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c) ([2026-12-05-qwen4-ling](../../../published/plain/rtx5090-128g/2026-12-05-qwen4-ling/models.json)) |
+| Strata | qwen4-35b-a3b | UD-IQ4_XS | 32.0 | Unsloth 的量化（另一模型 Qwen4-35B-A3B，面向 24 GB 显卡） | [unsloth/Qwen4-35B-A3B-GGUF @ `85a5118`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c) ([2026-12-05-qwen4-ling](../../../published/plain/rtx5090-128g/2026-12-05-qwen4-ling/models.json)) |
+| Strata | qwen4-35b-a3b | UD-IQ3_XXS | 28.7 | Unsloth 的量化（另一模型 Qwen4-35B-A3B，最小的 GGUF） | [unsloth/Qwen4-35B-A3B-GGUF @ `85a5118`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c) ([2026-12-05-qwen4-ling](../../../published/plain/rtx5090-128g/2026-12-05-qwen4-ling/models.json)) |
 
 
 ## 所有用例的共同条件

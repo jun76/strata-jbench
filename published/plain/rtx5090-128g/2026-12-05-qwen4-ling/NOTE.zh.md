@@ -1,0 +1,1 @@
+在 Strata 0.2.27（Qwen4 引擎 q4_lite 0.1.74、Ling 引擎 ling32 0.1.73）上以内置 MTP 测量 Qwen4-35B-A3B 的 6 个构建（Strata 量化 Compact、Balanced、Ultra 使用 PLE Q8_0；Unsloth 的 GGUF UD-Q4_K_XL、UD-IQ4_XS、UD-IQ3_XXS）和 Ling-3.2-Air SQ-96（Tier 1、2、3、4a、4b，332 个用例完成 233 个）。未测得的 99 个均为引擎因 GPU 内存不足而终止：Ultra 在 128K 的 43 个用例是在启动时（全部专家放入显卡后无法为 MTP 层分配内存；256K 可以启动，相应用例已测得），Ling-3.2-Air 的 56 个用例（全部）是在启动后的第一次 prefill
