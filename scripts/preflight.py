@@ -182,8 +182,8 @@ def bench_checks(steps, env_id):
               f'PL1 {have.get("pl1")} W / PL2 {have.get("pl2")} W')
     rc, out = run(['nvidia-smi', '-i', card, '--query-gpu=memory.used', '--format=csv,noheader,nounits'])
     used = int(out.split()[0]) if rc == 0 and out.strip() else None
-    check(f'GPU {card}: no other engine holds VRAM (< 4 GB used)', used is not None and used < 4000, f'{used} MiB')
-    if engine_id != 'endpoint':
+    if engine_id != 'endpoint':   # an attached engine is already running: the VRAM in use is its own, and jbench cannot tell it from another's
+        check(f'GPU {card}: no other engine holds VRAM (< 4 GB used)', used is not None and used < 4000, f'{used} MiB')
         rc, out = run(['pgrep', '-af', 'strata --serve'])
         check('no other Strata engine is running', rc != 0, out)
     chrome = shutil.which('google-chrome') or shutil.which('chromium')
