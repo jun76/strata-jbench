@@ -25,6 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
+import catalog  # noqa: E402
 import case_plan  # noqa: E402
 import envs  # noqa: E402
 import overnight  # noqa: E402
@@ -69,8 +70,10 @@ def needs_install(fam, model, card):
     return None
 
 
-PROGRESS = re.compile(r'\d+\.\d+ / (\d+\.\d+) GB \(\d+%\)')   # setup's download progress ("0.02 / 62.03 GB (0%)")
+PROGRESS = re.compile(r'(\d+\.\d+) / (\d+\.\d+) GB \(\d+%\)')   # setup's download progress ("0.02 / 62.03 GB (0%)")
 MODEL_FILE_GB = 0.1   # a download this large is a model file; a smaller one (a chat template, a tokenizer) is let through
+# A line whose count has reached the total ("1.72 / 1.72 GB (100%)") is a check of what is already there: Qwen4's GGUF
+# setup runs tools/mtp_fetch.py on every install, and it prints the finished total when the tensors are on disk.
 
 
 def outside_strata_folder(fam, model):
@@ -88,7 +91,8 @@ def run_install(args):
     out = b''
     while chunk := p.stdout.read1(65536):
         out += chunk
-        if any(float(m.group(1)) >= MODEL_FILE_GB for m in PROGRESS.finditer(out[-4096:].decode(errors='replace'))):
+        if any(float(m.group(2)) >= MODEL_FILE_GB and float(m.group(1)) < float(m.group(2))
+               for m in PROGRESS.finditer(out[-4096:].decode(errors='replace'))):
             p.terminate()
             try:
                 p.wait(30)
@@ -107,9 +111,13 @@ def install_args(fam, model, card):
         args += ['--gguf-dir', str(own_build.pinned_file(fam, model)), '--custom-label', model]
     if fam in HELPER_FAMILIES:
         args += ['--mtp', 'on']
+    elif '--mtp' in (catalog.by_family()[fam]['drafter'].get('launch') or []):
+        # a drafter of its own asked for with --mtp (Ling-3.2-Air's sidecar, catalog "drafter" "launch"): the run config
+        # keeps it forced on (ling32_mtp_mode "on"), as the runner's launch asks
+        args += ['--mtp', 'on']
     if fam in ('qwen', 'coder'):
         args += ['--experimental-speed-projection', 'off']   # as strata launch passes it
-    return args
+    return args + own_build.build_launch(fam, model)   # the build's own launch words (Qwen4's --ple q8), as the runner launches it
 
 
 def main():

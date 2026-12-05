@@ -30,6 +30,8 @@ A build:
 | `role` | One line on what it is, in Japanese (its English and Chinese are in `scripts/i18n.py` `TR`) |
 | `derivative` | `true` for a fine-tune or a pruned version: not a quantization of the original weights, so it is outside the official profile of standard-v1 and never a representative while another build is there |
 | `display` | The name on the pages where the plain name would mislead (Unsloth's sets before and after Dynamic v3.1 share names) |
+| `launch` | Launch words of the build's own, given to `strata launch` and to setup (Qwen4's `--ple q8`) |
+| `engine_has` | Words the engine's command line must name for the build, else its cases fail (`setting not applied`) |
 
 Notes on particular builds (kept here, JSON has no comments):
 
@@ -48,6 +50,20 @@ Notes on particular builds (kept here, JSON has no comments):
   layout) under the same name: here it is `SQ-20-v2`, and the SQ-20 of 0.2.22 and before is no longer a build of the
   catalog (its results are in the snapshots of the runs that measured it). The GSQ-RCO builds are ISTA-DASLab's GGUF
   files: Strata offers IQ3_S; IQ3_XXS, Q2_K_XL and IQ2_S are run as Strata's custom builds with IQ3_S's settings.
+- **Ling-3.2-Air** (Strata 0.2.25 on): its own engine program (strata-ling32), one build, SQ-96 (`.strata` v1.1).
+  The Hub holds it in two parts (`.part-aa`, `.part-ab`, joined in order into `Ling-3.2-Air-SQ-96.strata`, the file
+  Strata pins: `"parts"`). Its drafter is the MTP sidecar `Ling-3.2-Air-MTP.strata` beside it; Strata's default is
+  `--mtp auto` (the engine decides by the card's experts and the link), so the launch forces it (`--mtp on`) and the
+  runner looks for `--spec mtp` on the engine's command line (`"engine"`). Thinking is off by default in Strata;
+  every request states it.
+- **Qwen4-35B-A3B** (Strata 0.2.26 on): two kinds of build in one family, all in `<models>/qwen4-35b-a3b`. Strata's own
+  `.strata` builds (Compact, Balanced, Ultra; engine strata-q4-lite) read a PLE n-gram table beside the model: Strata
+  picks Q8_0 (21.8 GB) by itself where the RAM holds it and Q4 elsewhere, so the catalog pins it (`"launch": ["--ple",
+  "q8"]`, also given to setup) and the runner checks that the engine's command line names the table (`"engine_has"`).
+  The size is the model file and that table. Unsloth's GGUF quants (UD-Q4_K_XL, UD-IQ4_XS, UD-IQ3_XXS; the qwen4exp
+  engine) carry the table in their shard 2, the same bytes in every quant; their MTP drafter is built at install from
+  Qwen's own MTP layer. Both kinds have the MTP drafter (`--mtp on`; the engine line shows `--mtp`). Strata's builds
+  take up to 512K of context, the GGUF builds 1M (`max_context` 512K for the family).
 
 Where a property belongs to the pair of an engine and a model rather than to the model (the drafter, today), it will
 move to the engine's entry when engines get a catalog of their own.

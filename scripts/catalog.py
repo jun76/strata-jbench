@@ -25,7 +25,7 @@ LANGS = ('ja', 'en', 'zh')
 
 BASE_KEYS = {'base', 'order', 'label', 'tokenizer', 'trained_context', 'max_context', 'thinking', 'lineup', 'drafter',
              'builds'}
-BUILD_KEYS = {'family', 'model', 'size_gb', 'role', 'derivative', 'display', 'engines', 'own', 'pinned'}
+BUILD_KEYS = {'family', 'model', 'size_gb', 'role', 'derivative', 'display', 'engines', 'own', 'pinned', 'launch', 'engine_has'}
 PINNED_KEYS = {'repo', 'revision', 'file', 'bytes', 'sha256'}
 
 
@@ -64,7 +64,7 @@ def problems(found=None):
                 pin = e['pinned']
                 for k in sorted(PINNED_KEYS - set(pin)):
                     out.append(f'{name} {key}: "pinned" without "{k}"')
-                for k in sorted(set(pin) - PINNED_KEYS - {'as', 'custom'}):
+                for k in sorted(set(pin) - PINNED_KEYS - {'as', 'custom', 'parts'}):
                     out.append(f'{name} {key}: "pinned" has an unknown key "{k}"')
                 if 'own' in e or ('as' in pin and 'custom' in pin):
                     out.append(f'{name} {key}: one of "own", "pinned" with "as", "pinned" with "custom"')

@@ -24,6 +24,11 @@ OWN_DRAFTER = {f: b['drafter']['builtin'] for f, b in catalog.by_family().items(
 # What the launch adds to have that drafter on (catalog "drafter": {"launch": [...]}): Inkling-2-Mini's default since
 # 0.2.23 is "auto", a probe at the first start that turns DFlash 2 on only where it gains 1.10x, so it is asked for.
 DRAFTER_LAUNCH = {f: b['drafter'].get('launch') or [] for f, b in catalog.by_family().items() if 'builtin' in b['drafter']}
+# How the engine's command line shows that drafter (catalog "drafter": {"engine": [flag, value]}), where serve does not
+# say --draft <builtin>: Ling-3.2-Air's MTP sidecar is --mtp FILE --spec mtp (serve/ling32_kind.py, a forced --mtp on).
+# A flag alone (["--mtp"]) is enough where the value differs by build (Qwen4: the sidecar file or the GGUF build's mtp-rt).
+DRAFTER_ENGINE = {f: tuple(b['drafter'].get('engine') or ('--draft', b['drafter']['builtin']))
+                  for f, b in catalog.by_family().items() if 'builtin' in b['drafter']}
 
 
 def kill_session(sid):
@@ -96,7 +101,9 @@ class Adapter(Engine):
         has = lambda flag, value=None: flag in eng and (value is None or (eng.index(flag) + 1 < len(eng) and eng[eng.index(flag) + 1] == value))  # noqa: E731
         want = []
         a = dict(zip(args, args[1:]))   # each flag with the word after it
-        want.append(('--max-context', a.get('--context')))
+        # the context: --max-context on strata-engine and strata-inkling, --ctx on strata-ling32 (serve/ling32_kind.py),
+        # --max-ctx on strata-q4-lite (Qwen4's .strata builds: qwen4_family.STRATA_BUILD_FLAGS)
+        want.append((next((f for f in ('--max-context', '--ctx', '--max-ctx') if f in eng), '--max-context'), a.get('--context')))
         if a.get('--drafting') == 'off':
             if '--mtp' in eng or '--draft' in eng:
                 return ['--drafting off, but the engine has a drafter (--mtp / --draft)']
@@ -104,7 +111,8 @@ class Adapter(Engine):
             # its own drafter: serve adds --draft <it> only when the engine says it has one (serve/hy4_kind.py,
             # serve/inkling_kind.py), else starts without it with one log line; a case meant to measure the drafter must not
             # run without
-            want.append(('--draft', OWN_DRAFTER[a['--family']]))
+            d = DRAFTER_ENGINE[a['--family']]
+            want.append((d[0], d[1] if len(d) > 1 else None))
         if a.get('--kv'):
             want.append(('--kv', a['--kv']))
         if a.get('--parallel', '1') != '1':
@@ -174,9 +182,16 @@ class Adapter(Engine):
         # a build with files of jbench's own: a launch that ran Strata's setup writes the known model's paths back
         # (and a build the catalog pins the file of: Strata keeps an older file of the same build running where it has one)
         mine = own_build.expected_file(row['family'], row['model'])
-        if mine and f'--native {mine} ' not in part.split('\n', 1)[0] + ' ':
+        # (strata-engine and strata-inkling take the file as --native FILE, strata-ling32 as --model FILE)
+        first = part.split('\n', 1)[0] + ' '
+        if mine and f'--native {mine} ' not in first and f'--model {mine} ' not in first:
             info['error'] = f'the engine was not started on {mine} (python3 -I scripts/own_build.py)'
             info['setting_missing'] = ['own file']
+            return False
+        lacking = [w for w in own_build.engine_has(row['family'], row['model']) if w not in first]
+        if lacking:   # a build's own choice the engine line has to show (catalog "engine_has": Qwen4's PLE-Q8_0 table)
+            info['error'] = f'the engine command line does not name {", ".join(lacking)}'
+            info['setting_missing'] = lacking
             return False
         # MTP asked for but not loaded: the engine serves (with suffix drafts only), so only its log tells
         if '--drafting' in args and args[args.index('--drafting') + 1] == 'mtp' and 'draft layer loaded' not in part:

@@ -307,7 +307,7 @@ def strata_models_dir():
 
 
 # Families Strata reads from strata_models_dir() alone (it fetches them again when they are anywhere else)
-STRATA_FOLDER_ONLY = ('hy4-flash', 'inkling-2-mini')
+STRATA_FOLDER_ONLY = ('hy4-flash', 'inkling-2-mini', 'ling-3.2-air', 'qwen4-35b-a3b')
 
 
 STRATA_SOURCE = source_root(os.environ.get('STRATA_SOURCE') or Path.home() / 'Strata')

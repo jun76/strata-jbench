@@ -114,6 +114,8 @@ def pinned_state(fam, model):
     file is fetched (its finish mark, <file>.done, holds it); here the size and the mark."""
     p, f = pinned(fam, model), pinned_file(fam, model)
     fetch = f'hf download {p["repo"]} {p["file"]} --revision {p["revision"]} --local-dir DIR'
+    if p.get('parts'):   # hosted in parts (Ling-3.2-Air's SQ-96): joined in order into the one file
+        fetch = f'hf download {p["repo"]} {" ".join(p["parts"])} --revision {p["revision"]}, then cat them in order into {p["file"]}'
     if not f:
         return f'no folder recorded for it: {fetch}, then python3 -I scripts/provision.py set-models {p["custom"]["group"]} --path DIR'
     if not f.is_file():
@@ -145,6 +147,26 @@ def env(fam, model):
     return dict(os.environ, STRATA_INSTALL_DIR=str(install_dir(fam, model))) if own(fam, model) else None
 
 
+def build_entry(fam, model):
+    for base in catalog.load():
+        for e in base['builds']:
+            if (e['family'], e['model']) == (fam, model):
+                return e
+    return {}
+
+
+def build_launch(fam, model):
+    """The build's own launch words (catalog "launch"): Qwen4-35B-A3B's .strata builds pin --ple q8, the PLE table Strata
+    picks by itself where the RAM holds it, so that a launch never falls back to q4 unnoticed. install_configs passes them
+    to setup too."""
+    return list(build_entry(fam, model).get('launch') or [])
+
+
+def engine_has(fam, model):
+    """What the engine's command line must name for this build (catalog "engine_has"): the PLE-Q8_0 table above."""
+    return list(build_entry(fam, model).get('engine_has') or [])
+
+
 def launch_extra(fam, model):
     """What a strata launch of this build adds: --model-path, the file to use where it is, and --data-dir, the build's
     data folder (its pack and the link to the drafter). A launch that runs Strata's setup (any context but the one the
@@ -153,9 +175,9 @@ def launch_extra(fam, model):
     derives from the file's path, where no drafter is."""
     if custom(fam, model):   # one of Strata's custom builds: the file where it is, under the build's name
         f = pinned_file(fam, model)
-        return ['--model-path', str(f), '--custom-label', model] if f else []
+        return ['--model-path', str(f), '--custom-label', model] + build_launch(fam, model) if f else []
     f = model_file(fam, model) if own(fam, model) else None
-    return ['--model-path', str(f), '--data-dir', str(data_dir(fam, model))] if f else []
+    return (['--model-path', str(f), '--data-dir', str(data_dir(fam, model))] if f else []) + build_launch(fam, model)
 
 
 STRATA_SETTINGS = Path.home() / '.config/strata/settings.json'
