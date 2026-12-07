@@ -1,0 +1,1 @@
+Qwen4-35B-A3B Compact (with PLE Q8_0) and Unsloth's GGUF UD-IQ3_XXS with their built-in MTP on Strata 0.2.28 (the Qwen4 engine q4_lite 0.1.75.1): Tiers 1, 2, 3 and 4a, all 88 cases done. The other 4 builds were not measured on this 12 GB card

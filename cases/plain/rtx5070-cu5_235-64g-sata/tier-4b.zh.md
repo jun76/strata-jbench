@@ -4,7 +4,7 @@
 
 # Tier 4b: 训练长度内的长文本（32K / 128K / 256K；基准模型、各系列最大的模型、最小的模型）
 
-GeForce RTX 5070 · Core Ultra 5 235 · 64 GB RAM · SATA SSD · 48 个用例 / 144 个请求。其他参数（输入内容、测量内容、备注、seed、timeout、启动会话）见 [tier-4b.csv](tier-4b.csv)。
+GeForce RTX 5070 · Core Ultra 5 235 · 64 GB RAM · SATA SSD · 60 个用例 / 180 个请求。其他参数（输入内容、测量内容、备注、seed、timeout、启动会话）见 [tier-4b.csv](tier-4b.csv)。
 
 | 状态 | case id | model | context | 配置 | 启动选项（相对默认） | fixture | effort | temp | 并发 | 输入 token | 输出 cap | 次数 | 结果 | 证据 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -44,6 +44,18 @@ GeForce RTX 5070 · Core Ultra 5 235 · 64 GB RAM · SATA SSD · 48 个用例 / 
 | done | `T4b-unsloth-UD-Q2_K_XL-long-256K-q-d50` | unsloth UD-Q2_K_XL (v3.1) | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 | prefill 1830.0 / decode 67.2 / TTFT ms 7675.8 / 接受率 0.792 / 正确 3/3 | [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/cases/T4b-unsloth-UD-Q2_K_XL-long-256K-q-d50/) |
 | done | `T4b-unsloth-UD-Q2_K_XL-long-256K-q-d90` | unsloth UD-Q2_K_XL (v3.1) | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 | prefill 1834.9 / decode 66.4 / TTFT ms 7651.5 / 接受率 0.667 / 正确 2/3 | [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/cases/T4b-unsloth-UD-Q2_K_XL-long-256K-q-d90/) |
 | done | `T4b-unsloth-UD-Q2_K_XL-long-256K-q-multi` | unsloth UD-Q2_K_XL (v3.1) | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 | prefill 1826.2 / decode 76.5 / TTFT ms 7698.8 / 接受率 0.712 / 正确 3/3 | [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/cases/T4b-unsloth-UD-Q2_K_XL-long-256K-q-multi/) |
+| planned | `T4b-qwen4-35b-a3b-Ultra-long-32K-q-d10` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-qwen4-35b-a3b-Ultra-long-32K-q-d50` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-qwen4-35b-a3b-Ultra-long-32K-q-d90` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-qwen4-35b-a3b-Ultra-long-32K-q-multi` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-qwen4-35b-a3b-Ultra-long-128K-q-d10` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-128K | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-qwen4-35b-a3b-Ultra-long-128K-q-d50` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-128K | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-qwen4-35b-a3b-Ultra-long-128K-q-d90` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-128K | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-qwen4-35b-a3b-Ultra-long-128K-q-multi` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-128K | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-qwen4-35b-a3b-Ultra-long-256K-q-d10` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-qwen4-35b-a3b-Ultra-long-256K-q-d50` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-qwen4-35b-a3b-Ultra-long-256K-q-d90` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-qwen4-35b-a3b-Ultra-long-256K-q-multi` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
 | done | `T4b-gyro-Gyro-S-long-32K-q-d10` | gyro Gyro-S | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 | prefill 2339.3 / decode 130.7 / TTFT ms 14001.7 / 接受率 1.0 / 正确 3/3 | [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/cases/T4b-gyro-Gyro-S-long-32K-q-d10/) |
 | done | `T4b-gyro-Gyro-S-long-32K-q-d50` | gyro Gyro-S | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 | prefill 2035.8 / decode 126.8 / TTFT ms 4770.3 / 接受率 1.0 / 正确 3/3 | [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/cases/T4b-gyro-Gyro-S-long-32K-q-d50/) |
 | done | `T4b-gyro-Gyro-S-long-32K-q-d90` | gyro Gyro-S | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 | prefill 2040.8 / decode 128.4 / TTFT ms 4756.0 / 接受率 0.971 / 正确 3/3 | [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/cases/T4b-gyro-Gyro-S-long-32K-q-d90/) |
