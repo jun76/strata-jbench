@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import envs  # noqa: E402
+import own_build  # noqa: E402
 import publish  # noqa: E402  (scrub: ~ and <host>)
 
 ROOT = envs.ROOT
@@ -51,7 +52,7 @@ def main():
         mode = 'thorough' if '-tune-thorough-' in name else 'quick'
         info = json.loads((start / 'session.json').read_text())
         argv = info.get('argv') or []
-        fam, model = argv[argv.index('--family') + 1], argv[argv.index('--model') + 1]
+        fam, model = own_build.build_of_argv(argv)   # --model M, or a preset of jbench's own (own_build.select_args)
         f = start / 'tune-presets.json'
         if f.exists():
             made = json.loads(f.read_text())

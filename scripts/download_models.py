@@ -40,7 +40,8 @@ ORDER = [('qwen', 'Q2_0'), ('gyro', 'Gyro-S'), ('unsloth', 'UD-IQ4_XS'),
          ('hy4-flash', 'SQ-64'), ('hy4-flash', 'SQ-96'), ('hy4-flash', 'SQ-128'),
          ('inkling-2-mini', 'SQ-10'), ('inkling-2-mini', 'SQ-15'), ('inkling-2-mini', 'SQ-20'),
          ('qwen4-35b-a3b', 'Compact'), ('qwen4-35b-a3b', 'Balanced'), ('qwen4-35b-a3b', 'Ultra'),
-         ('qwen4-35b-a3b', 'UD-Q4_K_XL'), ('qwen4-35b-a3b', 'UD-IQ4_XS'), ('qwen4-35b-a3b', 'UD-IQ3_XXS')]
+         ('qwen4-35b-a3b', 'UD-Q4_K_XL'), ('qwen4-35b-a3b', 'UD-IQ4_XS'), ('qwen4-35b-a3b', 'UD-IQ3_XXS'),
+         ('qwen4-35b-a3b', 'GSQ-RCO-IQ3_S'), ('qwen4-35b-a3b', 'GSQ-RCO-IQ3_XXS'), ('qwen4-35b-a3b', 'GSQ-RCO-IQ2_S')]
 # Hy4-Flash (Strata 0.2.18 on): not in setup.py's file pins but in strata_control/hy4_family.py (FILES: bytes and SHA-256),
 # fetched from huggingface.co/strata-engine/Hy4-Flash-Strata, which Strata names at main (terminal/data/hy4-sources.json).
 # The commit is pinned here so that models.json can say which upload was measured: main on 2026-11-22.
@@ -58,11 +59,13 @@ INKLING_TOKENIZER_SHA256 = {'tokenizer.json': '7f332727f9a3f093dd452a39cc978e675
 
 # Qwen4-35B-A3B (Strata 0.2.26 on): strata_control/qwen4_family.py pins Strata's .strata builds with the files that go with them
 # (FILES) and Unsloth's GGUF quants (GGUF_QUANTS, GGUF_FILES at GGUF_REVISION). Strata names
-# huggingface.co/strata-engine/Qwen4-35B-A3B-Strata at main (terminal/data/qwen4-sources.json), pinned here at main on 2026-12-05.
+# huggingface.co/strata-engine/Qwen4-35B-A3B-Strata at main (terminal/data/qwen4-sources.json), pinned here at main on 2026-12-08
+# (0.2.29: MTP.strata replaced under the same local name, fetched by its remote name REMOTE_NAMES).
+# ISTA-DASLab's GSQ-RCO builds (0.2.29 on) are GGUF builds too: shard 1 from ISTA's repo (gguf_source), the Q8_0 PLE table from Unsloth's.
 # A .strata build takes the PLE-Q8_0 table (Strata picks q8 where the RAM holds it; the catalog pins --ple q8), the Vision shard and
 # the MTP sidecar; a GGUF build takes its shard 1, the shared shard 2 (the PLE table) and mmproj-BF16 (its drafter is built at install).
 QWEN4_REPO = 'strata-engine/Qwen4-35B-A3B-Strata'
-QWEN4_REVISION = 'e41f3637798568c4e0f7844bf14c217bbbe0f69e'
+QWEN4_REVISION = 'be0314cb8e869650794a139c336a62af475ec561'
 
 
 def build_manifest(s, source, models, chosen=None):
@@ -111,14 +114,15 @@ def build_manifest(s, source, models, chosen=None):
                 remote = h.gguf_remote(model)
                 for role in ('shard1', 'shard2', 'mmproj'):
                     name, size, sha = files_[role]
+                    repo, revision = h.gguf_source(model, role)
                     files.append({'family': family, 'model': model,
-                                  'url': f'https://huggingface.co/{h.GGUF_REPO}/resolve/{h.GGUF_REVISION}/{remote.get(role, name)}',
+                                  'url': f'https://huggingface.co/{repo}/resolve/{revision}/{remote.get(role, name)}',
                                   'path': f'{h.FAMILY}/{name}', 'bytes': size, 'sha256': sha})
             else:
                 for name in h.files_of(model, vision=True, mtp=True, ple='Q8'):
                     size, sha = h.FILES[name]
                     files.append({'family': family, 'model': model,
-                                  'url': f'https://huggingface.co/{QWEN4_REPO}/resolve/{QWEN4_REVISION}/{name}',
+                                  'url': f'https://huggingface.co/{QWEN4_REPO}/resolve/{QWEN4_REVISION}/{getattr(h, "REMOTE_NAMES", {}).get(name, name)}',
                                   'path': f'{h.FAMILY}/{name}', 'bytes': size, 'sha256': sha})
         elif family == 'nvfp4':
             for role, repo, revision, filename, size, sha in s['ready_files'](model):

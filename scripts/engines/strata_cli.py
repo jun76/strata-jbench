@@ -74,8 +74,8 @@ class Adapter(Engine):
             opts = ''
         if '<P コアの論理 CPU>' in opts:
             opts = opts.replace('<P コアの論理 CPU>', self.ctx.get('p_cores') or '')
-        fam, model = own_build.target(row['family'], row['model'])   # a build with files of jbench's own: the model Strata knows
-        args = ['strata', 'launch', '--family', fam, '--model', model, '--context', str(row['context']),
+        # --family F --model M, or a preset of jbench's own for a name two families share (own_build.select_args)
+        args = ['strata', 'launch', *own_build.select_args(row['family'], row['model']), '--context', str(row['context']),
                 '--vision', 'off', '--parallel', '1', '--tune', 'skip', '--access', 'local', '--port', str(self.port),
                 '--no-tui', '--restart', '--gpu', str(self.gpu), *own_build.launch_extra(row['family'], row['model'])]
         # The drafter is pinned to MTP: since 0.2.10, Auto picks DFlash2 for some families and MTP for others, which would

@@ -89,6 +89,53 @@ def target(fam, model):
     return fam, p.get('as') or (p.get('custom') or {}).get('base') or model
 
 
+PRESETS = Path.home() / '.config/strata/launch-presets'   # strata_cli/launch/store.py preset_dir (beside the profiles)
+
+
+def shared_name(fam, model):
+    """Another family of the catalog has a build of the same name (any letter case). Strata 0.2.29's `strata launch
+    --model M` then goes wrong two ways: it looks M up among the custom builds by name before it looks at --family
+    (cmd.py settings_from_args, custom.find: Niko1221/Strata#8781), so Qwen4's GSQ-RCO-IQ2_S became the Inkling custom
+    build jbench registered under that name on 2026-11-28; and the launch profile is named from the model and the context
+    alone, so two families' builds of one name share it and the second launch is refused (Niko1221/Strata#7911)."""
+    low = str(model).lower()
+    return any(f != fam and m.lower() == low for f, m, *_ in catalog.builds())
+
+
+def preset_name(fam, model):
+    return f'jbench-{fam}-{slug(model)}'
+
+
+def select_args(fam, model):
+    """How a launch (or a launch --plan) names the build: `--family F --model M`, or for a build whose name another family
+    shares (shared_name), a launch preset of jbench's own that holds only the family and the model (`--preset P --family
+    F`). With no --model the custom builds are not searched, and the preset's name is the launch profile's, so neither
+    collision happens. The preset is written here when it is missing or names something else; every other choice is
+    given on the command line as for any build. Strata keeps it with the app's profiles (launch-presets/)."""
+    sfam, smodel = target(fam, model)
+    if custom(fam, model) or own(fam, model) or not shared_name(fam, model):
+        return ['--family', sfam, '--model', smodel]
+    name = preset_name(fam, model)
+    path = PRESETS / f'{name}.json'
+    try:
+        have = json.loads(path.read_text())
+    except (OSError, ValueError):
+        have = {}
+    if (have.get('family'), have.get('model'), have.get('name')) != (sfam, smodel, name):
+        PRESETS.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({'schema': 'strata.launch/1', 'name': name, 'family': sfam, 'model': smodel},
+                                   indent=2) + '\n')
+    return ['--preset', name, '--family', sfam]
+
+
+def build_of_argv(argv):
+    """(family, model) of a recorded launch line, either form of select_args."""
+    if '--model' in argv:
+        return argv[argv.index('--family') + 1], argv[argv.index('--model') + 1]
+    p = argv[argv.index('--preset') + 1]
+    return next(((f, m) for f, m, *_ in catalog.builds() if preset_name(f, m) == p), (argv[argv.index('--family') + 1], None))
+
+
 def tag(fam, model):
     if custom(fam, model):
         return f'{fam}-custom-{slug(model)}'

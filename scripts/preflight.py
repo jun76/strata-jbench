@@ -115,12 +115,19 @@ def bench_checks(steps, env_id):
             ctxs = sorted({r['context'] for r in rows if (r['family'], r['model']) == (fam, model)}) \
                 if own_build.own(fam, model) else [131072]
             for ctx in ctxs:
-                rc, out = run(['strata', 'launch', '--plan', '--family', sfam, '--model', smodel, '--context', str(ctx),
+                rc, out = run(['strata', 'launch', '--plan', *own_build.select_args(fam, model), '--context', str(ctx),
                                '--vision', 'off', '--parallel', '1', '--tune', 'skip', '--port', '18600', '--drafting', 'mtp',
                                '--gpu', card, '--output', 'json', *own_build.launch_extra(fam, model)], timeout=180, cwd='/tmp',
                               env=own_build.env(fam, model))
                 try:
                     plan = json.loads(out[out.index('{'):])['plan']
+                    got = (plan.get('model') or {})
+                    if (got.get('family'), got.get('model')) != (sfam, smodel) and not own_build.custom(fam, model):
+                        # the launch would start another build than the one asked for (Niko1221/Strata#8781: a custom build
+                        # of another family with the same name was taken)
+                        bad.append(f'{fam}:{model} at {ctx}: launch resolves to {got.get("title") or got.get("family")} '
+                                   f'{got.get("model")}, not {sfam} {smodel}')
+                        continue
                     if plan['download']['gb']:
                         bad.append(f'{fam}:{model} at {ctx} would download {plan["download"]["gb"]} GB')
                 except (ValueError, KeyError) as e:
@@ -151,7 +158,7 @@ def bench_checks(steps, env_id):
         if dflash:
             fam, model = dflash[0]
             sfam, smodel = own_build.target(fam, model)
-            rc, out = run(['strata', 'launch', '--plan', '--family', sfam, '--model', smodel, '--context', '128k', '--vision', 'off',
+            rc, out = run(['strata', 'launch', '--plan', *own_build.select_args(fam, model), '--context', '128k', '--vision', 'off',
                            '--parallel', '1', '--tune', 'skip', '--port', '18600', '--drafting', 'dflash2', '--gpu', card,
                            '--output', 'json', *own_build.launch_extra(fam, model)],
                           timeout=180, cwd='/tmp', env=own_build.env(fam, model))
