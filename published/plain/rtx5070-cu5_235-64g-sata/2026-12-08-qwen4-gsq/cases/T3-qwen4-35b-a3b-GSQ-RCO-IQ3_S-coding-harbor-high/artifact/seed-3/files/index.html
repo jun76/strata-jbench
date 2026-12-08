@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Voxel Harbor - A Sailing Ship Calling at a Harbor</title>
+<style>
+  html,body{margin:0;padding:0;overflow:hidden;background:#87ceeb;}
+  #info{position:fixed;top:10px;left:12px;font-family:sans-serif;color:#fff;
+        background:rgba(0,0,0,.35);padding:6px 10px;border-radius:6px;font-size:13px;
+        pointer-events:none;}
+</style>
+</head>
+<body>
+<div id="info">🚢 Voxel Harbor — drag to orbit, scroll to zoom</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ---------- renderer / scene / camera ----------
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x87ceeb, 70, 180);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 500);
+
+// ---------- lights ----------
+scene.add(new THREE.HemisphereLight(0xbfe3f5, 0x3a6d8c, 0.85));
+const sun = new THREE.DirectionalLight(0xfff2cc, 1.0);
+sun.position.set(35, 55, 25);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -60; sun.shadow.camera.right = 60;
+sun.shadow.camera.top = 60;   sun.shadow.camera.bottom = -60;
+sun.shadow.camera.far = 200;
+sun.shadow.bias = -0.0004;
+scene.add(sun);
+
+// sun disc
+const sunDisc = new THREE.Mesh(new THREE.SphereGeometry(5, 16, 16),
+                 new THREE.MeshBasicMaterial({color:0xfff0a0}));
+sunDisc.position.set(60, 70, 40);
+scene.add(sunDisc);
+
+// ---------- helpers ----------
+const matCache = {};
+function mat(color){
+  if(!matCache[color]) matCache[color] = new THREE.MeshLambertMaterial({color});
+  return matCache[color];
+}
+// box sits ON the given base (gy is its bottom face)
+function box(gx, gy, gz, sx, sy, sz, color, parent=scene){
+  const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), mat(color));
+  m.position.set(gx, gy + sy/2, gz);
+  m.castShadow = true; m.receiveShadow = true;
+  parent.add(m);
+  return m;
+}
+
+// ---------- water (instanced, animated) ----------
+const WN = 46;
+const waterGeo = new THREE.BoxGeometry(1, 0.6, 1);
+const waterMat = new THREE.MeshLambertMaterial({color:0x2f6f9f});
+const water = new THREE.InstancedMesh(waterGeo, waterMat, WN*WN);
+water.receiveShadow = true;
+const waterPos = [];
+let wi = 0;
+for(let ix=0; ix<WN; ix++) for(let iz=0; iz<WN; iz++){
+  const x = ix - WN/2 + 0.5, z = iz - WN/2 + 0.5;
+  waterPos.push([x, z]);
+  water.setMatrixAt(wi++, new THREE.Matrix4().makeTranslation(x, -0.15, z));
+}
+scene.add(water);
+
+// ---------- land & quay ----------
+box(0, 0, 18.5, 46, 2.5, 9, 0x6f8f5e);          // land strip
+box(0, 0, 14.2, 46, 2.5, 0.6, 0x8d8d84);        // stone quay edge
+
+// pier jutting into the water
+for(let x=-6; x<=14; x++) box(x, 2.4, 10.5, 1, 0.5, 6, 0x7a5a38);
+for(let x=-6; x<=14; x+=3){
+  box(x, -0.5, 8.2,  0.8, 3.2, 0.8, 0x503category=>0); // (never runs - see fix below)
+}
+</script>
+</body>
+</html>
