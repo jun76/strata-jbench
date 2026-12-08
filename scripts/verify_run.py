@@ -13,6 +13,10 @@
    thinking (after the first character), and with several requests at once a request also waits for the others in the
    batch. Those two are counted apart, not checked, and so are the runs of a harness division (a record there is one
    harness run of many requests; the proxy keeps each request's own times in harness/seed-N/proxy.jsonl).
+   A case's numbers are the median of its requests, so a listed request fails the check only when it can reach that
+   median: when at least half of the case's checked requests are listed. One request alone outside (the engine's
+   first long prompt after a start, the conversation cache spilling to the SSD before a request: waits inside the
+   engine that its own timings leave out) is kept in the list as `one_off` and does not fail the run.
 2. Every session's launch choices are on the engine's command line (scripts/bench_runner.py not_applied); the runner
    already refuses a launch that fails this, so here it covers runs measured before that check.
 3. The presets the tuner saved in Strata's preset store during the run (tune-presets.json of each tune session): these
@@ -49,6 +53,7 @@ def runner():
 
 def timing(run_dir):
     first, rest, odd = [], [], []
+    checked = {}     # case -> requests checked
     skipped = {'thinking': 0, 'concurrent': 0, 'harness': 0}
     for f in sorted(run_dir.glob('cases/*/requests.jsonl')):
         for line in f.read_text().splitlines():
@@ -68,18 +73,25 @@ def timing(run_dir):
             a = r['ttft_ms'] - t['prompt_ms']
             b = r['total_ms'] - t['prompt_ms'] - (t.get('predicted_ms') or 0)
             first.append(a)
+            checked[r['case']] = checked.get(r['case'], 0) + 1
             rest.append(b)
             allow = LATE_MS + TOKENIZE_MS_PER_1K * ((t.get('cache_n') or 0) + (t.get('prompt_n') or 0)) / 1000
             late = lambda extra, of: extra > allow and extra > LATE_SHARE * of  # noqa: E731
             if a < EARLY_MS or late(a, r['ttft_ms']) or late(b, r['total_ms']):
                 odd.append({'case': r['case'], 'seed': r.get('seed'), 'restart': r.get('restart'),
                             'ttft_minus_prompt_ms': round(a, 1), 'total_minus_engine_ms': round(b, 1)})
+    listed = {}
+    for o in odd:
+        listed[o['case']] = listed.get(o['case'], 0) + 1
+    for o in odd:
+        o['one_off'] = 2 * listed[o['case']] < checked[o['case']]     # cannot reach the case's median
+    failing = [o for o in odd if not o['one_off']]
     q = lambda v, p: round(statistics.quantiles(v, n=100)[p - 1], 1) if len(v) > 1 else None  # noqa: E731
     return {'requests': len(first), 'not_checked': skipped,
             'ttft_minus_prompt_ms': {'median': q(first, 50), 'p99': q(first, 99), 'min': round(min(first), 1) if first else None},
             'total_minus_engine_ms': {'median': q(rest, 50), 'p99': q(rest, 99)},
-            'outside': odd[:50], 'outside_count': len(odd),
-            'ok': not odd}
+            'outside': (failing + [o for o in odd if o['one_off']])[:50], 'outside_count': len(odd),
+            'outside_in_median': len(failing), 'ok': not failing}
 
 
 def settings(run_dir):
@@ -137,7 +149,8 @@ def main():
     t = doc['timing']
     print(f'{a.run_id}: {t["requests"]} requests (not checked: {t["not_checked"]}), client - engine at the first character: median {t["ttft_minus_prompt_ms"]["median"]} ms, '
           f'p99 {t["ttft_minus_prompt_ms"]["p99"]} ms, min {t["ttft_minus_prompt_ms"]["min"]} ms; at the end: median '
-          f'{t["total_minus_engine_ms"]["median"]} ms, p99 {t["total_minus_engine_ms"]["p99"]} ms; {t["outside_count"]} outside')
+          f'{t["total_minus_engine_ms"]["median"]} ms, p99 {t["total_minus_engine_ms"]["p99"]} ms; {t["outside_count"]} outside, '
+          f'{t["outside_in_median"]} of them able to reach a case\'s median')
     print(f'  settings not on the engine command line: {len(doc["settings"]["missing"])} session(s); '
           f'tuner presets saved: {[p["name"] for p in doc["tune_presets"]]}')
     return 0 if doc['ok'] else 1
