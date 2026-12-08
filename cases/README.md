@@ -9,4 +9,4 @@
 | 環境 | id | ケース | 見積 h | 完了 | 失敗 |
 | --- | --- | ---: | ---: | ---: | ---: |
 | [GeForce RTX 5070 · Core Ultra 5 235 · 64 GB RAM · SATA SSD](plain/rtx5070-cu5_235-64g-sata/README.md) | `rtx5070-cu5_235-64g-sata` | 1,364 | 43 | 1,160 | 16 |
-| [GeForce RTX 5090 · 128 GB RAM](plain/rtx5090-128g/README.md) | `rtx5090-128g` | 2,749 | 40 | 2,577 | 113 |
+| [GeForce RTX 5090 · 128 GB RAM](plain/rtx5090-128g/README.md) | `rtx5090-128g` | 2,881 | 42 | 2,709 | 113 |
