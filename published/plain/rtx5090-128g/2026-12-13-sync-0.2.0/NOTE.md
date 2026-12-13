@@ -1,0 +1,1 @@
+Sync-Strata 0.2.0（エンジン 0.2.7）で Sync-XS・Sync-S・Sync-M・Sync-L と Melc-L（Qwen4-35B-A3B）を R10（tail skip 無効）、128K で測った（Tier 1・3・4a、145 ケース中 145 完了。Sync-L の 1 ケースはエンジンのエラー ExpertCache::fill_slot_queued で途中で止まったため取り直した）

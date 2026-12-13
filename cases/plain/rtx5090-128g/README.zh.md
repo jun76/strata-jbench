@@ -18,7 +18,7 @@
 | 主板 | MSI Z790 GAMING PLUS WIFI (MS-7E06) |
 | 模型存放 | Fanxiang S880E 2TB (NVMe) |
 | OS | Ubuntu 26.10 (Linux 7.3.0-11-generic) |
-| 推理引擎 | strata 0.2.29 (build 0.1.77) · Sync-Strata 0.1.4 |
+| 推理引擎 | strata 0.2.29 (build 0.1.77) · Sync-Strata 0.2.0 |
 
 未使用 Strata 桌面应用。用 CLI <code>strata launch --no-tui</code> 在专用端口（18600）启动引擎，由 <code>scripts/bench_runner.py</code> 直接调用其 OpenAI 兼容的 HTTP API（<code>POST /v1/chat/completions</code>，流式）进行测量。只有 Tier 2 是对同一引擎运行 Strata 自带的基准测试 <code>strata bench run --suite standard-v1</code>。
 
@@ -26,12 +26,12 @@
 
 ## 概要
 
-- 用例: 2,881
-- 正式测量请求: 9,585
-- 引擎启动: 221
-- 预估: 46 小时
+- 用例: 2,939
+- 正式测量请求: 9,759
+- 引擎启动: 225
+- 预估: 47 小时
 - 基准模型: qwen IQ3_S （env.json 的 ref，否则为 Strata 针对此 RAM + VRAM 推荐的模型）
-- 完成: 2,709
+- 完成: 2,796
 - 失败: 113
 
 
@@ -40,10 +40,10 @@
 | Tier | 内容 | 模型 | 用例 | 请求 | 预估 h | 完成 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | [0](tier-0.zh.md) | 验证测量工具（基准模型 × 启动 3 次、用 Gyro-S 对照作者的数值、确认编程成果的展开） | 2 | 25 | 183 | 0.5 | 25 |
-| [1](tier-1.zh.md) | 所有模型的基础速度（decode 5 种 × temperature 3 档，prefill 4K / 32K / 128K）；支持 DFlash2 的模型的 decode 也用 DFlash2 测量 | 49 | 1,167 | 3,501 | 5.0 | 1077 |
+| [1](tier-1.zh.md) | 所有模型的基础速度（decode 5 种 × temperature 3 档，prefill 4K / 32K / 128K）；支持 DFlash2 的模型的 decode 也用 DFlash2 测量 | 51 | 1,203 | 3,609 | 5.1 | 1131 |
 | [2](tier-2.zh.md) | 官方 standard-v1（thinking xhigh，temperature 1.0），整个套件 3 次 | 46 | 690 | 2,070 | 6.6 | 660 |
-| [3](tier-3.zh.md) | 推理 effort none / high × 4 题，编程（帆船）仅 high（所有模型） | 49 | 436 | 1,308 | 15.5 | 409 |
-| [4a](tier-4a.zh.md) | 预留上下文的代价（128K / 256K / 1M 下相同的 4K 输入） | 49 | 127 | 381 | 2.6 | 122 |
+| [3](tier-3.zh.md) | 推理 effort none / high × 4 题，编程（帆船）仅 high（所有模型） | 51 | 454 | 1,362 | 16.1 | 436 |
+| [4a](tier-4a.zh.md) | 预留上下文的代价（128K / 256K / 1M 下相同的 4K 输入） | 51 | 131 | 393 | 2.7 | 128 |
 | [4b](tier-4b.zh.md) | 训练长度内的长文本（32K / 128K / 256K；基准模型、各系列最大的模型、最小的模型） | 10 | 120 | 360 | 3.0 | 100 |
 | [4c](tier-4c.zh.md) | 扩展范围的长文本（512K / 1M；基准模型、最小与最大的模型） | 3 | 24 | 72 | 7.7 | 24 |
 | [4d](tier-4d.zh.md) | YaRN 的影响（基准模型，相同输入只改设置） | 1 | 16 | 48 | 1.1 | 16 |
@@ -80,9 +80,10 @@
 | Strata | nvfp4 | NVFP4 | 128.0 | 原始权重量化（GPTQ） | [Maximilian228/Qwen3.8-Flash-Next-NVFP4-GPTQ-Strata @ `640a1db`](https://huggingface.co/Maximilian228/Qwen3.8-Flash-Next-NVFP4-GPTQ-Strata/tree/640a1db97446ddd5e89d2b70ecd0297987192c93) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json), [2026-11-27-fix](../../../published/plain/rtx5090-128g/2026-11-27-fix/models.json)) |
 | Strata | nvfp4 | NVFP4-NVIDIA | 128.0 | 原始权重量化（RTN） | [Maximilian228/Qwen3.8-Flash-Next-NVIDIA-NVFP4-Strata @ `cca8f7f`](https://huggingface.co/Maximilian228/Qwen3.8-Flash-Next-NVIDIA-NVFP4-Strata/tree/cca8f7fee5ce0af932097340a75e06df25c4e57d) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
 | Strata | nvfp4 | NVFP4-QAD | 102.3 | 针对 FP4 重新训练的版本 | [nvidia/Qwen3.8-Flash-Next-FP4-Local @ `b9ce18a`](https://huggingface.co/nvidia/Qwen3.8-Flash-Next-FP4-Local/tree/b9ce18a6887e18c089fdea8509a33e63429a3300) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
-| Sync-Strata | sync | Sync-XS | 24.1 | Sync-Strata 的量化（适合 24 GB 及以下内存） | – |
-| Sync-Strata | sync | Sync-S | 28.1 | Sync-Strata 的量化（适合 32 GB 内存） | 无记录 (2026-11-27-sync) |
-| Sync-Strata | sync | Sync-M | 34.6 | Sync-Strata 的量化（适合 48 GB 及以上内存） | 无记录 (2026-11-27-sync) |
+| Sync-Strata | sync | Sync-XS | 24.1 | Sync-Strata 的量化（适合 24 GB 及以下内存） | 无记录 (2026-12-13-sync-0.2.0) |
+| Sync-Strata | sync | Sync-S | 28.1 | Sync-Strata 的量化（适合 32 GB 内存） | 无记录 (2026-12-13-sync-0.2.0) |
+| Sync-Strata | sync | Sync-M | 34.6 | Sync-Strata 的量化（适合 48 GB 及以上内存） | 无记录 (2026-12-13-sync-0.2.0) |
+| Sync-Strata | sync | Sync-L | 47.6 | Sync-Strata 的量化（最大，自 Sync-Strata 0.2.0 起） | 无记录 (2026-12-13-sync-0.2.0) |
 | Strata | hy4-flash | SQ-64 | 62.0 | Strata 的量化（另一模型 Hy4-Flash，面向 64 GB 内存） | [strata-engine/Hy4-Flash-Strata @ `995bac2`](https://huggingface.co/strata-engine/Hy4-Flash-Strata/tree/995bac227ab7e0d221772be641e2b5954a9fac06) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
 | Strata | hy4-flash | SQ-96 | 89.6 | Strata 的量化（另一模型 Hy4-Flash，面向 96 GB 内存） | [strata-engine/Hy4-Flash-Strata @ `995bac2`](https://huggingface.co/strata-engine/Hy4-Flash-Strata/tree/995bac227ab7e0d221772be641e2b5954a9fac06) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
 | Strata | hy4-flash | SQ-128 | 113.7 | Strata 的量化（另一模型 Hy4-Flash，面向 128 GB 内存，最接近原始权重） | [strata-engine/Hy4-Flash-Strata @ `995bac2`](https://huggingface.co/strata-engine/Hy4-Flash-Strata/tree/995bac227ab7e0d221772be641e2b5954a9fac06) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
@@ -103,6 +104,7 @@
 | Strata | qwen4-35b-a3b | GSQ-RCO-IQ3_S | 38.4 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO，3.50 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) + [unsloth/Qwen4-35B-A3B-GGUF @ `85a5118`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5090-128g/2026-12-08-qwen4-gsq/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-IQ3_XXS | 37.3 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO，3.25 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5090-128g/2026-12-08-qwen4-gsq/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-IQ2_S | 35.1 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO，2.75 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5090-128g/2026-12-08-qwen4-gsq/models.json)) |
+| Sync-Strata | melc | Melc-L | 27.0 | Sync-Strata 的量化（另一个模型 Qwen4-35B-A3B，3.0 位，自 Sync-Strata 0.2.0 起；大小为 12.9 GB 的 pack，加上只有该模型读取的 2.6 GB trunk 和 11.5 GB PLE 表） | 无记录 (2026-12-13-sync-0.2.0) |
 
 
 ## 所有用例的共同条件

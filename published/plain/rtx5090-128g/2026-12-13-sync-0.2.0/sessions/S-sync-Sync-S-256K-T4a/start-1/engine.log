@@ -1,0 +1,261 @@
+[strata] 2026-12-14 01:15:04 engine started: ~/strata-jbench/tools/engines/sync-strata/0.2.0/SyncStrata/app/engine-cuda13/bin/strata --serve --expert-cache auto --prefill auto --spec 6 --mtp-max-t 4 --spec-min-p 0.5 --max-context 262144 --kv k8v4 --resident-experts --vram-reserve-mib 640 --conversation-cache-min-free-mib 1024 --resident-budget-gib 24.0 --kv-grow --prompt-cache-spread --pcie-frac 0.7 --lookup-max-t 12 --pcie-mode dma --adapt-async 1 --expert-profile ~/strata-jbench/tools/engines/sync-strata/0.2.0/SyncStrata/app/engine/data/expert-profile-upstream.bin --pack /mnt/data/strata-jbench/models/sync-strata/sync-s-sb --adapt-min-gain 4 --native /mnt/data/strata-jbench/models/sync-strata/native-gguf/Qwen3.8-Flash-Next-Sync-common.gguf --ple-gguf /mnt/data/strata-jbench/models/sync-strata/native-gguf/Qwen3.8-Flash-Next-Sync-common.gguf --mtp /mnt/data/strata-jbench/models/sync-strata/mtp-rt --conversation-cache-mib 31488 --token-classes /tmp/strata-token-classes-1fdcb3122b2b2f49.bin --token-pieces /tmp/strata-token-pieces-e258bd5b177dd169.bin --token-marks /tmp/strata-token-marks-a78f0b2d3a31a370.bin
+strata: sm_120 (Blackwell): 18 exact speed switches on by default (STRATA_SM120_PERF=0 turns them off, as does STRATA_DEFAULTS=026; Sync's common list for every card from Ampere on: STRATA_QL_COMMON_DEFAULTS=0; a switch you set is kept): HC_UPMIX Q80_ROWS1 EXP_MODE SIDE_MIXER DEQUANT_SIDE QFUSE LFUSE PLE_COMPACT PLE_COPY_STREAM PREFILL_CPU_SHARE_NT PREFILL_NVFP4 VERIFY_DEVICE_HITS HC_UPMIX_CHECK ATTN_DAILY GR_UP75 GU_SWIGLU QSA_ROWS CPU_IQ_ALL_EXACT1
+strata generate: NVIDIA: --prefill auto may take chunks up to 32768 (STRATA_NV_CHUNK=0 keeps 8192, =16 keeps 16384)
+strata generate: memory guard: limit 123.2 GiB (source: meminfo), current 11.0 GiB, reclaimable cache credited 0.0 GiB; available 112.2 GiB (MemAvailable 112.2 GiB), floor 1024 MiB
+strata generate: APR pack: Hadamard-folded experts (block 128)
+strata generate: QuantLab: dense_nq: the index in /mnt/data/strata-jbench/models/sync-strata/sync-s-sb
+strata generate: PCIe probe: 26.4 GB/s host->device (best of 25.3 26.3 26.0 26.4) for the prompt planner; pcie_frac stays 0.70 (given)
+strata generate: CPU expert kernels: AVX-2
+strata generate: QuantLab: the trellis expert rows run on avxvnni (STRATA_TQ_ISA=scalar|avx2|avxvnni|avx512 caps it)
+strata generate: native pack: /mnt/data/strata-jbench/models/sync-strata/sync-s-sb experts (largest blob 1.61 MB), token embedding Q6_K in mapped host memory (497 MiB, 0.2 s)
+strata generate: 266 MiB of weights loaded from /mnt/data/strata-jbench/models/sync-strata/sync-s-sb in 0.1 s (494 canonical tensors skipped: served natively)
+strata: QuantLab: dense_nq: 36 matrices from /mnt/data/strata-jbench/models/sync-strata/sync-s-sb (projections 303.8 MiB in place of 371.2 MiB; hyper-connection ones requantized to Q8_0 for the STRATA_HC_Q8 read)
+strata: STRATA_HC_Q8=1: 0.62 GiB of Q8_0 hyper-connection projections for the verify read
+strata: QuantLab: HC: Sync's int8 read (STRATA_QL_HC_I8, dp4a, STRATA_QL_HC_BW=4) - timed on NVIDIA GeForce RTX 5090 over 29 layers (cold): a read at T 1/2/4/8 int8 10.5/12.1/15.6/23.1 us against upstream's 14.1/14.4/18.4/21.4 us (the int8 read is taken when 3% and 0.3 us faster on average; STRATA_QL_HC_I8=1 or =0 chooses without timing)
+strata: QuantLab: HC: 192 down / up projections repacked for the int8 read
+strata generate: 496 native projection matrices, 2505.94 MiB of weights, in 0.6 s
+strata: the PLE table (26.8 GiB) was not locked in RAM: this program may lock only 0.0 GiB (RLIMIT_MEMLOCK). It still works, with the table's pages faulted in but reclaimable; the lock was measured up to 6% faster in decode (#4671). In a systemd service set LimitMEMLOCK=infinity, elsewhere run `ulimit -l unlimited`
+strata generate: --ple-io ram chosen by the residency policy (the table is 26.8 GiB, the expert arena still to fill 24.1 GiB and 111.4 GiB of RAM is available; STRATA_PLE_AUTO_RAM=0 keeps the direct reads, --ple-io direct forces them)
+strata generate: PLE table loaded (not locked) (--ple-io ram chosen by the residency policy) in 0.1 s
+strata generate: profile ~/strata-jbench/tools/engines/sync-strata/0.2.0/SyncStrata/app/engine/data/expert-profile-upstream.bin: 24576 ranked pairs, built for 24576 slots
+strata generate: QuantLab: elastic K/V beside the resident RAM mode (STRATA_QL_KV_GROW_RESIDENT=1); CUDA virtual memory: available (2048 KiB chunks)
+strata generate: PLE on, table 320001536 rows of /mnt/data/strata-jbench/models/sync-strata/native-gguf/Qwen3.8-Flash-Next-Sync-common.gguf
+strata mtp: draft layer loaded (Q2_0 S2), 836 MiB of VRAM (experts 675, dense 111), files read in 0.20 s (3967 MiB/s)
+strata: QuantLab: dense_nq: the output head as type 13 (416.8 MiB)
+strata generate: experimental native Q5_K head, 437043200 bytes, in 0.2 s
+strata generate: GPU 0: NVIDIA GeForce RTX 5090, compute capability 12.0
+strata generate: experts via mmap (--mmap-experts; the A/B arm of R2.1)
+strata generate: the file tier reads unbuffered (STRATA_UNBUFFERED_LOAD=1)
+strata generate: GPU host-callback thread started before host-core pinning
+strata generate: QuantLab: a hybrid CPU (8 P-cores, 12 E-cores): the CPU pool on the fastest of p-cores, p+half-e and all, timed now (STRATA_POOL_MEASURE=0: the P-cores) (--pool-affinity all keeps every core)
+strata: CPU expert pool: upstream's STRATA_POOL_DEP (STRATA_QL_POOL_ONEPHASE=0)
+strata generate: --pool-affinity measure: 2 experts x 4 tokens per layer over 12 of 48 layers (per-expert formats): p-cores (7 workers) 1.91 ms, p+half-e (13 workers) 1.98 ms (medians of 3); the same cores: all = p+half-e -> p-cores
+strata generate: CPU pool tasks/phase: 24 (automatic), participating threads: 8
+strata generate: hybrid CPU detected (8 P-cores / 16 threads, 12 E-cores), pool workers: 7, affinity: p-cores
+strata generate: 7 pool workers on logical processors 2,4,6,8,10,12,14, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 2,4,...,14 (7 workers, one per physical core; host on 0)
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs 1,16,17,18,19,20,21,22,23,24,25,26,27 (on; 5 threads placed so far)
+strata prefill: warmed the BF16 and FP16 GEMM libraries on GPU 0 in 825 ms (STRATA_PREFILL_WARM=0 skips)
+strata generate: expert cache auto: 23.00 GiB free, 640 MiB reserved (+186 MiB for the draft head) -> 14834 slots
+strata generate: expert cache 22406 slots, 22.20 GiB of VRAM; policy is
+strata generate: the GPU computes the experts in the cache; it rounds differently from the CPU,
+                 so a reply can differ slightly from a run without the cache (same quality:
+                 bench/results/2026-09-27-cache-parity).
+                 PROFILE, ranked by routing frequency, no eviction.
+strata generate: pre-filled 22406 of 22406 slots from the profile in 21.8 s (1094 MB/s); slot 0 verified
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: 7 expert-pool workers + the host thread
+strata generate: session is up (engine 0.1.70)
+strata generate: token graph hit path: 22406 resident experts, decided on the device
+prefill: the CPU share is ON by default for prompt chunks up to 3072 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MAX=1024 keeps the old limit.
+prefill: prompt pieces of 3072 tokens or more read on the fused kernels, as long prompts do. STRATA_PREFILL_STREAM_MIN=N sets the number by hand.
+strata: prompt kernels: chunks of 3072 tokens or more run 48 of 48 layers on the fused kernels; shorter chunks run 48 on the FP16 path.
+strata serve: QuantLab prompt path: the layer-major walk's tables: 8.8 MiB of page-locked RAM taken before the RAM copy of the experts
+FileExpertSource: QuantLab: the RAM copy is packed by each expert's own size (STRATA_QL_PACK_COMPLEMENT=1); exchanges with the GPU cache and RAM adaptation are off
+FileExpertSource: RAM budget 24.00 GiB: 2170 of the 1.88 GiB of experts the GPU cache does not hold, by profile rank; the rest are read from the files
+FileExpertSource: the prompt path's lend region: 10719 of its 10719 slots keep their experts in RAM too (9.80 GiB of the budget's remaining 22.13 GiB)
+FileExpertSource: allocating 11.67 GiB page-locked cache complement
+FileExpertSource: QuantLab: STRATA_QL_RAM_ELASTIC with STRATA_PARTIAL_PIN: page-locking the complement in steps (registered up to STRATA_PARTIAL_PIN_GIB; the rest can be given back)
+FileExpertSource: copied cache complement through layer 8/48 (3.86 GiB, 1 s)
+FileExpertSource: copied cache complement through layer 16/48 (7.65 GiB, 1 s)
+FileExpertSource: copied cache complement through layer 24/48 (10.24 GiB, 2 s)
+FileExpertSource: copied cache complement through layer 32/48 (13.43 GiB, 2 s)
+FileExpertSource: copied cache complement through layer 40/48 (17.28 GiB, 3 s)
+FileExpertSource: copied cache complement through layer 48/48 (19.29 GiB, 3 s)
+FileExpertSource: mapped pinned cache complement ready: resident 11.67 GiB, pinned 11.67 GiB in 6 s; 11.67 GiB page-locked after taking the pages in steps; 
+FileExpertSource: 10719 of the prompt path's 10719 lendable slots keep their experts in RAM too
+strata generate: resident RAM mode: 11.67 GiB of experts in RAM (page-locked), 22406 in the GPU cache; adaptive swaps exchange them with the GPU cache (no file reads)
+strata generate: the file tier reads unbuffered (STRATA_UNBUFFERED_LOAD=1)
+strata generate: the mapped view of the experts stays open (not Windows)
+strata: prefill plan: chunk 32768, ring 96 kept: file set 1.2 GiB does not fit the page cache 0.0 GiB -> about 1.2 GB read from the drive per 32768-token prompt (1 chunks); no option does better (the set cannot fit: fewest passes win)
+strata: prefill plan inputs: 24.1 GiB experts, 22.2 GiB in the GPU caches, 11.7 GiB RAM copy (10719 lend slots kept), file tier 0.8 GiB; 0.0 GiB available for the page cache (the file tier reads unbuffered: none); PCIe 26.4 GB/s; drive 1.09 GB/s (measured: the profile fill read 23.83 GB from the files in 21.8 s); a 32768-token prompt
+strata serve: prompt chunk auto: 32768 tokens, a 96-slot ring
+strata serve: the prompt path borrows 10719 CUDA0 cache slots (9.80 GiB)
+strata serve: QuantLab prompt path: the layer-major walk's tables: 8.8 MiB of page-locked RAM held
+strata serve: QuantLab prompt path: a prompt part of two chunks or more reads layer-major when the chunk walk's file reads take longer than its compute (STRATA_PREFILL_LM_AUTO=1; 0 the chunk walk only, 1 per part, 2 always; a 32768-token chunk streams 1.9 GiB at 26.4 GB/s, 0% of its time; the card 31.4 GiB)
+strata generate: elastic K/V: 16384 of 262144 cells in VRAM (0.21 of 2.65 GiB); the expert cache (22406 slots) gives the K/V room below slot 11687 as the context grows
+strata generate: QuantLab: elastic K/V beside the resident RAM mode: the 2.44 GiB of K/V not mapped yet are ~2810 more expert slots (2.44 GiB) until the context needs them (the slots just below the loan go first, the coldest experts leave the cache); the 11559 slots below the loan (12.25 GiB) let the K/V reach 262144 of 262144 cells; the experts given back go into the RAM copy in place of colder ones (the copy does not grow)
+strata generate: QuantLab: past 262144 cells the K/V goes on into the prompt path's loan (STRATA_QL_KV_LOAN): up to 9944 of its 10719 slots, so the loan keeps room for 1024-token chunks; with them the K/V reaches 262144 of 262144 cells without new VRAM
+strata serve: QuantLab: VRAM pressure: on - below 128 MiB of VRAM free for 2 s (below 64 at once; read between decode windows and at a request's start, this process's figure (cudaMemGetInfo)) the expert cache gives 256 MiB back to the driver, a step at a time down to 128 slots, and takes it back a step at a time once 512 MiB stay free for 30 s (STRATA_QL_VRAM_PRESSURE=0: off)
+strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
+strata: QuantLab STRATA_QL_LAG=1: the GPU counts its waits on the host flags by kind and the time from the CPU rows' release to the next router (decode line 'strata ql lag')
+strata: QuantLab STRATA_QL_PF_QUEUE=1: off (it needs STRATA_QL_PF_LAND=1 and STRATA_QL_DMA_THREAD0=1, without STRATA_QL_PF_THREAD)
+strata ql prefetch: off (STRATA_QL_PF_QUEUE=1 asked, and the queue cannot run here: no other form of the prefetch is run; nothing is taken for it)
+strata: STRATA_MMVQ_TUNE: 4 picks (36 of them today's) read from ~/strata-jbench/results/plain/rtx5090-128g/2026-12-13-sync-0.2.0/sync-home/run/mmvq-tune.txt - the same card, driver, engine and shapes, not timed again (STRATA_MMVQ_TUNE_CACHE)
+strata verify: window up to 12 tokens, 95.3 MiB of device buffers
+strata mtp: draft head over 106299 tokens (178.4 MiB)
+strata serve: conversation cache: no SSD tier: no data folder (--pack is not under <data>/packs; --conversation-spill-dir sets one)
+strata serve: STRATA_ROUTE_TAIL_SKIP=7 is ON: a missed expert that every token of a verify window routes at rank 7 or lower is skipped (answers differ slightly); it is off when STRATA_ROUTE_TAIL_SKIP is not set or is 0
+strata serve: STRATA_ROUTE_TAIL_RENORM_MIN_KV=65536: a verify window whose context reaches 65536 cells renormalises the router weights the tail skip drops; a shorter context takes the plain skip's graphs
+strata serve: QuantLab DMA admit (STRATA_QL_DMA_ADMIT=0: off): a PCIe expert routed >= 1.00 and 0.50 more than a resident one lands by its DMA copy in that one's seat (the seat's expert keeps its RAM place; not while a round of the adaptive tier is in flight)
+strata serve: adaptive overlap: off: not with --adapt-async
+strata serve: adaptive tier asynchronous (--adapt-async 1): up to 96 swaps per round, a round every 4 windows
+strata serve: adaptive tier: paced copies (STRATA_QL_SWAP_PACE=2: after a step's own copies, else at its end): 8192 KiB a verify step
+strata serve: 458 MiB of VRAM free with everything loaded
+strata serve: after the expert cache was written 826 MiB were free; 368 MiB were taken since (priced: 0 MiB of draft head and buffers + 0 MiB for the rest), 368 MiB of it for the rest
+strata serve: the word guard: 74265 Latin word tokens are lowered in the rows after the 65917 tokens that end CJK text (2064 tokens of punctuation alone pass that on); wguard=BIAS asks for it
+strata serve: the script guard's UTF-8 pieces: 163 tokens begin with a piece of a character; a guarded row after an unfinished character lowers the ones that would finish it outside the classes asked for
+strata: expert placement: 24.07 GiB experts, 22.20 GiB in the GPU caches, 1.05 GiB in RAM, 0.82 GiB from the files (start)
+strata verify: capturing the 1-token window (456 MiB of VRAM free)
+strata: QuantLab: the R5 decision missed the hyper-connection read (the v3 read, STRATA_GR_V3): /mnt/data/strata-jbench/tools/engines/sync-strata/0.2.0/SyncStrata/app/engine-cuda13/bin/libstrata_grx.so opened late, its kernels took VRAM after the expert cache was sized (the reserve)
+strata verify: the 1-token window's kernel node priorities (range 0..-5): 1872 x prio 0; NOT captured from the streams (0 forks, 0 tails noted)
+strata verify: captured the 1-token window (upload no error, sync no error) in 22.7 ms
+strata verify: capturing the 2-token window (430 MiB of VRAM free)
+strata verify: the 2-token window's kernel node priorities (range 0..-5): 1929 x prio 0; NOT captured from the streams (0 forks, 0 tails noted)
+strata verify: captured the 2-token window (upload no error, sync no error) in 16.2 ms
+strata verify: capturing the 3-token window (414 MiB of VRAM free)
+strata verify: the 3-token window's kernel node priorities (range 0..-5): 1937 x prio 0; NOT captured from the streams (0 forks, 0 tails noted)
+strata verify: captured the 3-token window (upload no error, sync no error) in 111.5 ms
+strata verify: capturing the 4-token window (398 MiB of VRAM free)
+strata verify: the 4-token window's kernel node priorities (range 0..-5): 1945 x prio 0; NOT captured from the streams (0 forks, 0 tails noted)
+strata verify: captured the 4-token window (upload no error, sync no error) in 117.9 ms
+strata verify: capturing the 5-token window (382 MiB of VRAM free)
+strata verify: the 5-token window's kernel node priorities (range 0..-5): 1953 x prio 0; NOT captured from the streams (0 forks, 0 tails noted)
+strata verify: captured the 5-token window (upload no error, sync no error) in 117.9 ms
+strata verify: capturing the 6-token window (366 MiB of VRAM free)
+strata verify: the 6-token window's kernel node priorities (range 0..-5): 1961 x prio 0; NOT captured from the streams (0 forks, 0 tails noted)
+strata verify: captured the 6-token window (upload no error, sync no error) in 16.9 ms
+strata verify: capturing the 12-token window (350 MiB of VRAM free)
+strata verify: the 12-token window's kernel node priorities (range 0..-5): 3902 x prio 0; NOT captured from the streams (0 forks, 0 tails noted)
+strata verify: captured the 12-token window (upload no error, sync no error) in 15.7 ms
+strata serve: window warm-up: ms per width 1:6 2:6 3:15 4:8 5:9 6:9 12:18, total 490 ms
+strata: QuantLab STRATA_QL_PRIO_CPU=above: not allowed here (RLIMIT_NICE lets this user go down to nice 19, now 0): nothing changed.  To allow it, give the user a nice limit (for example a line '<user> - nice -5' in /etc/security/limits.d/, then log in again)
+strata serve: --lookup-max-t 12: MTP windows up to 4 tokens, window sizes 1,2,3,4,5,6,12
+strata ql ram elastic: off (the copy has no pageable part)
+strata serve: 318 MiB of the card's memory are free at the start of this request. The model and its cache use most of the card on purpose, and the display and other programs use some. Below 512 MiB the driver can move GPU memory to system RAM, and decode can then fall to a few tokens a second. If decode speed is normal, nothing needs to be done. If it drops: add --vram-reserve-mib 896 to the config's args, or lower --max-context.
+strata serve: route tail skip rank 0 for this request (start-up 7)
+strata: QuantLab STRATA_QL_PCIE_AUTO_OBJ=1: the share seeks the shortest verify run a window: blocks of 16 windows at the center +- 0.0625 (+ - - +), 4 pairs a round, a step of 0.0625 when the mean difference is over 2.00 standard errors; a gap beyond 8.00 ms/window moves it at once (or half the block's window time, the larger: STRATA_QL_PCIE_AUTO_ESCAPE_HALF=1)
+strata: QuantLab STRATA_QL_PCIE_AUTO=1: the PCIe share follows the measured lag every 16 windows (the first 4 decisions every 4), band 0.80 ms, 0.199 .. 1.000, step 1/32 or the secant of the last two points (at most 0.250 a jump), the settled share kept in ~/strata-jbench/results/plain/rtx5090-128g/2026-12-13-sync-0.2.0/sync-home/run/pcie-share.json
+strata ql pcie auto: the share starts at 0.816, where it settled before (~/strata-jbench/results/plain/rtx5090-128g/2026-12-13-sync-0.2.0/sync-home/run/pcie-share.json; --pcie-frac 0.699)
+strata prefill: QSA layers: norm + rope in one pass on, attention gate in the attention epilogue off
+strata serve: QuantLab: STRATA_QL_THINK_NO_EOS: </think> is token 248069, 422 blank tokens, the stop tokens 248046 248044 (the vocabulary of /mnt/data/strata-jbench/models/sync-strata/native-gguf/Qwen3.8-Flash-Next-Sync-common.gguf)
+strata decode timing: 26 windows, avg T 2.69, 1.85 tokens/window, 8.71 ms/window = adapt wait 0.01 + verify 7.82 (GPU-reach wait 5.79 + per-layer host 1.59 [plan 0.11 actq 0.06 jobs 0.18 CPU 1.19] + stage 0.05) + commit/emit 0.01 + draft 0.86 + adapt join 0.00 + other 0.01; per layer-window: CPU experts 0.41 (0.60 entries), VRAM hits 26.13, PCIe 0.16; 3.0 swaps/window
+strata ql lag (ms/window): the GPU waited for the CPU rows 0.30 (9% of 48 waits spun > 20 us), for the plan 0.08, for the PCIe share 0.16, other 0.00; the GPU from the rows' release to the next router 4.18 (47.0 per window: combine + dense); host GPU-reach wait 5.79 -> the CPU waited for the GPU's experts about 1.61
+strata ql pcie auto: the share 0.816 -> 0.879 over this request (1 moves)0.000
+strata ql pcie obj (since the start): center 0.816, dither 0.0625, 0 rounds, 0 steps, 1 blocks
+strata ql flagb skip0 (since the start): 1479 of 1632 layer fetches sent no PCIe expert and raised no flag B (90.6%)
+strata serve: prompt 19 tokens = 0 reused + 19 read in 251 ms (75.8 tok/s), 48 generated in 227 ms (211.9 tok/s), drafts accepted 22 of 44, 0 checkpoints
+strata serve: decode expert cache hit rate: 97.7% (32609 hits / 33363 lookups); 237 more read by the GPU over PCIe or from another GPU (0.7% of all 33600 routed)
+strata serve: route tail skip: 72 missed experts skipped (82 entries) since the start
+strata serve: RAM: lowest available 93.22 GiB during this request (free commit 13.58 GiB)
+strata serve: resident RAM: 11.67 GiB of experts in RAM, 33 exchanged with the VRAM tier, 0 blob reads from the file
+strata serve: QuantLab DMA admit: 104 PCIe experts took a VRAM seat with their own copy since the start
+strata serve: asynchronous adaptive tier: 6 rounds, 78 experts swapped in, 21.7 ms per round (start to flip, between windows) (paced: 113 copies in 21 verify steps (4 at a step's own copies), 0 of them sent by 0 drains; steps whose own copies queued behind a paced copy: 5 of 153)
+strata serve: expert tiers: GPU 32609 hits this request; since the start RAM 1401 blobs, files 0 blobs 36037.3 MB read
+strata serve: file tier I/O this request: the OS read 36474.0 MB from storage (0 major faults) for 36037.3 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 0 layers with a blob to read (0 such experts, 0 ready beside them, 0 pool batches); per such layer: R 0.000 ms, C_r 0.000 ms, C_c 0.000 ms, the decode waited 0.000 ms; total waited 0.0 ms, min(R, C_r) 0.0 ms
+strata ql pcie auto: the share 0.824 kept in ~/strata-jbench/results/plain/rtx5090-128g/2026-12-13-sync-0.2.0/sync-home/run/pcie-share.json (the moving average; now 0.754)
+strata decode timing: 26 windows, avg T 2.31, 1.65 tokens/window, 7.86 ms/window = adapt wait 0.01 + verify 7.08 (GPU-reach wait 6.00 + per-layer host 0.67 [plan 0.05 actq 0.02 jobs 0.14 CPU 0.42] + stage 0.04) + commit/emit 0.00 + draft 0.77 + adapt join 0.00 + other 0.00; per layer-window: CPU experts 0.15 (0.17 entries), VRAM hits 22.88, PCIe 0.03; 0.2 swaps/window
+strata ql lag (ms/window): the GPU waited for the CPU rows 0.15 (3% of 48 waits spun > 20 us), for the plan 0.06, for the PCIe share 0.10, other 0.00; the GPU from the rows' release to the next router 3.92 (47.0 per window: combine + dense); host GPU-reach wait 6.00 -> the CPU waited for the GPU's experts about 2.07
+strata ql pcie auto: the share 0.879 -> 0.754 over this request (1 moves)0.000
+strata ql pcie obj (since the start): center 0.816, dither 0.0625, 0 rounds, 0 steps, 2 blocks
+strata ql flagb skip0 (since the start): 2697 of 2880 layer fetches sent no PCIe expert and raised no flag B (93.6%)
+strata serve: prompt 19 tokens = 0 reused + 19 read in 249 ms (76.2 tok/s), 43 generated in 204 ms (210.3 tok/s), drafts accepted 17 of 34, 0 checkpoints
+strata serve: decode expert cache hit rate: 99.3% (28555 hits / 28762 lookups); 38 more read by the GPU over PCIe or from another GPU (0.1% of all 28800 routed)
+strata serve: route tail skip: 72 missed experts skipped (82 entries) since the start
+strata serve: RAM: lowest available 93.23 GiB during this request (free commit 13.58 GiB)
+strata serve: resident RAM: 11.67 GiB of experts in RAM, 37 exchanged with the VRAM tier, 0 blob reads from the file
+strata serve: QuantLab DMA admit: 120 PCIe experts took a VRAM seat with their own copy since the start
+strata serve: asynchronous adaptive tier: 13 rounds, 83 experts swapped in, 19.4 ms per round (start to flip, between windows) (paced: 121 copies in 27 verify steps (4 at a step's own copies), 0 of them sent by 0 drains; steps whose own copies queued behind a paced copy: 5 of 183)
+strata serve: expert tiers: GPU 28555 hits this request; since the start RAM 2201 blobs, files 0 blobs 36037.3 MB read
+strata serve: file tier I/O this request: the OS read 0.0 MB from storage (0 major faults) for 0.0 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 0 layers with a blob to read (0 such experts, 0 ready beside them, 0 pool batches); per such layer: R 0.000 ms, C_r 0.000 ms, C_c 0.000 ms, the decode waited 0.000 ms; total waited 0.0 ms, min(R, C_r) 0.0 ms
+strata: STRATA_HC_UPMIX_CHECK layer 0 half 0 T 39: mixed rel RMS 0.000e+00, max |diff| 0.000e+00 (upmix)
+strata ql pcie auto: the share 0.809 kept in ~/strata-jbench/results/plain/rtx5090-128g/2026-12-13-sync-0.2.0/sync-home/run/pcie-share.json (the moving average; now 0.879)
+strata decode timing: 42 windows, avg T 3.12, 2.12 tokens/window, 8.68 ms/window = adapt wait 0.01 + verify 7.73 (GPU-reach wait 6.34 + per-layer host 0.96 [plan 0.07 actq 0.03 jobs 0.19 CPU 0.61] + stage 0.05) + commit/emit 0.00 + draft 0.94 + adapt join 0.00 + other 0.00; per layer-window: CPU experts 0.22 (0.29 entries), VRAM hits 30.85, PCIe 0.04; 0.8 swaps/window
+strata ql lag (ms/window): the GPU waited for the CPU rows 0.17 (4% of 48 waits spun > 20 us), for the plan 0.07, for the PCIe share 0.02, other 0.00; the GPU from the rows' release to the next router 4.32 (47.0 per window: combine + dense); host GPU-reach wait 6.34 -> the CPU waited for the GPU's experts about 2.03
+strata ql pcie auto: the share 0.754 -> 0.879 over this request (1 moves)0.000
+strata ql pcie obj (since the start): center 0.816, dither 0.0625, 0 rounds, 0 steps, 4 blocks
+strata ql flagb skip0 (since the start): 4685 of 4944 layer fetches sent no PCIe expert and raised no flag B (94.8%)
+strata serve: prompt 46 tokens = 0 reused + 46 read in 409 ms (112.5 tok/s), 89 generated in 365 ms (244.1 tok/s), drafts accepted 47 of 89, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 99.1% (62191 hits / 62778 lookups); 102 more read by the GPU over PCIe or from another GPU (0.2% of all 62880 routed)
+strata serve: route tail skip: 72 missed experts skipped (82 entries) since the start
+strata serve: RAM: lowest available 93.24 GiB during this request (free commit 13.61 GiB)
+strata serve: resident RAM: 11.67 GiB of experts in RAM, 42 exchanged with the VRAM tier, 0 blob reads from the file
+strata serve: QuantLab DMA admit: 147 PCIe experts took a VRAM seat with their own copy since the start
+strata serve: asynchronous adaptive tier: 23 rounds, 119 experts swapped in, 22.5 ms per round (start to flip, between windows) (paced: 161 copies in 42 verify steps (4 at a step's own copies), 1 of them sent by 1 drains; steps whose own copies queued behind a paced copy: 5 of 259)
+strata serve: expert tiers: GPU 62191 hits this request; since the start RAM 3366 blobs, files 0 blobs 36037.3 MB read
+strata serve: file tier I/O this request: the OS read 0.0 MB from storage (0 major faults) for 0.0 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 0 layers with a blob to read (0 such experts, 0 ready beside them, 0 pool batches); per such layer: R 0.000 ms, C_r 0.000 ms, C_c 0.000 ms, the decode waited 0.000 ms; total waited 0.0 ms, min(R, C_r) 0.0 ms
+strata serve: conversation cache: parked 134 tokens in 23.9 ms; parked=1 bytes=237815852 evictions=0 snapshot_bytes=237815852 reused_kv_bytes=0
+strata serve: QuantLab: short reads: a prompt part of up to 288 tokens goes through the windows (measured: batched 214 ms + 1.00 ms/token, refill 17 ms, the windows 1.7 ms/token; STRATA_QL_SHORT_READ_AUTO=0: --short-read 16)
+strata mem: the prompt's start (before its loan): private 45.49 GiB, working set 45.49 GiB, available 93.16 GiB, free commit 13.52 GiB
+strata serve: QuantLab prompt path: chunk-walk (auto): 4101 tokens; the chunk walk 1 x 4352 tokens, 0.00 GiB from the files each, 0.0 s at 1.09 GB/s; compute 2.7 s at 1500 tok/s (default); layer-major 1 x 4101 tokens (chunks of 1024), 0.00 GiB each, 0.0 s
+strata serve: the lent prompt buffers are sized for the request's own short last chunk (tail 0 tokens, not the stream floor's 3071); STRATA_PREFILL_TAIL_LOAN=0 keeps the floor's
+strata mem: after the prompt path's loan: private 45.49 GiB, working set 45.49 GiB, available 93.16 GiB, free commit 13.52 GiB
+strata mem: after the prompt path's loan: private 45.49 GiB, working set 45.49 GiB, available 93.16 GiB, free commit 13.52 GiB
+strata: prompt experts on the fused int8 kernels (STRATA_PF_FUSED=1, #136)
+strata mem: after the prompt part's batched read: private 45.51 GiB, working set 45.51 GiB, available 93.14 GiB, free commit 13.52 GiB
+strata ql ram rotate: 0 evicted experts given a RAM place (victim usage 0.000, theirs 0.000 on average), 0 found none, over 50 rounds
+strata ql pcie auto: the share 0.812 kept in ~/strata-jbench/results/plain/rtx5090-128g/2026-12-13-sync-0.2.0/sync-home/run/pcie-share.json (the moving average; now 0.848)
+strata decode timing: 265 windows, avg T 2.55, 1.93 tokens/window, 8.02 ms/window = adapt wait 0.01 + verify 7.18 (GPU-reach wait 6.10 + per-layer host 0.66 [plan 0.06 actq 0.02 jobs 0.15 CPU 0.39] + stage 0.04) + commit/emit 0.00 + draft 0.83 + adapt join 0.00 + other 0.00; per layer-window: CPU experts 0.14 (0.17 entries), VRAM hits 25.32, PCIe 0.02; 0.3 swaps/window
+strata ql lag (ms/window): the GPU waited for the CPU rows 0.14 (3% of 48 waits spun > 20 us), for the plan 0.06, for the PCIe share 0.01, other 0.00; the GPU from the rows' release to the next router 4.12 (47.0 per window: combine + dense); host GPU-reach wait 6.10 -> the CPU waited for the GPU's experts about 1.98
+strata ql pcie auto: the share 0.879 -> 0.848 over this request (9 moves)0.000
+strata ql pcie obj (since the start): center 0.816, dither 0.0312, 2 rounds, 0 steps, 20 blocks
+strata ql flagb skip0 (since the start): 17222 of 17712 layer fetches sent no PCIe expert and raised no flag B (97.2%)
+strata serve: prompt 4108 tokens = 0 reused + 4108 read in 693 ms (5931.0 tok/s), 512 generated in 2124 ms (241.0 tok/s), drafts accepted 247 of 411, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 99.3% (322062 hits / 324176 lookups); 304 more read by the GPU over PCIe or from another GPU (0.1% of all 324480 routed)
+strata serve: route tail skip: 72 missed experts skipped (82 entries) since the start
+strata mem: the request's end: private 45.51 GiB, working set 45.51 GiB, available 93.14 GiB, free commit 13.52 GiB
+strata serve: RAM: lowest available 93.14 GiB during this request (free commit 13.52 GiB)
+strata serve: resident RAM: 11.67 GiB of experts in RAM, 68 exchanged with the VRAM tier, 0 blob reads from the file
+strata serve: QuantLab DMA admit: 275 PCIe experts took a VRAM seat with their own copy since the start
+strata serve: asynchronous adaptive tier: 89 rounds, 202 experts swapped in, 18.8 ms per round (start to flip, between windows) (paced: 270 copies in 96 verify steps (5 at a step's own copies), 1 of them sent by 1 drains; steps whose own copies queued behind a paced copy: 5 of 490)
+strata serve: expert tiers: GPU 322062 hits this request; since the start RAM 11580 blobs, files 0 blobs 36037.3 MB read
+strata serve: file tier I/O this request: the OS read 0.0 MB from storage (0 major faults) for 0.0 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 0 layers with a blob to read (0 such experts, 0 ready beside them, 0 pool batches); per such layer: R 0.000 ms, C_r 0.000 ms, C_c 0.000 ms, the decode waited 0.000 ms; total waited 0.0 ms, min(R, C_r) 0.0 ms
+strata serve: suffix drafts: 5 windows, 6 of 15 drafts accepted
+strata serve: conversation cache: parked 4619 tokens in 26.0 ms; parked=2 bytes=531195748 evictions=0 snapshot_bytes=293379896 reused_kv_bytes=0
+strata serve: QuantLab: short reads: a prompt part of up to 160 tokens goes through the windows (measured: batched 228 ms + 0.20 ms/token, refill 34 ms, the windows 1.7 ms/token; STRATA_QL_SHORT_READ_AUTO=0: --short-read 16)
+strata mem: the prompt's start (before its loan): private 45.58 GiB, working set 45.58 GiB, available 93.06 GiB, free commit 13.41 GiB
+strata serve: QuantLab prompt path: chunk-walk (auto): 4101 tokens; the chunk walk 1 x 4352 tokens, 0.00 GiB from the files each, 0.0 s at 1.09 GB/s; compute 2.7 s at 1500 tok/s (default); layer-major 1 x 4101 tokens (chunks of 1024), 0.00 GiB each, 0.0 s
+strata mem: after the prompt path's loan: private 45.58 GiB, working set 45.58 GiB, available 93.06 GiB, free commit 13.41 GiB
+strata mem: after the prompt path's loan: private 45.58 GiB, working set 45.58 GiB, available 93.06 GiB, free commit 13.41 GiB
+strata mem: after the prompt part's batched read: private 45.62 GiB, working set 45.62 GiB, available 93.03 GiB, free commit 13.41 GiB
+strata ql ram rotate: 0 evicted experts given a RAM place (victim usage 0.000, theirs 0.000 on average), 0 found none, over 100 rounds
+strata ql ram rotate: 0 evicted experts given a RAM place (victim usage 0.000, theirs 0.000 on average), 0 found none, over 150 rounds
+strata decode timing: 268 windows, avg T 2.61, 1.91 tokens/window, 8.08 ms/window = adapt wait 0.01 + verify 7.23 (GPU-reach wait 6.25 + per-layer host 0.56 [plan 0.06 actq 0.01 jobs 0.15 CPU 0.29] + stage 0.04) + commit/emit 0.00 + draft 0.83 + adapt join 0.00 + other 0.00; per layer-window: CPU experts 0.10 (0.13 entries), VRAM hits 25.96, PCIe 0.03; 0.4 swaps/window
+strata ql lag (ms/window): the GPU waited for the CPU rows 0.12 (3% of 48 waits spun > 20 us), for the plan 0.06, for the PCIe share 0.03, other 0.00; the GPU from the rows' release to the next router 4.17 (47.0 per window: combine + dense); host GPU-reach wait 6.25 -> the CPU waited for the GPU's experts about 2.08
+strata ql pcie auto: the share 0.848 -> 0.848 over this request (8 moves)0.000
+strata ql pcie obj (since the start): center 0.816, dither 0.0312, 4 rounds, 0 steps, 36 blocks
+strata ql flagb skip0 (since the start): 29897 of 30624 layer fetches sent no PCIe expert and raised no flag B (97.6%)
+strata serve: prompt 4108 tokens = 0 reused + 4108 read in 693 ms (5925.8 tok/s), 512 generated in 2165 ms (236.5 tok/s), drafts accepted 244 of 432, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 99.5% (333898 hits / 335557 lookups); 443 more read by the GPU over PCIe or from another GPU (0.1% of all 336000 routed)
+strata serve: route tail skip: 72 missed experts skipped (82 entries) since the start
+strata mem: the request's end: private 45.62 GiB, working set 45.62 GiB, available 93.07 GiB, free commit 13.41 GiB
+strata serve: RAM: lowest available 93.03 GiB during this request (free commit 13.41 GiB)
+strata serve: resident RAM: 11.67 GiB of experts in RAM, 109 exchanged with the VRAM tier, 0 blob reads from the file
+strata serve: QuantLab DMA admit: 368 PCIe experts took a VRAM seat with their own copy since the start
+strata serve: asynchronous adaptive tier: 156 rounds, 308 experts swapped in, 16.7 ms per round (start to flip, between windows) (paced: 417 copies in 141 verify steps (10 at a step's own copies), 1 of them sent by 1 drains; steps whose own copies queued behind a paced copy: 10 of 727)
+strata serve: expert tiers: GPU 333898 hits this request; since the start RAM 19357 blobs, files 0 blobs 36037.3 MB read
+strata serve: file tier I/O this request: the OS read 0.0 MB from storage (0 major faults) for 0.0 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 0 layers with a blob to read (0 such experts, 0 ready beside them, 0 pool batches); per such layer: R 0.000 ms, C_r 0.000 ms, C_c 0.000 ms, the decode waited 0.000 ms; total waited 0.0 ms, min(R, C_r) 0.0 ms
+strata serve: suffix drafts: 2 windows, 2 of 6 drafts accepted
+strata serve: conversation cache: parked 4619 tokens in 49.7 ms; parked=3 bytes=824575644 evictions=0 snapshot_bytes=293379896 reused_kv_bytes=0
+strata mem: the prompt's start (before its loan): private 45.83 GiB, working set 45.83 GiB, available 92.90 GiB, free commit 13.19 GiB
+strata serve: QuantLab prompt path: chunk-walk (auto): 4101 tokens; the chunk walk 1 x 4352 tokens, 0.00 GiB from the files each, 0.0 s at 1.09 GB/s; compute 2.7 s at 1500 tok/s (default); layer-major 1 x 4101 tokens (chunks of 1024), 0.00 GiB each, 0.0 s
+strata mem: after the prompt path's loan: private 45.83 GiB, working set 45.83 GiB, available 92.90 GiB, free commit 13.19 GiB
+strata mem: after the prompt path's loan: private 45.83 GiB, working set 45.83 GiB, available 92.90 GiB, free commit 13.19 GiB
+strata mem: after the prompt part's batched read: private 45.83 GiB, working set 45.83 GiB, available 92.90 GiB, free commit 13.19 GiB
+strata ql ram rotate: 0 evicted experts given a RAM place (victim usage 0.000, theirs 0.000 on average), 0 found none, over 200 rounds
+strata ql pcie auto: the share 0.820 kept in ~/strata-jbench/results/plain/rtx5090-128g/2026-12-13-sync-0.2.0/sync-home/run/pcie-share.json (the moving average; now 0.785)
+strata decode timing: 238 windows, avg T 2.79, 2.15 tokens/window, 8.25 ms/window = adapt wait 0.00 + verify 7.36 (GPU-reach wait 6.43 + per-layer host 0.51 [plan 0.06 actq 0.01 jobs 0.16 CPU 0.23] + stage 0.04) + commit/emit 0.00 + draft 0.88 + adapt join 0.00 + other 0.00; per layer-window: CPU experts 0.08 (0.09 entries), VRAM hits 27.80, PCIe 0.01; 0.1 swaps/window
+strata ql lag (ms/window): the GPU waited for the CPU rows 0.12 (2% of 48 waits spun > 20 us), for the plan 0.06, for the PCIe share 0.01, other 0.00; the GPU from the rows' release to the next router 4.25 (47.0 per window: combine + dense); host GPU-reach wait 6.43 -> the CPU waited for the GPU's experts about 2.19
+strata ql pcie auto: the share 0.848 -> 0.785 over this request (7 moves)0.000
+strata ql pcie obj (since the start): center 0.816, dither 0.0312, 6 rounds, 0 steps, 50 blocks
+strata ql flagb skip0 (since the start): 41280 of 42096 layer fetches sent no PCIe expert and raised no flag B (98.1%)
+strata serve: prompt 4108 tokens = 0 reused + 4108 read in 717 ms (5732.3 tok/s), 512 generated in 1963 ms (260.8 tok/s), drafts accepted 274 of 426, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 99.7% (317566 hits / 318610 lookups); 110 more read by the GPU over PCIe or from another GPU (0.0% of all 318720 routed)
+strata serve: route tail skip: 72 missed experts skipped (82 entries) since the start
+strata mem: the request's end: private 45.83 GiB, working set 45.83 GiB, available 92.89 GiB, free commit 13.19 GiB
+strata serve: RAM: lowest available 92.89 GiB during this request (free commit 13.19 GiB)
+strata serve: resident RAM: 11.67 GiB of experts in RAM, 116 exchanged with the VRAM tier, 0 blob reads from the file
+strata serve: QuantLab DMA admit: 429 PCIe experts took a VRAM seat with their own copy since the start
+strata serve: asynchronous adaptive tier: 216 rounds, 341 experts swapped in, 15.4 ms per round (start to flip, between windows) (paced: 457 copies in 161 verify steps (10 at a step's own copies), 1 of them sent by 1 drains; steps whose own copies queued behind a paced copy: 10 of 816)
+strata serve: expert tiers: GPU 317566 hits this request; since the start RAM 26477 blobs, files 0 blobs 36037.3 MB read
+strata serve: file tier I/O this request: the OS read 0.0 MB from storage (0 major faults) for 0.0 MB of expert reads
+strata serve: cold reads (STRATA_COLD_OVERLAP=1) this request: 0 experts from the mapping directly; 0 layers with a blob to read (0 such experts, 0 ready beside them, 0 pool batches); per such layer: R 0.000 ms, C_r 0.000 ms, C_c 0.000 ms, the decode waited 0.000 ms; total waited 0.0 ms, min(R, C_r) 0.0 ms

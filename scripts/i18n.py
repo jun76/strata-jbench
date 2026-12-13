@@ -40,6 +40,8 @@ TR = {
     'Sync-Strata の量子化 (RAM 24 GB 以下向け)': ('Sync-Strata\'s quantization (for 24 GB of RAM or less)', 'Sync-Strata 的量化（适合 24 GB 及以下内存）'),
     'Sync-Strata の量子化 (RAM 32 GB 向け)': ('Sync-Strata\'s quantization (for 32 GB of RAM)', 'Sync-Strata 的量化（适合 32 GB 内存）'),
     'Sync-Strata の量子化 (RAM 48 GB 以上向け)': ('Sync-Strata\'s quantization (for 48 GB of RAM or more)', 'Sync-Strata 的量化（适合 48 GB 及以上内存）'),
+    'Sync-Strata の量子化 (最大、Sync-Strata 0.2.0 から)': ('Sync-Strata\'s quantization (the largest, from Sync-Strata 0.2.0)', 'Sync-Strata 的量化（最大，自 Sync-Strata 0.2.0 起）'),
+    'Sync-Strata の量子化 (別モデル Qwen4-35B-A3B、3.0 ビット、Sync-Strata 0.2.0 から。大きさは pack 12.9 GB と、このモデルだけが読む trunk 2.6 GB・PLE 表 11.5 GB)': ('Sync-Strata\'s quantization (another model, Qwen4-35B-A3B, 3.0 bits, from Sync-Strata 0.2.0; its size is the 12.9 GB pack plus the 2.6 GB trunk and the 11.5 GB PLE table only this model reads)', 'Sync-Strata 的量化（另一个模型 Qwen4-35B-A3B，3.0 位，自 Sync-Strata 0.2.0 起；大小为 12.9 GB 的 pack，加上只有该模型读取的 2.6 GB trunk 和 11.5 GB PLE 表）'),
     'Strata の量子化 (別モデル Hy4-Flash、64 GB RAM 向け)': ("Strata's quantization (another model, Hy4-Flash; for 64 GB of RAM)",
                                                          'Strata 的量化（另一模型 Hy4-Flash，面向 64 GB 内存）'),
     'Strata の量子化 (別モデル Hy4-Flash、96 GB RAM 向け)': ("Strata's quantization (another model, Hy4-Flash; for 96 GB of RAM)",

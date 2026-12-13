@@ -1,0 +1,1 @@
+Sync-XS, Sync-S, Sync-M, Sync-L and Melc-L (Qwen4-35B-A3B) on Sync-Strata 0.2.0 (engine 0.2.7) at R10 (tail skip off), 128K: Tiers 1, 3 and 4a, 145 of 145 cases done. One Sync-L case was measured again after the engine stopped with an error (ExpertCache::fill_slot_queued)
