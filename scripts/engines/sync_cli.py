@@ -4,12 +4,19 @@ A fork of Strata with its own quantizations (Sync-XS / S / M), its own launcher 
 launcher resolves a config (written under SYNC_HOME, one per run: the user's own Sync-Strata settings are neither read
 nor changed) and starts the fork's engine; this adapter checks that config against what was asked.
 
-Where it is: bench.json "engine_path", else tools/provision.json, else tools/engines/sync-strata/<pinned version>/
+Where it is: bench.json "engine_path", else tools/provision.json (a jbench fetch of another version than the pin is
+left out), else tools/engines/sync-strata/<pinned version>/
 (the folder holding SyncStrata/app/launcher/sync.sh). The models folder: tools/provision.json "models_dir", else the
 install's own sync-data/settings.json.
 
 Tracks: exact = tail skip R10 (no expert skipped; checked in the resolved config and in the worker's environment);
-default = the launcher's own pick (R4 or R7 by the PC), recorded per session.
+default = the launcher's own pick (R4 or R7 by the PC), recorded per session. From 0.2.0 an R10 start gives the engine
+STRATA_ROUTE_TAIL_SKIP=7 (so that a request's own tail_skip still works) and the config's "default_tail_skip": 0, which
+serve applies to every request that names no tail_skip (jbench's requests name none): exact then checks that the
+config holds default_tail_skip 0 and that the worker got the config's own STRATA_ROUTE_TAIL_SKIP.
+
+Models: from 0.2.0 each entry of models.dist.json names the shared parts it needs ("needs": Sync's native-gguf, mtp-rt,
+tokenizer; Melc-L's melc-*); an entry without it needs every shared part that is not optional (0.1.4).
 """
 import json
 import os
@@ -34,9 +41,11 @@ class Adapter(Engine):
     def __init__(self, info, **ctx):
         super().__init__(info, **ctx)
         known = provision.engine(self.id)
+        self._models_dir = known.get('models_dir') or provision.models(self.id).get('path')
+        if known.get('by') == 'jbench' and known.get('version') != info['pin']['version']:
+            known = {}      # jbench's own fetch of an earlier pin: the pinned version is fetched beside it, not used in its place
         root = ctx.get('engine_path') or known.get('path') or TOOLS / self.id / info['pin']['version']
         self.root = Path(root).expanduser()
-        self._models_dir = known.get('models_dir')
 
     # --- where things are
     @property
@@ -60,6 +69,14 @@ class Adapter(Engine):
 
     def models_catalog(self):
         return read(self.app / 'chat/models/models.dist.json')
+
+    @staticmethod
+    def shared_parts(catalog, entry):
+        if 'needs' in entry:
+            parts = [s for s in catalog['shared'] if s['id'] in entry['needs']]
+        else:
+            parts = catalog['shared']
+        return [s for s in parts if not s.get('optional')]
 
     def installation(self):
         for cand in (self.app.parent / 'state/state.json', self.root / 'SyncStrata/state/state.json'):
@@ -150,19 +167,19 @@ class Adapter(Engine):
             catalog, root = self.models_catalog(), self.models_dir()
         except (OSError, ValueError, KeyError) as e:
             return [{'item': 'sync-model', 'what': 'Sync-Strata models folder', 'state': 'unknown', 'detail': str(e), 'fix': ''}]
-        for _, model in models:
+        for family, model in models:
             entry = next((e for e in catalog['models'] if e['id'] == model.lower()), None)
             if not entry:
                 out.append({'item': 'sync-model', 'what': model, 'state': 'unknown',
                             'detail': 'not in this Sync-Strata\'s models.dist.json', 'fix': ''})
                 continue
             missing = []
-            for part in [entry, *[s for s in catalog['shared'] if not s.get('optional')]]:
+            for part in [entry, *self.shared_parts(catalog, entry)]:
                 for f in part['files']:
                     path = root / part['local_dir'] / f['path']
                     if not path.is_file() or path.stat().st_size != f['bytes']:
                         missing.append(str(path.relative_to(root)))
-            out.append({'item': 'sync-model', 'what': f'sync {model}', 'state': 'missing' if missing else 'ok',
+            out.append({'item': 'sync-model', 'what': f'{family} {model}', 'state': 'missing' if missing else 'ok',
                         'detail': ', '.join(missing[:6]) + (f' (+{len(missing) - 6})' if len(missing) > 6 else ''),
                         'fix': f'the pack and the shared files into {root} (hf download, the revisions of models.dist.json)'})
         return out
@@ -205,8 +222,17 @@ class Adapter(Engine):
             'MTP configured': '--mtp' in flags,
         }
         if self.track == 'exact':
-            checks['tail skip is off'] = config['env'].get('STRATA_ROUTE_TAIL_SKIP') == '0'
+            checks['tail skip is off'] = self.exact_tail(config) is not None
         return [name for name, ok in checks.items() if not ok]
+
+    @staticmethod
+    def exact_tail(config):
+        """The STRATA_ROUTE_TAIL_SKIP the worker must have on an R10 start, or None when the config is not R10.
+        0.1.4: the engine itself at 0. 0.2.0: serve's default_tail_skip 0 for requests, the engine at the config's value."""
+        env = config.get('env') or {}
+        if 'default_tail_skip' in config:
+            return env.get('STRATA_ROUTE_TAIL_SKIP') if config['default_tail_skip'] == 0 else None
+        return '0' if env.get('STRATA_ROUTE_TAIL_SKIP') == '0' else None
 
     def worker_pid(self, server_pid):
         for children in Path(f'/proc/{server_pid}/task').glob('*/children'):
@@ -219,7 +245,7 @@ class Adapter(Engine):
                     exe = Path(os.readlink(f'/proc/{pid}/exe'))
                 except OSError:
                     continue
-                if exe.name == 'strata' and exe.is_relative_to(self.app):
+                if exe.name == 'strata' and exe.is_relative_to(self.app.resolve()):
                     return pid
         return 0
 
@@ -282,9 +308,12 @@ class Adapter(Engine):
             if not pid:
                 raise ValueError('no engine process under the launcher\'s recorded server PID')
             info['engine_pid'] = pid
-            if self.track == 'exact' and b'STRATA_ROUTE_TAIL_SKIP=0' not in Path(f'/proc/{pid}/environ').read_bytes().split(b'\0'):
-                info['setting_missing'] = ['tail skip is off']
-                raise ValueError('the engine process did not receive STRATA_ROUTE_TAIL_SKIP=0')
+            if self.track == 'exact':
+                want = f'STRATA_ROUTE_TAIL_SKIP={self.exact_tail(cfg)}'
+                if want.encode() not in Path(f'/proc/{pid}/environ').read_bytes().split(b'\0'):
+                    info['setting_missing'] = ['tail skip is off']
+                    raise ValueError(f'the engine process did not receive {want}')
+                info['tail_skip_check'] = (f'{want}, default_tail_skip 0' if 'default_tail_skip' in cfg else want)
             info['settings_verified'] = True
         except (OSError, ValueError, KeyError) as e:
             info['error'] = str(e)
@@ -321,7 +350,8 @@ class Adapter(Engine):
             catalog = self.models_catalog()
             roster = {r['model'].lower() for r in rows}
             doc['models'] = [p for p in catalog['models'] if p['id'] in roster]
-            doc['shared'] = catalog['shared']
+            needed = {s['id'] for p in doc['models'] for s in self.shared_parts(catalog, p)}
+            doc['shared'] = [s for s in catalog['shared'] if s['id'] in needed or 'needs' not in catalog['models'][0]]
         except (OSError, ValueError, KeyError):
             pass
         return doc

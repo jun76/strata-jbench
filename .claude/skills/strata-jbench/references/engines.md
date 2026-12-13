@@ -51,15 +51,19 @@ For an engine with no adapter. Nothing is installed or started by jbench.
 
 ## A managed derived engine: Sync-Strata
 
-`sync-strata` (github.com/hiruhiru2005/sync-strata) runs Qwen3.8-Flash-Next in its own quantizations Sync-XS / S / M;
-its formats are not compatible with Strata's, so these builds belong to this engine alone.
+`sync-strata` (github.com/hiruhiru2005/sync-strata) runs Qwen3.8-Flash-Next in its own quantizations Sync-XS / S / M / L
+(family `sync`) and, from 0.2.0, Qwen4-35B-A3B as Melc-L (family `melc`); its formats are not compatible with Strata's,
+so these builds belong to this engine alone.
 
 1. `"engine": "sync-strata"` in bench.json, then `python3 -I scripts/acquire.py check`. It needs the engine itself
    (`tools/engines/sync-strata/<version>/`) and the model packs with the shared files.
 2. The models folder is recorded first, wherever the files are or will be:
    `python3 -I scripts/provision.py set-models sync-strata --path DIR`. The packs are fetched with the hf CLI at the
    revisions of the engine's `models.dist.json` (the pinned release's catalog), into the layout that file names
-   (`sync-xs-sb/`, `sync-s-sb/`, `sync-r1q2-sb/`, and `native-gguf/`, `mtp-rt/`, `tokenizer/` beside them).
+   (`sync-xs-sb/`, `sync-s-sb/`, `sync-r1q2-sb/`, `sync-l-sb/`, and `native-gguf/`, `mtp-rt/`, `tokenizer/` beside them;
+   `melc-l-sb/` and `melc-shared/` for Melc-L). Each model names the shared parts it reads (`needs`); a shared file
+   whose size and SHA-256 equal a file on disk already (Melc's PLE table and mmproj are Strata's Qwen4-35B-A3B
+   files) can be a hard link to it instead of a download.
 3. `python3 -I scripts/acquire.py fetch engine:sync-strata` shows the release's URL, size and SHA-256 and asks; on a
    yes it downloads the archive, refuses it unless the SHA-256 is the pinned one, unpacks it and runs the engine's
    own installer into `tools/engines/sync-strata/<version>/` with no shortcuts, its own settings folder and no model
@@ -69,7 +73,13 @@ its formats are not compatible with Strata's, so these builds belong to this eng
    `python3 -I scripts/build_cases.py`, then preflight and a `test-` case before a real run.
 
 What the adapter checks per start: the model pack, the context, the KV format, the GPU, the draft layer loaded, and on
-the `exact` track that tail skip is off both in the resolved config and in the engine process's environment.
+the `exact` track that tail skip is off. Up to 0.1.4 that is `STRATA_ROUTE_TAIL_SKIP=0` in the config and in the engine
+process's environment; from 0.2.0 an R10 start gives the engine 7 (so that a request's own `tail_skip` still works) and
+the config `"default_tail_skip": 0`, which serve applies to every request naming none (jbench's name none), so the
+adapter checks that default and that the engine got the config's value.
+
+A pin change (a new release in `catalog/engines/sync-strata.json`) is fetched beside the earlier one
+(`tools/engines/sync-strata/<version>/`); jbench's own fetch of an earlier version is not used in its place.
 
 ## Adding an adapter
 
