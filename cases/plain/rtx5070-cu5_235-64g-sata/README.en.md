@@ -12,26 +12,26 @@ One table of cases per Tier (a row per case). Every parameter and result: the CS
 
 | | |
 | --- | --- |
-| GPU | NVIDIA GeForce RTX 5070 (12 GB, PCIe 5.0 x16) · driver 595.99.02 / CUDA 13.2 · power limit 250 W (default 250 W) |
+| GPU | NVIDIA GeForce RTX 5070 (12 GB, PCIe 5.0 x16) · driver 595.112.07 / CUDA 13.2 · power limit 250 W (default 250 W) |
 | CPU | Intel Core Ultra 5 235 · 14 cores / 14 threads, up to 5.0 GHz · governor powersave · PL1 65 W / PL2 65 W |
 | Memory | 64 GB (DDR5-5600 32 GB × 2, 2 channels; 60.9 GiB visible to the OS) |
 | Motherboard | ASUSTeK COMPUTER INC. PRIME Z890-P WIFI |
 | Model storage | <strong>SanDisk SD9SB8W1 (SATA SSD)</strong> · attached over SATA SSD (reads top out near 0.55 GB/s, a fraction of NVMe): a model whose weights do not fit in RAM + VRAM is slowed by it |
-| OS | Ubuntu 26.04.1 LTS (Linux 7.0.0-43-generic) |
-| Inference engine | strata 0.2.28 (build 0.1.75.2) · Sync-Strata 0.1.1 |
+| OS | Ubuntu 26.04.1 LTS (Linux 7.0.0-44-generic) |
+| Inference engine | strata 0.2.29 (build 0.1.77) · Sync-Strata 0.1.1 |
 
 The Strata desktop app is not used. The CLI (<code>strata launch --no-tui</code>) starts the engine on a dedicated port (18600), and <code>scripts/bench_runner.py</code> calls its OpenAI-compatible HTTP API (<code>POST /v1/chat/completions</code>, streaming) directly. Only Tier 2 runs Strata's bundled benchmark, <code>strata bench run --suite standard-v1</code>, against the same engine.
 
-environment <code>rtx5070-cu5_235-64g-sata</code> · as recorded for RUN_ID 2026-12-07-qwen4 (machine.json)
+environment <code>rtx5070-cu5_235-64g-sata</code> · as recorded for RUN_ID 2026-12-08-qwen4-gsq (machine.json)
 
 ## Overview
 
-- cases: 1,364
-- measured requests: 4,512
-- engine launches: 133
-- estimate: 43 h
+- cases: 1,320
+- measured requests: 4,362
+- engine launches: 131
+- estimate: 42 h
 - reference model: qwen IQ3_S (env.json "ref", else the model Strata recommends for this RAM + VRAM)
-- done: 1,160
+- done: 1,304
 - failed: 16
 
 
@@ -40,11 +40,11 @@ environment <code>rtx5070-cu5_235-64g-sata</code> · as recorded for RUN_ID 2026
 | Tier | what | models | cases | requests | est. h | done |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | [0](tier-0.en.md) | validating the harness (the reference model × 3 launches, Gyro-S against the author's figures, unpacking the coding result) | 2 | 25 | 183 | 1.2 | 25 |
-| [1](tier-1.en.md) | base speed of every model (5 decode kinds × 3 temperatures, prefill 4K / 32K / 128K); decode also with DFlash2 on the models that have it | 20 | 510 | 1,530 | 3.3 | 438 |
-| [2](tier-2.en.md) | the official standard-v1 (thinking xhigh, temperature 1.0), the whole suite 3 times | 17 | 255 | 765 | 3.1 | 195 |
-| [3](tier-3.en.md) | reasoning effort none / high × 4 tasks, the coding task (sailing ship) at high only (every model) | 17 | 153 | 459 | 10.3 | 117 |
-| [4a](tier-4a.en.md) | the cost of reserving context (the same 4K input at 128K / 256K / 1M) | 17 | 45 | 135 | 1.3 | 37 |
-| [4b](tier-4b.en.md) | long inputs within the trained length (32K / 128K / 256K; the reference model, the largest of each family, the smallest) | 5 | 60 | 180 | 2.5 | 48 |
+| [1](tier-1.en.md) | base speed of every model (5 decode kinds × 3 temperatures, prefill 4K / 32K / 128K); decode also with DFlash2 on the models that have it | 19 | 492 | 1,476 | 3.2 | 492 |
+| [2](tier-2.en.md) | the official standard-v1 (thinking xhigh, temperature 1.0), the whole suite 3 times | 16 | 240 | 720 | 2.9 | 240 |
+| [3](tier-3.en.md) | reasoning effort none / high × 4 tasks, the coding task (sailing ship) at high only (every model) | 16 | 144 | 432 | 10.0 | 144 |
+| [4a](tier-4a.en.md) | the cost of reserving context (the same 4K input at 128K / 256K / 1M) | 16 | 43 | 129 | 1.2 | 43 |
+| [4b](tier-4b.en.md) | long inputs within the trained length (32K / 128K / 256K; the reference model, the largest of each family, the smallest) | 5 | 60 | 180 | 2.5 | 60 |
 | [4c](tier-4c.en.md) | long inputs in the extended range (512K / 1M; the reference model, the smallest and the largest) | 3 | 24 | 72 | 14.0 | 24 |
 | [4d](tier-4d.en.md) | the effect of YaRN (the reference model, same input, only the setting changes) | 1 | 16 | 48 | 3.0 | 16 |
 | [5](tier-5.en.md) | changing one launch option at a time (the reference model, the largest and the smallest; auto tune included) | 3 | 276 | 828 | 4.5 | 260 |
@@ -69,11 +69,10 @@ environment <code>rtx5070-cu5_235-64g-sata</code> · as recorded for RUN_ID 2026
 | Sync-Strata | sync | Sync-S | 28.1 | Sync-Strata's quantization (for 32 GB of RAM) | not recorded (2026-11-19-sync-r10) |
 | Sync-Strata | sync | Sync-M | 34.6 | Sync-Strata's quantization (for 48 GB of RAM or more) | not recorded (2026-11-19-sync-r10) |
 | Strata | qwen4-35b-a3b | Compact | 33.3 | Strata's quantization (another model, Qwen4-35B-A3B; the smallest, with the PLE-Q8_0 table) | [strata-engine/Qwen4-35B-A3B-Strata @ `e41f363`](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/tree/e41f3637798568c4e0f7844bf14c217bbbe0f69e) ([2026-12-07-qwen4](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-07-qwen4/models.json)) |
-| Strata | qwen4-35b-a3b | Balanced | 44.4 | Strata's quantization (another model, Qwen4-35B-A3B; the middle one, with the PLE-Q8_0 table) | – |
-| Strata | qwen4-35b-a3b | Ultra | 49.8 | Strata's quantization (another model, Qwen4-35B-A3B; the largest, with the PLE-Q8_0 table) | – |
-| Strata | qwen4-35b-a3b | UD-Q4_K_XL | 36.2 | Unsloth's quantization (another model, Qwen4-35B-A3B; Strata's default GGUF) | – |
-| Strata | qwen4-35b-a3b | UD-IQ4_XS | 32.0 | Unsloth's quantization (another model, Qwen4-35B-A3B; for 24 GB cards) | – |
 | Strata | qwen4-35b-a3b | UD-IQ3_XXS | 28.7 | Unsloth's quantization (another model, Qwen4-35B-A3B; the smallest GGUF) | [unsloth/Qwen4-35B-A3B-GGUF @ `85a5118`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c) ([2026-12-07-qwen4](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-07-qwen4/models.json)) |
+| Strata | qwen4-35b-a3b | GSQ-RCO-IQ3_S | 38.4 | ISTA-DASLab's quantization (another model, Qwen4-35B-A3B; GSQ-RCO, 3.50 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) + [unsloth/Qwen4-35B-A3B-GGUF @ `85a5118`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-08-qwen4-gsq/models.json)) |
+| Strata | qwen4-35b-a3b | GSQ-RCO-IQ3_XXS | 37.3 | ISTA-DASLab's quantization (another model, Qwen4-35B-A3B; GSQ-RCO, 3.25 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-08-qwen4-gsq/models.json)) |
+| Strata | qwen4-35b-a3b | GSQ-RCO-IQ2_S | 35.1 | ISTA-DASLab's quantization (another model, Qwen4-35B-A3B; GSQ-RCO, 2.75 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-08-qwen4-gsq/models.json)) |
 
 
 ## Conditions shared by every case

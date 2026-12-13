@@ -1,0 +1,1 @@
+Qwen4-35B-A3B's 3 GSQ-RCO builds by ISTA-DASLab (IQ3_S, IQ3_XXS and IQ2_S, with Unsloth's Q8_0 PLE table) with their built-in MTP on Strata 0.2.29 (the Qwen4 engine q4_lite 0.1.77): Tiers 1, 2, 3 and 4a, and 4b for IQ3_S; 144 of 144 cases done
