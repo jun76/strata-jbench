@@ -22,6 +22,13 @@
    - Which environment to measure in (is the result of `python3 -I scripts/envs.py detect` the set-up the user meant?).
    - Whether a Strata engine other than the measuring one (the desktop app, say) is using the GPU (`nvidia-smi`,
      `pgrep -af "strata --serve"`), and if so, whether it may be stopped.
+   - Whether to close the processes the run does not need, before the start: list what holds VRAM or keeps the CPU
+     or the disk busy (`nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv`, `top -b -n 1`):
+     a browser, a ComfyUI, a video job, another agent's work. Name each with what it uses and ask which may be closed;
+     close only those, and only by their PID. The engines that size their cache from the VRAM free at launch (Strata's
+     and Sync-Strata's `--expert-cache auto`) get less cache for every GB a desktop app holds, so a browser left open
+     changes the numbers a little even when it is idle. The user's own apps are never closed without their word, and
+     what was left open is said in the report of the run.
    - Whether it runs across a logout or a reboot. The supervisor survives the terminal and the agent's session being
      closed, but while linger is off the user's last logout ends it (`loginctl enable-linger`, a system setting: the
      user does it), and a reboot always does (`bench.py start` again resumes; the watch task of 2.3 does it).

@@ -103,6 +103,8 @@ as simply a result (no "final" or "published" wording in their results section),
 7. **Keep progress in files,** not in the conversation's memory: the state in `run-status/STATUS.md`, problems in
    `run-status/ALERTS.log`, each stage's logs as in section 4.
 8. **Nothing else heavy during a measurement.** No downloads, conversions or another inference engine at the same time.
+   Before starting, ask the user which of the processes the run does not need (a browser, ComfyUI, a video job) may be
+   closed (2.2): an app that holds VRAM shrinks the cache an engine sizes at launch.
 
 ## 2. Procedures
 
