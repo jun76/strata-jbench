@@ -124,6 +124,9 @@ nav.tabs button:focus-visible, .filters select:focus-visible, .envsw button:focu
 /* the runs behind the environment's results: a footnote to its panel above */
 .runs { margin: 6px 2px 0; font-size: 12.5px; color: var(--text-2); }
 .runs .note { color: var(--muted); }
+/* one line per RUN_ID: past a few runs the list scrolls inside its own box instead of pushing the page down */
+.runs .list { max-height: 7.8em; overflow-y: auto; padding-right: 6px; border-left: 2px solid var(--grid); padding-left: 8px; }
+.runs .list > div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.5; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 14px; }
 .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
 .tile .k { font-size: 12px; color: var(--text-2); }
@@ -928,9 +931,10 @@ function runs() {
   const RUNS = E.runs.filter(r => ON.has(r.engine || ENGINE_DEF));
   if (!RUNS.length) { box.textContent = L('まだ結果がありません。計測が済んだら scripts/build_results.py を実行し直すと、ここに結果が入ります。',
     'No results yet. Once measured, re-running scripts/build_results.py puts them here.', '还没有结果。测量完成后重新运行 scripts/build_results.py，结果会显示在这里。'); return; }
+  const list = h('div', { class: 'list' }, box);
   for (const r of RUNS) {
     const n = CASES.filter(c => c.run_id === r.run_id).length;
-    const line = h('div', {}, box, `RUN_ID ${r.run_id}: ${n} ${L('ケース', 'cases', '个用例')} · ${L('GPU 電力上限', 'GPU power limit', 'GPU 功耗上限')} ${r.power_limit_w ?? '?'} W · ${r.strata || ''}`);
+    const line = h('div', {}, list, `RUN_ID ${r.run_id}: ${n} ${L('ケース', 'cases', '个用例')} · ${L('GPU 電力上限', 'GPU power limit', 'GPU 功耗上限')} ${r.power_limit_w ?? '?'} W · ${r.strata || ''}`);
     if (r.models_json) { line.append(' · '); h('a', { href: r.models_json }, line, L('モデルの版（models.json）', 'model versions (models.json)', '模型版本（models.json）')); }
   }
   const limits = new Set(RUNS.map(r => r.power_limit_w));
