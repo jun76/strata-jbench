@@ -68,6 +68,24 @@ class Adapter(Engine):
                 'build': m.group(2) if m else None, 'where': 'the strata CLI on PATH (the user\'s install)',
                 'provision': 'user'}
 
+    def update_check(self):
+        """strata update --check: the components a run uses (the engines, the control) against Strata's signed feed. The
+        desktop app is not one of them (the plain division drives the CLI)."""
+        v = self.probe().get('version')
+        try:
+            r = subprocess.run(['strata', 'update', '--check', '--output', 'json'], capture_output=True, text=True, timeout=120)
+            d = json.loads(r.stdout)
+        except (OSError, subprocess.SubprocessError, ValueError) as e:
+            return {'installed': v, 'latest': None, 'newer': [], 'error': f'strata update --check: {e}'}
+        newer = []
+        for name, c in [('engine', d.get('engine') or {}), ('control', d.get('control') or {}),
+                        *[(f'{x.get("title")} engine', x) for x in d.get('shape_engines') or []]]:
+            if c.get('status') == 'available':
+                ver = lambda x: x.get('version') if isinstance(x, dict) else x  # noqa: E731
+                newer.append(f'{name} {ver(c.get("installed"))} -> {ver(c.get("offered"))}')
+        app = (d.get('app') or {}).get('offered')
+        return {'installed': v, 'latest': app if newer else v, 'newer': newer, 'error': None}
+
     def launch_args(self, row):
         opts = row['launch_opts']
         if opts.startswith('configs/'):

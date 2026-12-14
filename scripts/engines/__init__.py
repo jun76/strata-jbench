@@ -100,6 +100,11 @@ class Engine:
         """{'ok': bool, 'version': ..., 'where': ..., 'reason': ...}: is the engine here, and which one."""
         raise NotImplementedError
 
+    def update_check(self):
+        """Is a newer release of this engine out? None when the adapter cannot say (an attached endpoint), else
+        {'installed': version, 'latest': version or None, 'newer': [what is newer], 'error': text or None}."""
+        return None
+
     def needs(self, models):
         """What is missing for these (family, model) pairs: acquire.py items ({'item', 'what', 'state', 'detail', 'fix'})."""
         return []

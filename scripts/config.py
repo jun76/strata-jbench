@@ -43,6 +43,11 @@ PARAMS = {
     'engine_note': (None, str,
                     'engine "endpoint" only: what the user says is running there (the engine, its version, how it was '
                     'started). Kept as said in the run\'s engine.json; jbench cannot check it.'),
+    'engine_outdated_ok': (None, str,
+                           'Preflight fails when a newer release of the engine is out (Strata: strata update --check; '
+                           'Sync-Strata: its latest GitHub release against the catalog pin). Update first; or, when the '
+                           'user chose to measure the version installed, the version that may stay (e.g. "0.2.29"): '
+                           'accepted only while it is the version found, so it never covers a later run silently.'),
     'env': (None, str,
             'The environment (envs/<env>/env.json). null: the one this hardware matches; a name must match it too.'),
     'preset': (None, str,

@@ -174,6 +174,23 @@ def bench_checks(steps, env_id):
                           **{k: settings.get(k) for k in ('engine_url', 'engine_path', 'engine_note')})
         for what, ok, detail in eng.preflight(models):
             check(what, ok, detail)
+    # the engine's newest release (AGENTS.md 2.2): a run on an older version only when the user chose it
+    upd = engines.get(engine_id, gpu=int(card), track=settings.get('track'), dry=True,
+                      run_dir=Path(os.environ.get('BENCH_ENGINE_HOME') or ROOT / 'run-status'),
+                      **{k: settings.get(k) for k in ('engine_url', 'engine_path', 'engine_note')}).update_check()
+    if upd is not None:
+        keep = settings.get('engine_outdated_ok')
+        if upd['error']:
+            check(f'engine {engine_id}: the newest release could be checked', False,
+                  f'{upd["error"]}; check by hand, then set "engine_outdated_ok": "{upd["installed"]}" if the user keeps it')
+        elif upd['newer']:
+            check(f'engine {engine_id} {upd["installed"]}: a newer release is out ({"; ".join(upd["newer"])})',
+                  keep == upd['installed'],
+                  f'kept by bench.json "engine_outdated_ok": "{keep}"' if keep == upd['installed'] else
+                  'update it first (an update is a download: ask the user, AGENTS.md 3), or set "engine_outdated_ok": '
+                  f'"{upd["installed"]}" in bench.json if the user chose to measure the version installed')
+        else:
+            check(f'engine {engine_id} {upd["installed"]} is the newest release', True)
     want = cfg.get('gpu_power_limit_w')
     if want:
         rc, out = run(['nvidia-smi', '-i', card, '--query-gpu=power.limit', '--format=csv,noheader,nounits'])

@@ -85,8 +85,9 @@ as simply a result (no "final" or "published" wording in their results section),
    and the agent's session (no systemd unit). The agent only starts, checks and recovers it, and does not wait for it to
    finish (no `sleep` loops or "wake me when it is done" waits over long-running work).
 2. **Ask every question that needs a decision before starting.** Never leave a run waiting for a decision halfway.
-3. **Preflight before starting.** The later a stage would fail, the more it deserves a cheap real run first
-   (`scripts/preflight.py`). If anything is NG, start nothing.
+3. **Preflight before starting, on the newest engine.** Check that the engine is its newest release first (2.2); a
+   run on an older version only when the user chose it. The later a stage would fail, the more it deserves a cheap
+   real run first (`scripts/preflight.py`). If anything is NG, start nothing.
 4. **A stage that ended without results is FAILED.** Never treat it as "they will turn up if we wait". Whoever waits
    checks the other side's PID and result files.
 5. **Check or stop our own scripts by their recorded PID** (`kill -0`; the run's `queue.pid` and `supervisor.json`),

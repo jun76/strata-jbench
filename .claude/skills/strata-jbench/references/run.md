@@ -20,6 +20,14 @@
    again and show the result. A user who edits `bench.json` by hand needs none of this: check it with `config`.
 2. Ask the user and get an answer for each of these:
    - Which environment to measure in (is the result of `python3 -I scripts/envs.py detect` the set-up the user meant?).
+   - Whether the engine is its newest release, before anything else is prepared: Strata with `strata update --check`
+     (the engines and the control; the desktop app is not used), a derived engine against its latest release page
+     (Sync-Strata: the GitHub release against `catalog/engines/sync-strata.json` "pin"). When one is newer, tell the
+     user which component and versions, and ask: update first (a download: section 3; for a derived engine, a new pin
+     in the catalog and a `test-` case), or measure the version installed. Preflight fails while a newer release is out
+     (`engine ... a newer release is out`), unless bench.json `"engine_outdated_ok"` names the installed version (only
+     with the user's word; it stops covering the run once the version changes). 2026-12-14's three Gyro runs were
+     measured on Strata 0.2.29 while 0.2.30 had been out two days, because no step looked.
    - Whether a Strata engine other than the measuring one (the desktop app, say) is using the GPU (`nvidia-smi`,
      `pgrep -af "strata --serve"`), and if so, whether it may be stopped.
    - Whether to close the processes the run does not need, before the start: list what holds VRAM or keeps the CPU

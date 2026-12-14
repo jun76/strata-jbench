@@ -19,6 +19,7 @@ Models: from 0.2.0 each entry of models.dist.json names the shared parts it need
 tokenizer; Melc-L's melc-*); an entry without it needs every shared part that is not optional (0.1.4).
 """
 import json
+import re
 import os
 import shlex
 import subprocess
@@ -183,6 +184,22 @@ class Adapter(Engine):
                         'detail': ', '.join(missing[:6]) + (f' (+{len(missing) - 6})' if len(missing) > 6 else ''),
                         'fix': f'the pack and the shared files into {root} (hf download, the revisions of models.dist.json)'})
         return out
+
+    def update_check(self):
+        """The latest release on the engine's GitHub page (catalog pin "release") against the pinned version."""
+        pin = self.info['pin']
+        m = re.match(r'https://github.com/([^/]+/[^/]+)/releases', pin.get('release') or '')
+        if not m:
+            return None
+        try:
+            import urllib.request
+            with urllib.request.urlopen(f'https://api.github.com/repos/{m.group(1)}/releases/latest', timeout=30) as f:
+                tag = json.load(f).get('tag_name') or ''
+        except Exception as e:   # noqa: BLE001 - offline, rate limit
+            return {'installed': pin['version'], 'latest': None, 'newer': [], 'error': f'GitHub releases: {e}'}
+        latest = tag.lstrip('v')
+        return {'installed': pin['version'], 'latest': latest,
+                'newer': [f'{self.id} {pin["version"]} -> {latest}'] if latest and latest != pin['version'] else [], 'error': None}
 
     def preflight(self, models):
         out = super().preflight(models)
