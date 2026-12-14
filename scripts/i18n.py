@@ -23,6 +23,7 @@ TR = {
     '元重みの量子化 (trellis、最初の版)': ('quantized from the original weights (trellis, the first version)', '原始权重量化（trellis，最初的版本）'),
     '元重みの量子化 (trellis、2026-12-03 の版)': ('quantized from the original weights (trellis, the 2026-12-03 version)', '原始权重量化（trellis，2026-12-03 版）'),
     '元重みの量子化 (trellis、2026-11-27 の版)': ('quantized from the original weights (trellis, the 2026-11-27 version)', '原始权重量化（trellis，2026-11-27 版）'),
+    '元重みの量子化 (trellis、最大、Strata の一覧に無いファイル)': ('quantized from the original weights (trellis, the largest; a file Strata does not list)', '原始权重量化（trellis，最大；Strata 列表中没有的文件）'),
     '元重みの量子化 (Unsloth)': ('quantized from the original weights (Unsloth)', '原始权重量化（Unsloth）'),
     '元重みの量子化 (Unsloth)、品質の参照点': ('quantized from the original weights (Unsloth), the quality reference',
                                        '原始权重量化（Unsloth），质量参照点'),

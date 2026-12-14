@@ -113,7 +113,11 @@ def select_args(fam, model):
     collision happens. The preset is written here when it is missing or names something else; every other choice is
     given on the command line as for any build. Strata keeps it with the app's profiles (launch-presets/)."""
     sfam, smodel = target(fam, model)
-    if custom(fam, model) or own(fam, model) or not shared_name(fam, model):
+    # A custom build goes through a preset as well: Strata names a launch's saved state from the preset, else from the
+    # model and the context (strata_cli/launch/runner.py launch_name_of), and a custom build started with --model <base>
+    # gets its base's name (Gyro-L on Gyro-M: gyro-m-128k), which a saved launch of the base refuses ("belongs to
+    # ...-gyro-gyro-m", 2026-12-14); the preset's name is the build's own.
+    if own(fam, model) or not (custom(fam, model) or shared_name(fam, model)):
         return ['--family', sfam, '--model', smodel]
     name = preset_name(fam, model)
     path = PRESETS / f'{name}.json'
@@ -125,12 +129,13 @@ def select_args(fam, model):
         PRESETS.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({'schema': 'strata.launch/1', 'name': name, 'family': sfam, 'model': smodel},
                                    indent=2) + '\n')
-    return ['--preset', name, '--family', sfam]
+    # a custom build names its base too: with --model-path alone Strata does not know the file's size
+    return ['--preset', name, '--family', sfam] + (['--model', smodel] if custom(fam, model) else [])
 
 
 def build_of_argv(argv):
     """(family, model) of a recorded launch line, either form of select_args."""
-    if '--model' in argv:
+    if '--preset' not in argv:
         return argv[argv.index('--family') + 1], argv[argv.index('--model') + 1]
     p = argv[argv.index('--preset') + 1]
     return next(((f, m) for f, m, *_ in catalog.builds() if preset_name(f, m) == p), (argv[argv.index('--family') + 1], None))
