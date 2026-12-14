@@ -22,16 +22,16 @@ One table of cases per Tier (a row per case). Every parameter and result: the CS
 
 The Strata desktop app is not used. The CLI (<code>strata launch --no-tui</code>) starts the engine on a dedicated port (18600), and <code>scripts/bench_runner.py</code> calls its OpenAI-compatible HTTP API (<code>POST /v1/chat/completions</code>, streaming) directly. Only Tier 2 runs Strata's bundled benchmark, <code>strata bench run --suite standard-v1</code>, against the same engine.
 
-environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-14-gyro (machine.json)
+environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-14-gyro-l (machine.json)
 
 ## Overview
 
-- cases: 3,059
-- measured requests: 10,155
-- engine launches: 233
-- estimate: 48 h
+- cases: 3,119
+- measured requests: 10,353
+- engine launches: 237
+- estimate: 49 h
 - reference model: qwen IQ3_S (env.json "ref", else the model Strata recommends for this RAM + VRAM)
-- done: 2,916
+- done: 2,976
 - failed: 113
 
 
@@ -40,10 +40,10 @@ environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-14-gyro 
 | Tier | what | models | cases | requests | est. h | done |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | [0](tier-0.en.md) | validating the harness (the reference model × 3 launches, Gyro-S against the author's figures, unpacking the coding result) | 2 | 25 | 183 | 0.5 | 25 |
-| [1](tier-1.en.md) | base speed of every model (5 decode kinds × 3 temperatures, prefill 4K / 32K / 128K); decode also with DFlash2 on the models that have it | 53 | 1,269 | 3,807 | 5.3 | 1197 |
-| [2](tier-2.en.md) | the official standard-v1 (thinking xhigh, temperature 1.0), the whole suite 3 times | 48 | 720 | 2,160 | 6.9 | 690 |
-| [3](tier-3.en.md) | reasoning effort none / high × 4 tasks, the coding task (sailing ship) at high only (every model) | 53 | 472 | 1,416 | 16.8 | 454 |
-| [4a](tier-4a.en.md) | the cost of reserving context (the same 4K input at 128K / 256K / 1M) | 53 | 137 | 411 | 2.8 | 134 |
+| [1](tier-1.en.md) | base speed of every model (5 decode kinds × 3 temperatures, prefill 4K / 32K / 128K); decode also with DFlash2 on the models that have it | 54 | 1,302 | 3,906 | 5.4 | 1230 |
+| [2](tier-2.en.md) | the official standard-v1 (thinking xhigh, temperature 1.0), the whole suite 3 times | 49 | 735 | 2,205 | 7.0 | 705 |
+| [3](tier-3.en.md) | reasoning effort none / high × 4 tasks, the coding task (sailing ship) at high only (every model) | 54 | 481 | 1,443 | 17.1 | 463 |
+| [4a](tier-4a.en.md) | the cost of reserving context (the same 4K input at 128K / 256K / 1M) | 54 | 140 | 420 | 2.9 | 137 |
 | [4b](tier-4b.en.md) | long inputs within the trained length (32K / 128K / 256K; the reference model, the largest of each family, the smallest) | 10 | 120 | 360 | 3.0 | 100 |
 | [4c](tier-4c.en.md) | long inputs in the extended range (512K / 1M; the reference model, the smallest and the largest) | 3 | 24 | 72 | 7.7 | 24 |
 | [4d](tier-4d.en.md) | the effect of YaRN (the reference model, same input, only the setting changes) | 1 | 16 | 48 | 1.1 | 16 |
@@ -64,6 +64,7 @@ environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-14-gyro 
 | Strata | gyro | Gyro-S (v2) | 58.5 | quantized from the original weights (trellis, the 2026-11-24 version) | not recorded ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json), [2026-11-27-fix](../../../published/plain/rtx5090-128g/2026-11-27-fix/models.json)) |
 | Strata | gyro | Gyro-S (v3) | 58.5 | quantized from the original weights (trellis, the 2026-12-03 version) | not recorded ([2026-12-14-gyro](../../../published/plain/rtx5090-128g/2026-12-14-gyro/models.json)) |
 | Strata | gyro | Gyro-M (v2) | 92.0 | quantized from the original weights (trellis, the 2026-11-27 version) | not recorded ([2026-12-14-gyro](../../../published/plain/rtx5090-128g/2026-12-14-gyro/models.json)) |
+| Strata | gyro | Gyro-L | 108.3 | quantized from the original weights (trellis, the largest; a file Strata does not list) | not recorded ([2026-12-14-gyro-l](../../../published/plain/rtx5090-128g/2026-12-14-gyro-l/models.json)) |
 | Strata | unsloth | UD-IQ4_XS (pre-v3.1) | 93.7 | quantized from the original weights (Unsloth, the version before v3.1) | [unsloth/Qwen3.8-Flash-Next-GGUF @ `38bb39e`](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/38bb39ee97821de2c9009abb7e93950eec396e66) ([2026-11-03-main](../../../published/plain/rtx5090-128g/2026-11-03-main/models.json)) |
 | Strata | unsloth | UD-Q4_K_XL (pre-v3.1) | 111.3 | quantized from the original weights (Unsloth, unchanged in v3.1) | [unsloth/Qwen3.8-Flash-Next-GGUF @ `38bb39e`](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/38bb39ee97821de2c9009abb7e93950eec396e66) ([2026-11-03-main](../../../published/plain/rtx5090-128g/2026-11-03-main/models.json)) |
 | Strata | unsloth | UD-Q5_K_XL | 158.3 | quantized from the original weights (Unsloth, unchanged in v3.1) | [unsloth/Qwen3.8-Flash-Next-GGUF @ `38bb39e`](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/38bb39ee97821de2c9009abb7e93950eec396e66) ([2026-11-03-main](../../../published/plain/rtx5090-128g/2026-11-03-main/models.json)) |

@@ -4,7 +4,7 @@
 
 # Tier 4a: the cost of reserving context (the same 4K input at 128K / 256K / 1M)
 
-GeForce RTX 5090 · 128 GB RAM · 137 cases / 411 requests. The other parameters (input, measures, notes, seeds, timeout, launch session) are in [tier-4a.csv](tier-4a.csv).
+GeForce RTX 5090 · 128 GB RAM · 140 cases / 420 requests. The other parameters (input, measures, notes, seeds, timeout, launch session) are in [tier-4a.csv](tier-4a.csv).
 
 
 ## Strata
@@ -41,6 +41,9 @@ GeForce RTX 5090 · 128 GB RAM · 137 cases / 411 requests. The other parameters
 | done | `T4a-gyro-Gyro-M-v2-ctxcost-128K` | gyro Gyro-M (v2) | 128K | baseline |  | ctxcost-4k | none | 0.7 | 1 | 4,096 | 512 | 3 | prefill 6091.3 / decode 220.4 / TTFT ms 687.1 / acceptance 0.685 | [2026-12-14-gyro](../../../published/plain/rtx5090-128g/2026-12-14-gyro/cases/T4a-gyro-Gyro-M-v2-ctxcost-128K/) |
 | done | `T4a-gyro-Gyro-M-v2-ctxcost-256K` | gyro Gyro-M (v2) | 256K | baseline |  | ctxcost-4k | none | 0.7 | 1 | 4,096 | 512 | 3 | prefill 5715.3 / decode 219.0 / TTFT ms 732.7 / acceptance 0.659 | [2026-12-14-gyro](../../../published/plain/rtx5090-128g/2026-12-14-gyro/cases/T4a-gyro-Gyro-M-v2-ctxcost-256K/) |
 | done | `T4a-gyro-Gyro-M-v2-ctxcost-1M` | gyro Gyro-M (v2) | 1M (YaRN 4) | baseline |  | ctxcost-4k | none | 0.7 | 1 | 4,096 | 512 | 3 | prefill 5008.5 / decode 215.9 / TTFT ms 863.4 / acceptance 0.656 | [2026-12-14-gyro](../../../published/plain/rtx5090-128g/2026-12-14-gyro/cases/T4a-gyro-Gyro-M-v2-ctxcost-1M/) |
+| done | `T4a-gyro-Gyro-L-ctxcost-128K` | gyro Gyro-L | 128K | baseline |  | ctxcost-4k | none | 0.7 | 1 | 4,096 | 512 | 3 | prefill 2255.3 / decode 125.8 / TTFT ms 1843.4 / acceptance 0.65 | [2026-12-14-gyro-l](../../../published/plain/rtx5090-128g/2026-12-14-gyro-l/cases/T4a-gyro-Gyro-L-ctxcost-128K/) |
+| done | `T4a-gyro-Gyro-L-ctxcost-256K` | gyro Gyro-L | 256K | baseline |  | ctxcost-4k | none | 0.7 | 1 | 4,096 | 512 | 3 | prefill 2249.8 / decode 129.4 / TTFT ms 1844.8 / acceptance 0.64 | [2026-12-14-gyro-l](../../../published/plain/rtx5090-128g/2026-12-14-gyro-l/cases/T4a-gyro-Gyro-L-ctxcost-256K/) |
+| done | `T4a-gyro-Gyro-L-ctxcost-1M` | gyro Gyro-L | 1M (YaRN 4) | baseline |  | ctxcost-4k | none | 0.7 | 1 | 4,096 | 512 | 3 | prefill 2160.9 / decode 112.8 / TTFT ms 1943.1 / acceptance 0.641 | [2026-12-14-gyro-l](../../../published/plain/rtx5090-128g/2026-12-14-gyro-l/cases/T4a-gyro-Gyro-L-ctxcost-1M/) |
 | done | `T4a-unsloth-UD-IQ1_M-ctxcost-128K` | unsloth UD-IQ1_M (v3.1) | 128K | baseline |  | ctxcost-4k | none | 0.7 | 1 | 4,096 | 512 | 3 | prefill 5517.8 / decode 275.0 / TTFT ms 756.1 / acceptance 0.654 | [2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/cases/T4a-unsloth-UD-IQ1_M-ctxcost-128K/) |
 | done | `T4a-unsloth-UD-IQ1_M-ctxcost-256K` | unsloth UD-IQ1_M (v3.1) | 256K | baseline |  | ctxcost-4k | none | 0.7 | 1 | 4,096 | 512 | 3 | prefill 5457.1 / decode 247.6 / TTFT ms 765.7 / acceptance 0.611 | [2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/cases/T4a-unsloth-UD-IQ1_M-ctxcost-256K/) |
 | done | `T4a-unsloth-UD-IQ1_M-ctxcost-1M` | unsloth UD-IQ1_M (v3.1) | 1M (YaRN 4) | baseline |  | ctxcost-4k | none | 0.7 | 1 | 4,096 | 512 | 3 | prefill 4660.5 / decode 265.8 / TTFT ms 901.2 / acceptance 0.65 | [2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/cases/T4a-unsloth-UD-IQ1_M-ctxcost-1M/) |
