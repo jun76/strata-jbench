@@ -1,0 +1,1 @@
+agentionai's new Gyro versions, Gyro-S v3 (2026-12-03) and Gyro-M v2 (2026-11-27), on Strata 0.2.29: Tiers 1, 2, 3 and 4a, 120 of 120 cases done. Both were updated under the same file names; each is pinned as a build of its own beside the v1 that Strata's setup pins
