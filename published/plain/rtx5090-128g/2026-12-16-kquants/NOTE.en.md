@@ -1,0 +1,1 @@
+ISTA-DASLab's four GSQ-RCO K-quants of Qwen4-35B-A3B (Q3_K_XXS, Q3_K, Q3_K_XL, Q4_K_S) on Strata 0.2.32 (Qwen4 engine 0.1.81): Tiers 1, 2, 3 and 4a, 176 of 176 cases done. The files are the public repository's revision pinned by Strata Control 0.1.82 (fb2076cf)

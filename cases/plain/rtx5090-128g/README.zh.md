@@ -18,20 +18,20 @@
 | 主板 | MSI Z790 GAMING PLUS WIFI (MS-7E06) |
 | 模型存放 | Fanxiang S880E 2TB (NVMe) |
 | OS | Ubuntu 26.10 (Linux 7.3.0-15-generic) |
-| 推理引擎 | strata 0.2.29 (build 0.1.77) · Sync-Strata 0.2.0 |
+| 推理引擎 | strata 0.2.32 (build 0.1.82) · Sync-Strata 0.2.0 |
 
 未使用 Strata 桌面应用。用 CLI <code>strata launch --no-tui</code> 在专用端口（18600）启动引擎，由 <code>scripts/bench_runner.py</code> 直接调用其 OpenAI 兼容的 HTTP API（<code>POST /v1/chat/completions</code>，流式）进行测量。只有 Tier 2 是对同一引擎运行 Strata 自带的基准测试 <code>strata bench run --suite standard-v1</code>。
 
-环境 <code>rtx5090-128g</code> · RUN_ID 2026-12-14-gyro-l 的记录（machine.json）
+环境 <code>rtx5090-128g</code> · RUN_ID 2026-12-16-kquants 的记录（machine.json）
 
 ## 概要
 
-- 用例: 3,119
-- 正式测量请求: 10,353
-- 引擎启动: 237
-- 预估: 49 小时
+- 用例: 3,295
+- 正式测量请求: 10,953
+- 引擎启动: 245
+- 预估: 51 小时
 - 基准模型: qwen IQ3_S （env.json 的 ref，否则为 Strata 针对此 RAM + VRAM 推荐的模型）
-- 完成: 2,976
+- 完成: 3,152
 - 失败: 113
 
 
@@ -40,10 +40,10 @@
 | Tier | 内容 | 模型 | 用例 | 请求 | 预估 h | 完成 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | [0](tier-0.zh.md) | 验证测量工具（基准模型 × 启动 3 次、用 Gyro-S 对照作者的数值、确认编程成果的展开） | 2 | 25 | 183 | 0.5 | 25 |
-| [1](tier-1.zh.md) | 所有模型的基础速度（decode 5 种 × temperature 3 档，prefill 4K / 32K / 128K）；支持 DFlash2 的模型的 decode 也用 DFlash2 测量 | 54 | 1,302 | 3,906 | 5.4 | 1230 |
-| [2](tier-2.zh.md) | 官方 standard-v1（thinking xhigh，temperature 1.0），整个套件 3 次 | 49 | 735 | 2,205 | 7.0 | 705 |
-| [3](tier-3.zh.md) | 推理 effort none / high × 4 题，编程（帆船）仅 high（所有模型） | 54 | 481 | 1,443 | 17.1 | 463 |
-| [4a](tier-4a.zh.md) | 预留上下文的代价（128K / 256K / 1M 下相同的 4K 输入） | 54 | 140 | 420 | 2.9 | 137 |
+| [1](tier-1.zh.md) | 所有模型的基础速度（decode 5 种 × temperature 3 档，prefill 4K / 32K / 128K）；支持 DFlash2 的模型的 decode 也用 DFlash2 测量 | 58 | 1,374 | 4,122 | 5.7 | 1302 |
+| [2](tier-2.zh.md) | 官方 standard-v1（thinking xhigh，temperature 1.0），整个套件 3 次 | 53 | 795 | 2,385 | 7.5 | 765 |
+| [3](tier-3.zh.md) | 推理 effort none / high × 4 题，编程（帆船）仅 high（所有模型） | 58 | 517 | 1,551 | 18.5 | 499 |
+| [4a](tier-4a.zh.md) | 预留上下文的代价（128K / 256K / 1M 下相同的 4K 输入） | 58 | 148 | 444 | 3.0 | 145 |
 | [4b](tier-4b.zh.md) | 训练长度内的长文本（32K / 128K / 256K；基准模型、各系列最大的模型、最小的模型） | 10 | 120 | 360 | 3.0 | 100 |
 | [4c](tier-4c.zh.md) | 扩展范围的长文本（512K / 1M；基准模型、最小与最大的模型） | 3 | 24 | 72 | 7.7 | 24 |
 | [4d](tier-4d.zh.md) | YaRN 的影响（基准模型，相同输入只改设置） | 1 | 16 | 48 | 1.1 | 16 |
@@ -107,6 +107,10 @@
 | Strata | qwen4-35b-a3b | GSQ-RCO-IQ3_S | 38.4 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO，3.50 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) + [unsloth/Qwen4-35B-A3B-GGUF @ `85a5118`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5090-128g/2026-12-08-qwen4-gsq/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-IQ3_XXS | 37.3 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO，3.25 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5090-128g/2026-12-08-qwen4-gsq/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-IQ2_S | 35.1 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO，2.75 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5090-128g/2026-12-08-qwen4-gsq/models.json)) |
+| Strata | qwen4-35b-a3b | GSQ-RCO-Q3_K_XXS | 36.2 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO 的 K-quant，3.00 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `fb2076c`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/fb2076cf859b596140ca665b2f51b4d5ed91568d) ([2026-12-16-kquants](../../../published/plain/rtx5090-128g/2026-12-16-kquants/models.json)) |
+| Strata | qwen4-35b-a3b | GSQ-RCO-Q3_K | 38.4 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO 的 K-quant，3.50 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `fb2076c`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/fb2076cf859b596140ca665b2f51b4d5ed91568d) ([2026-12-16-kquants](../../../published/plain/rtx5090-128g/2026-12-16-kquants/models.json)) |
+| Strata | qwen4-35b-a3b | GSQ-RCO-Q3_K_XL | 40.5 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO 的 K-quant，4.00 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `fb2076c`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/fb2076cf859b596140ca665b2f51b4d5ed91568d) ([2026-12-16-kquants](../../../published/plain/rtx5090-128g/2026-12-16-kquants/models.json)) |
+| Strata | qwen4-35b-a3b | GSQ-RCO-Q4_K_S | 42.7 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO 的 K-quant，4.50 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `fb2076c`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/fb2076cf859b596140ca665b2f51b4d5ed91568d) ([2026-12-16-kquants](../../../published/plain/rtx5090-128g/2026-12-16-kquants/models.json)) |
 | Sync-Strata | melc | Melc-L | 27.0 | Sync-Strata 的量化（另一个模型 Qwen4-35B-A3B，3.0 位，自 Sync-Strata 0.2.0 起；大小为 12.9 GB 的 pack，加上只有该模型读取的 2.6 GB trunk 和 11.5 GB PLE 表） | 无记录 (2026-12-13-sync-0.2.0) |
 
 

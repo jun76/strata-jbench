@@ -1,0 +1,1 @@
+Strata 0.2.32（Qwen4 エンジン 0.1.81）で ISTA-DASLab の Qwen4-35B-A3B GSQ-RCO の K-quant 4 種（Q3_K_XXS・Q3_K・Q3_K_XL・Q4_K_S）を測った（Tier 1・2・3・4a、176 ケース中 176 完了）。ファイルは Strata Control 0.1.82 が固定する公開リポジトリの版（fb2076cf）
