@@ -41,7 +41,8 @@ ORDER = [('qwen', 'Q2_0'), ('gyro', 'Gyro-S'), ('unsloth', 'UD-IQ4_XS'),
          ('inkling-2-mini', 'SQ-10'), ('inkling-2-mini', 'SQ-15'), ('inkling-2-mini', 'SQ-20'),
          ('qwen4-35b-a3b', 'Compact'), ('qwen4-35b-a3b', 'Balanced'), ('qwen4-35b-a3b', 'Ultra'),
          ('qwen4-35b-a3b', 'UD-Q4_K_XL'), ('qwen4-35b-a3b', 'UD-IQ4_XS'), ('qwen4-35b-a3b', 'UD-IQ3_XXS'),
-         ('qwen4-35b-a3b', 'GSQ-RCO-IQ3_S'), ('qwen4-35b-a3b', 'GSQ-RCO-IQ3_XXS'), ('qwen4-35b-a3b', 'GSQ-RCO-IQ2_S')]
+         ('qwen4-35b-a3b', 'GSQ-RCO-IQ3_S'), ('qwen4-35b-a3b', 'GSQ-RCO-IQ3_XXS'), ('qwen4-35b-a3b', 'GSQ-RCO-IQ2_S'),
+         ('qwen4-35b-a3b', 'GSQ-RCO-Q3_K_XXS'), ('qwen4-35b-a3b', 'GSQ-RCO-Q3_K'), ('qwen4-35b-a3b', 'GSQ-RCO-Q3_K_XL'), ('qwen4-35b-a3b', 'GSQ-RCO-Q4_K_S')]
 # Hy4-Flash (Strata 0.2.18 on): not in setup.py's file pins but in strata_control/hy4_family.py (FILES: bytes and SHA-256),
 # fetched from huggingface.co/strata-engine/Hy4-Flash-Strata, which Strata names at main (terminal/data/hy4-sources.json).
 # The commit is pinned here so that models.json can say which upload was measured: main on 2026-11-22.
@@ -62,6 +63,7 @@ INKLING_TOKENIZER_SHA256 = {'tokenizer.json': '7f332727f9a3f093dd452a39cc978e675
 # huggingface.co/strata-engine/Qwen4-35B-A3B-Strata at main (terminal/data/qwen4-sources.json), pinned here at main on 2026-12-08
 # (0.2.29: MTP.strata replaced under the same local name, fetched by its remote name REMOTE_NAMES).
 # ISTA-DASLab's GSQ-RCO builds (0.2.29 on) are GGUF builds too: shard 1 from ISTA's repo (gguf_source), the Q8_0 PLE table from Unsloth's.
+# Their four K-quants (Control 0.1.82 on, KQ_BUILDS: Q3_K_XXS, Q3_K, Q3_K_XL, Q4_K_S) the same way, shard 1 at KQ_REVISION; the draft layer is inside it.
 # A .strata build takes the PLE-Q8_0 table (Strata picks q8 where the RAM holds it; the catalog pins --ple q8), the Vision shard and
 # the MTP sidecar; a GGUF build takes its shard 1, the shared shard 2 (the PLE table) and mmproj-BF16 (its drafter is built at install).
 QWEN4_REPO = 'strata-engine/Qwen4-35B-A3B-Strata'
