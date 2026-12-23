@@ -224,7 +224,7 @@ def main():
     tiers = list(dict.fromkeys(r['step'] for r in rows))
     if (cfg.get('engine') or 'strata') == 'strata':     # Strata's run configs for models just fetched
         log('run configs')
-        if run(PY + ['scripts/install_configs.py', '--env', STATE['env']]) != 0:
+        if run(PY + ['scripts/install_configs.py', '--env', STATE['env'], '--selected']) != 0:
             log('run configs failed; not starting')
             health()
             return 1

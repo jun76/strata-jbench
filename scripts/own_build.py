@@ -170,6 +170,16 @@ def pinned_state(fam, model):
         fetch = f'hf download {p["repo"]} {" ".join(p["parts"])} --revision {p["revision"]}, then cat them in order into {p["file"]}'
     if not f:
         return f'no folder recorded for it: {fetch}, then python3 -I scripts/provision.py set-models {p["custom"]["group"]} --path DIR'
+    sidecar = catalog.by_family()[fam]['drafter'].get('sidecar')
+    if sidecar:
+        draft = f.with_name(sidecar['file'])
+        problem = check_pin(draft, sidecar, f'hf download {p["repo"]} {draft.name} --revision {p["revision"]} --local-dir DIR')
+        if problem:
+            return problem
+    return check_pin(f, p, fetch)
+
+
+def check_pin(f, p, fetch):
     if not f.is_file():
         return f'{f} is missing ({fetch}; check its SHA-256 {p["sha256"]} and write "sha256 <hash>" into {f.name}.done)'
     if f.stat().st_size != p['bytes']:

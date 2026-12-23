@@ -15,6 +15,7 @@ LANGS = [('ja', '日本語'), ('en', 'English'), ('zh', '中文')]
 # Japanese data string -> (English, Chinese)
 TR = {
     # model roles (catalog/models, case_plan.MODELS)
+    'ISTA-DASLab の量子化 (Muse-Glimmer 1.5 30B、GSQ-RCO)': ('ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO)', 'ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO）'),
     '元重みの量子化 (ISTA)': ('quantized from the original weights (ISTA)', '原始权重量化（ISTA）'),
     '元重みの量子化 (ISTA)、基準モデル': ('quantized from the original weights (ISTA), the reference model',
                                     '原始权重量化（ISTA），基准模型'),

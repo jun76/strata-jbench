@@ -27,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import catalog  # noqa: E402
 import case_plan  # noqa: E402
+import config  # noqa: E402
 import envs  # noqa: E402
 import overnight  # noqa: E402
 import own_build  # noqa: E402
@@ -123,13 +124,20 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--env', default='', help='the environment (default: the one this hardware matches)')
     ap.add_argument('--dry-run', action='store_true', help='say what would be installed, change nothing')
+    ap.add_argument('--selected', action='store_true', help='only install models selected by the run settings')
     a = ap.parse_args()
     env_id = envs.current(a.env)
     cfg = envs.load(env_id)
     card = envs.gpu_index(cfg)
     case_plan.use_env(cfg)
+    selected = None
+    if a.selected:
+        rows = [json.loads(line) for line in (envs.plan_dir(env_id) / 'cases.jsonl').read_text().splitlines()]
+        selected = {(r['family'], r['model']) for r in config.select(rows, config.load())}
     failed = []
     for fam, model, *_ in case_plan.env_models():
+        if selected is not None and (fam, model) not in selected:
+            continue
         if own_build.own(fam, model):   # its run config is jbench's own (scripts/own_build.py prepare), not setup's
             print(f'{fam} {model}: {own_build.state(fam, model) or "run config ok (jbench\'s own)"}', flush=True)
             continue

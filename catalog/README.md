@@ -65,6 +65,11 @@ Notes on particular builds (kept here, JSON has no comments):
   Qwen's own MTP layer. Both kinds have the MTP drafter (`--mtp on`; the engine line shows `--mtp`). Strata's builds
   take up to 512K of context, the GGUF builds 1M (`max_context` 512K for the family).
 
+- **Muse-Glimmer 1.5 30B** (Strata 0.2.40): four ISTA-DASLab GSQ-RCO builds in `<models>/glimmer`.
+  Their shared DFlash 2 file (`drafter.sidecar`) uses the same repository and revision as the weights.
+  Both files need a verified `.done` mark. Strata selects the drafter with `--mtp on` and the engine
+  receives `--draft FILE`. Vision is off for these cases.
+
 Where a property belongs to the pair of an engine and a model rather than to the model (the drafter, today), it will
 move to the engine's entry when engines get a catalog of their own.
 
