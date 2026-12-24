@@ -173,7 +173,7 @@ def pinned_state(fam, model):
     sidecar = catalog.by_family()[fam]['drafter'].get('sidecar')
     if sidecar:
         draft = f.with_name(sidecar['file'])
-        problem = check_pin(draft, sidecar, f'hf download {p["repo"]} {draft.name} --revision {p["revision"]} --local-dir DIR')
+        problem = check_pin(draft, sidecar, f'hf download {p["repo"]} {draft.name} --revision {sidecar.get("revision", p["revision"])} --local-dir DIR')
         if problem:
             return problem
     return check_pin(f, p, fetch)

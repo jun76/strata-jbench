@@ -25,6 +25,7 @@ LANGS = ('ja', 'en', 'zh')
 
 BASE_KEYS = {'base', 'order', 'label', 'tokenizer', 'trained_context', 'max_context', 'thinking', 'lineup', 'drafter',
              'builds'}
+OPTIONAL_BASE_KEYS = {'long'}
 BUILD_KEYS = {'family', 'model', 'size_gb', 'role', 'derivative', 'display', 'engines', 'own', 'pinned', 'launch', 'engine_has'}
 PINNED_KEYS = {'repo', 'revision', 'file', 'bytes', 'sha256'}
 
@@ -46,7 +47,7 @@ def problems(found=None):
         name = b.get('base', '?')
         for k in sorted(BASE_KEYS - set(b)):
             out.append(f'{name}: no "{k}"')
-        for k in sorted(set(b) - BASE_KEYS):
+        for k in sorted(set(b) - BASE_KEYS - OPTIONAL_BASE_KEYS):
             out.append(f'{name}: unknown key "{k}"')
         if b.get('lineup') not in ('main', 'other'):
             out.append(f'{name}: "lineup" is "main" or "other"')

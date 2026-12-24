@@ -19,6 +19,7 @@ One file per base model. What is said at the top holds for every build of it.
 | `thinking` | `false`: served with thinking off only. Its thinking-on cases are not made and the coding task is asked with thinking off |
 | `lineup` | `main` or `other`. The representatives of the long-context and launch-option cases (the largest, the smallest) are picked among the `main` builds; an `other` base model still gets its own largest build there |
 | `drafter` | `{"pin": "mtp", "also": {"dflash2": [families]}}`: the runner pins this drafter at launch, and the families listed are measured once more with the other one. `{"builtin": "dfly2", "label": "DFly2", "reports_counts": false}`: the model has a drafter of its own, the runner pins no MTP layer and checks that the engine started with it (`--draft <builtin>`); `"launch": [...]` is what the launch adds where Strata would not turn it on by itself (Inkling-2-Mini: `--drafting dflash2`); `reports_counts: false` when the engine's responses carry no draft counts (no acceptance rate) |
+| `long` | `"all"`: every build of the family reads Tiers 4b and 4c's long documents (up to `max_context`), not only the representatives the plan picks (Muse-Glimmer 1.5 30B, from 2026-12-25) |
 | `builds` | The builds, in page order |
 
 A build:
@@ -66,7 +67,8 @@ Notes on particular builds (kept here, JSON has no comments):
   take up to 512K of context, the GGUF builds 1M (`max_context` 512K for the family).
 
 - **Muse-Glimmer 1.5 30B** (Strata 0.2.40): four ISTA-DASLab GSQ-RCO builds in `<models>/glimmer`.
-  Their shared DFlash 2 file (`drafter.sidecar`) uses the same repository and revision as the weights.
+  Their shared DFlash 2 file (`drafter.sidecar`) is in the same repository, at its own revision (`sidecar.revision`: ISTA
+  replaced the file on 2026-12-23; Strata 0.2.41 still pins the earlier 1.65 GB one, and runs before 2026-12-24 measured it).
   Both files need a verified `.done` mark. Strata selects the drafter with `--mtp on` and the engine
   receives `--draft FILE`. Vision is off for these cases.
   Unsloth's UD-Q4_K_XL and NVFP4 are listed too, pinned as `strata_control/glimmer_family.py` pins them, with the same

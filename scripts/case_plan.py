@@ -530,6 +530,10 @@ def use_env(cfg):
         want = None
     REF = want
     TIER4B, TIER4C, TIER5 = representatives(models)
+    # a family whose catalog says "long": "all" reads the long documents with every build, not only its representative
+    every = [(f, m) for f, m, *_ in models if _BASE.get(f, {}).get('long') == 'all']
+    TIER4B = TIER4B + [x for x in every if x not in TIER4B]
+    TIER4C = TIER4C + [x for x in every if x not in TIER4C]
 
 
 def env_models():
