@@ -17,22 +17,22 @@ One table of cases per Tier (a row per case). Every parameter and result: the CS
 | Memory | 64 GB (DDR5-5600 32 GB × 2, 2 channels; 60.9 GiB visible to the OS) |
 | Motherboard | ASUSTeK COMPUTER INC. PRIME Z890-P WIFI |
 | Model storage | <strong>SanDisk SD9SB8W1 (SATA SSD)</strong> · attached over SATA SSD (reads top out near 0.55 GB/s, a fraction of NVMe): a model whose weights do not fit in RAM + VRAM is slowed by it |
-| OS | Ubuntu 26.04.1 LTS (Linux 7.0.0-44-generic) |
-| Inference engine | strata 0.2.29 (build 0.1.77) · Sync-Strata 0.1.1 |
+| OS | Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic) |
+| Inference engine | strata 0.2.40 (build 0.1.92) · Sync-Strata 0.1.1 |
 
 The Strata desktop app is not used. The CLI (<code>strata launch --no-tui</code>) starts the engine on a dedicated port (18600), and <code>scripts/bench_runner.py</code> calls its OpenAI-compatible HTTP API (<code>POST /v1/chat/completions</code>, streaming) directly. Only Tier 2 runs Strata's bundled benchmark, <code>strata bench run --suite standard-v1</code>, against the same engine.
 
-environment <code>rtx5070-cu5_235-64g-sata</code> · as recorded for RUN_ID 2026-12-08-qwen4-gsq (machine.json)
+environment <code>rtx5070-cu5_235-64g-sata</code> · as recorded for RUN_ID 2026-12-23-glimmer (machine.json)
 
 ## Overview
 
-- cases: 1,320
-- measured requests: 4,362
-- engine launches: 131
-- estimate: 42 h
+- cases: 1,580
+- measured requests: 5,214
+- engine launches: 147
+- estimate: 54 h
 - reference model: qwen IQ3_S (env.json "ref", else the model Strata recommends for this RAM + VRAM)
-- done: 1,304
-- failed: 16
+- done: 1,485
+- failed: 25
 
 
 ## By Tier
@@ -40,12 +40,12 @@ environment <code>rtx5070-cu5_235-64g-sata</code> · as recorded for RUN_ID 2026
 | Tier | what | models | cases | requests | est. h | done |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | [0](tier-0.en.md) | validating the harness (the reference model × 3 launches, Gyro-S against the author's figures, unpacking the coding result) | 2 | 25 | 183 | 1.2 | 25 |
-| [1](tier-1.en.md) | base speed of every model (5 decode kinds × 3 temperatures, prefill 4K / 32K / 128K); decode also with DFlash2 on the models that have it | 19 | 492 | 1,476 | 3.2 | 492 |
-| [2](tier-2.en.md) | the official standard-v1 (thinking xhigh, temperature 1.0), the whole suite 3 times | 16 | 240 | 720 | 2.9 | 240 |
-| [3](tier-3.en.md) | reasoning effort none / high × 4 tasks, the coding task (sailing ship) at high only (every model) | 16 | 144 | 432 | 10.0 | 144 |
-| [4a](tier-4a.en.md) | the cost of reserving context (the same 4K input at 128K / 256K / 1M) | 16 | 43 | 129 | 1.2 | 43 |
-| [4b](tier-4b.en.md) | long inputs within the trained length (32K / 128K / 256K; the reference model, the largest of each family, the smallest) | 5 | 60 | 180 | 2.5 | 60 |
-| [4c](tier-4c.en.md) | long inputs in the extended range (512K / 1M; the reference model, the smallest and the largest) | 3 | 24 | 72 | 14.0 | 24 |
+| [1](tier-1.en.md) | base speed of every model (5 decode kinds × 3 temperatures, prefill 4K / 32K / 128K); decode also with DFlash2 on the models that have it | 23 | 564 | 1,692 | 3.4 | 562 |
+| [2](tier-2.en.md) | the official standard-v1 (thinking xhigh, temperature 1.0), the whole suite 3 times | 20 | 300 | 900 | 3.4 | 300 |
+| [3](tier-3.en.md) | reasoning effort none / high × 4 tasks, the coding task (sailing ship) at high only (every model) | 20 | 180 | 540 | 11.3 | 180 |
+| [4a](tier-4a.en.md) | the cost of reserving context (the same 4K input at 128K / 256K / 1M) | 20 | 55 | 165 | 1.4 | 55 |
+| [4b](tier-4b.en.md) | long inputs within the trained length (32K / 128K / 256K; the reference model, the largest of each family, the smallest) | 9 | 108 | 324 | 3.4 | 63 |
+| [4c](tier-4c.en.md) | long inputs in the extended range (512K / 1M; the reference model, the smallest and the largest) | 7 | 56 | 168 | 22.4 | 24 |
 | [4d](tier-4d.en.md) | the effect of YaRN (the reference model, same input, only the setting changes) | 1 | 16 | 48 | 3.0 | 16 |
 | [5](tier-5.en.md) | changing one launch option at a time (the reference model, the largest and the smallest; auto tune included) | 3 | 276 | 828 | 4.5 | 260 |
 
@@ -73,6 +73,10 @@ environment <code>rtx5070-cu5_235-64g-sata</code> · as recorded for RUN_ID 2026
 | Strata | qwen4-35b-a3b | GSQ-RCO-IQ3_S | 38.4 | ISTA-DASLab's quantization (another model, Qwen4-35B-A3B; GSQ-RCO, 3.50 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) + [unsloth/Qwen4-35B-A3B-GGUF @ `85a5118`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-08-qwen4-gsq/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-IQ3_XXS | 37.3 | ISTA-DASLab's quantization (another model, Qwen4-35B-A3B; GSQ-RCO, 3.25 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-08-qwen4-gsq/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-IQ2_S | 35.1 | ISTA-DASLab's quantization (another model, Qwen4-35B-A3B; GSQ-RCO, 2.75 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-08-qwen4-gsq/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ2_XS | 11.0 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-23-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ2_S | 11.8 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-23-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ3_XXS | 12.6 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-23-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ3_S | 13.4 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-23-glimmer/models.json)) |
 
 
 ## Conditions shared by every case

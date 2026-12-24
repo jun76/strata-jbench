@@ -4,7 +4,7 @@
 
 # Tier 4b: long inputs within the trained length (32K / 128K / 256K; the reference model, the largest of each family, the smallest)
 
-GeForce RTX 5090 · 128 GB RAM · 132 cases / 396 requests. The other parameters (input, measures, notes, seeds, timeout, launch session) are in [tier-4b.csv](tier-4b.csv).
+GeForce RTX 5090 · 128 GB RAM · 192 cases / 576 requests. The other parameters (input, measures, notes, seeds, timeout, launch session) are in [tier-4b.csv](tier-4b.csv).
 
 | status | case id | model | context | config | launch options (vs. default) | fixture | effort | temp | concurrency | input tokens | output cap | runs | result | evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -104,18 +104,18 @@ GeForce RTX 5090 · 128 GB RAM · 132 cases / 396 requests. The other parameters
 | done | `T4b-qwen4-35b-a3b-Ultra-long-256K-q-d50` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 | prefill 1660.6 / decode 68.1 / TTFT ms 157593.8 / correct 3/3 | [2026-12-05-qwen4-ling](../../../published/plain/rtx5090-128g/2026-12-05-qwen4-ling/cases/T4b-qwen4-35b-a3b-Ultra-long-256K-q-d50/) |
 | done | `T4b-qwen4-35b-a3b-Ultra-long-256K-q-d90` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 | prefill 1673.5 / decode 65.4 / TTFT ms 156373.2 / correct 2/3 | [2026-12-05-qwen4-ling](../../../published/plain/rtx5090-128g/2026-12-05-qwen4-ling/cases/T4b-qwen4-35b-a3b-Ultra-long-256K-q-d90/) |
 | done | `T4b-qwen4-35b-a3b-Ultra-long-256K-q-multi` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 | prefill 1669.6 / decode 56.4 / TTFT ms 156757.9 / correct 0/3 | [2026-12-05-qwen4-ling](../../../published/plain/rtx5090-128g/2026-12-05-qwen4-ling/cases/T4b-qwen4-35b-a3b-Ultra-long-256K-q-multi/) |
-| planned | `T4b-glimmer-NVFP4-long-32K-q-d10` | glimmer NVFP4 | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
-| planned | `T4b-glimmer-NVFP4-long-32K-q-d50` | glimmer NVFP4 | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
-| planned | `T4b-glimmer-NVFP4-long-32K-q-d90` | glimmer NVFP4 | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
-| planned | `T4b-glimmer-NVFP4-long-32K-q-multi` | glimmer NVFP4 | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
-| planned | `T4b-glimmer-NVFP4-long-128K-q-d10` | glimmer NVFP4 | 256K | baseline |  | long-128K | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
-| planned | `T4b-glimmer-NVFP4-long-128K-q-d50` | glimmer NVFP4 | 256K | baseline |  | long-128K | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
-| planned | `T4b-glimmer-NVFP4-long-128K-q-d90` | glimmer NVFP4 | 256K | baseline |  | long-128K | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
-| planned | `T4b-glimmer-NVFP4-long-128K-q-multi` | glimmer NVFP4 | 256K | baseline |  | long-128K | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
-| planned | `T4b-glimmer-NVFP4-long-256K-q-d10` | glimmer NVFP4 | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
-| planned | `T4b-glimmer-NVFP4-long-256K-q-d50` | glimmer NVFP4 | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
-| planned | `T4b-glimmer-NVFP4-long-256K-q-d90` | glimmer NVFP4 | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
-| planned | `T4b-glimmer-NVFP4-long-256K-q-multi` | glimmer NVFP4 | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-32K-q-d10` | glimmer NVFP4 | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-32K-q-d50` | glimmer NVFP4 | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-32K-q-d90` | glimmer NVFP4 | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-32K-q-multi` | glimmer NVFP4 | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-128K-q-d10` | glimmer NVFP4 | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-128K-q-d50` | glimmer NVFP4 | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-128K-q-d90` | glimmer NVFP4 | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-128K-q-multi` | glimmer NVFP4 | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-256K-q-d10` | glimmer NVFP4 | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-256K-q-d50` | glimmer NVFP4 | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-256K-q-d90` | glimmer NVFP4 | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-256K-q-multi` | glimmer NVFP4 | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
 | done | `T4b-gyro-Gyro-S-long-32K-q-d10` | gyro Gyro-S (v1) | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 | prefill 7820.4 / decode 284.1 / TTFT ms 4204.5 / acceptance 0.929 / correct 3/3 | [2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/cases/T4b-gyro-Gyro-S-long-32K-q-d10/) |
 | done | `T4b-gyro-Gyro-S-long-32K-q-d50` | gyro Gyro-S (v1) | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 | prefill 7718.1 / decode 276.8 / TTFT ms 4259.4 / acceptance 0.762 / correct 3/3 | [2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/cases/T4b-gyro-Gyro-S-long-32K-q-d50/) |
 | done | `T4b-gyro-Gyro-S-long-32K-q-d90` | gyro Gyro-S (v1) | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 | prefill 7762.8 / decode 282.7 / TTFT ms 4234.8 / acceptance 0.833 / correct 3/3 | [2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/cases/T4b-gyro-Gyro-S-long-32K-q-d90/) |
@@ -128,6 +128,66 @@ GeForce RTX 5090 · 128 GB RAM · 132 cases / 396 requests. The other parameters
 | done | `T4b-gyro-Gyro-S-long-256K-q-d50` | gyro Gyro-S (v1) | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 | prefill 5099.4 / decode 272.1 / TTFT ms 6500.7 / acceptance 0.806 / correct 3/3 | [2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/cases/T4b-gyro-Gyro-S-long-256K-q-d50/) |
 | done | `T4b-gyro-Gyro-S-long-256K-q-d90` | gyro Gyro-S (v1) | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 | prefill 5297.0 / decode 249.2 / TTFT ms 6254.0 / acceptance 0.729 / correct 3/3 | [2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/cases/T4b-gyro-Gyro-S-long-256K-q-d90/) |
 | done | `T4b-gyro-Gyro-S-long-256K-q-multi` | gyro Gyro-S (v1) | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 | prefill 2119.5 / decode 252.3 / TTFT ms 15498.9 / acceptance 0.754 / correct 3/3 | [2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/cases/T4b-gyro-Gyro-S-long-256K-q-multi/) |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_XS-long-32K-q-d10` | glimmer GSQ-RCO-IQ2_XS | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_XS-long-32K-q-d50` | glimmer GSQ-RCO-IQ2_XS | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_XS-long-32K-q-d90` | glimmer GSQ-RCO-IQ2_XS | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_XS-long-32K-q-multi` | glimmer GSQ-RCO-IQ2_XS | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_XS-long-128K-q-d10` | glimmer GSQ-RCO-IQ2_XS | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_XS-long-128K-q-d50` | glimmer GSQ-RCO-IQ2_XS | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_XS-long-128K-q-d90` | glimmer GSQ-RCO-IQ2_XS | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_XS-long-128K-q-multi` | glimmer GSQ-RCO-IQ2_XS | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_XS-long-256K-q-d10` | glimmer GSQ-RCO-IQ2_XS | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_XS-long-256K-q-d50` | glimmer GSQ-RCO-IQ2_XS | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_XS-long-256K-q-d90` | glimmer GSQ-RCO-IQ2_XS | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_XS-long-256K-q-multi` | glimmer GSQ-RCO-IQ2_XS | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_S-long-32K-q-d10` | glimmer GSQ-RCO-IQ2_S | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_S-long-32K-q-d50` | glimmer GSQ-RCO-IQ2_S | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_S-long-32K-q-d90` | glimmer GSQ-RCO-IQ2_S | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_S-long-32K-q-multi` | glimmer GSQ-RCO-IQ2_S | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_S-long-128K-q-d10` | glimmer GSQ-RCO-IQ2_S | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_S-long-128K-q-d50` | glimmer GSQ-RCO-IQ2_S | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_S-long-128K-q-d90` | glimmer GSQ-RCO-IQ2_S | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_S-long-128K-q-multi` | glimmer GSQ-RCO-IQ2_S | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_S-long-256K-q-d10` | glimmer GSQ-RCO-IQ2_S | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_S-long-256K-q-d50` | glimmer GSQ-RCO-IQ2_S | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_S-long-256K-q-d90` | glimmer GSQ-RCO-IQ2_S | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ2_S-long-256K-q-multi` | glimmer GSQ-RCO-IQ2_S | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_XXS-long-32K-q-d10` | glimmer GSQ-RCO-IQ3_XXS | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_XXS-long-32K-q-d50` | glimmer GSQ-RCO-IQ3_XXS | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_XXS-long-32K-q-d90` | glimmer GSQ-RCO-IQ3_XXS | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_XXS-long-32K-q-multi` | glimmer GSQ-RCO-IQ3_XXS | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_XXS-long-128K-q-d10` | glimmer GSQ-RCO-IQ3_XXS | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_XXS-long-128K-q-d50` | glimmer GSQ-RCO-IQ3_XXS | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_XXS-long-128K-q-d90` | glimmer GSQ-RCO-IQ3_XXS | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_XXS-long-128K-q-multi` | glimmer GSQ-RCO-IQ3_XXS | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_XXS-long-256K-q-d10` | glimmer GSQ-RCO-IQ3_XXS | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_XXS-long-256K-q-d50` | glimmer GSQ-RCO-IQ3_XXS | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_XXS-long-256K-q-d90` | glimmer GSQ-RCO-IQ3_XXS | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_XXS-long-256K-q-multi` | glimmer GSQ-RCO-IQ3_XXS | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_S-long-32K-q-d10` | glimmer GSQ-RCO-IQ3_S | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_S-long-32K-q-d50` | glimmer GSQ-RCO-IQ3_S | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_S-long-32K-q-d90` | glimmer GSQ-RCO-IQ3_S | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_S-long-32K-q-multi` | glimmer GSQ-RCO-IQ3_S | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_S-long-128K-q-d10` | glimmer GSQ-RCO-IQ3_S | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_S-long-128K-q-d50` | glimmer GSQ-RCO-IQ3_S | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_S-long-128K-q-d90` | glimmer GSQ-RCO-IQ3_S | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_S-long-128K-q-multi` | glimmer GSQ-RCO-IQ3_S | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_S-long-256K-q-d10` | glimmer GSQ-RCO-IQ3_S | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_S-long-256K-q-d50` | glimmer GSQ-RCO-IQ3_S | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_S-long-256K-q-d90` | glimmer GSQ-RCO-IQ3_S | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-GSQ-RCO-IQ3_S-long-256K-q-multi` | glimmer GSQ-RCO-IQ3_S | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-UD-Q4_K_XL-long-32K-q-d10` | glimmer UD-Q4_K_XL | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-UD-Q4_K_XL-long-32K-q-d50` | glimmer UD-Q4_K_XL | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-UD-Q4_K_XL-long-32K-q-d90` | glimmer UD-Q4_K_XL | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-UD-Q4_K_XL-long-32K-q-multi` | glimmer UD-Q4_K_XL | 256K | baseline |  | long-32K-glimmer | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-UD-Q4_K_XL-long-128K-q-d10` | glimmer UD-Q4_K_XL | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-UD-Q4_K_XL-long-128K-q-d50` | glimmer UD-Q4_K_XL | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-UD-Q4_K_XL-long-128K-q-d90` | glimmer UD-Q4_K_XL | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-UD-Q4_K_XL-long-128K-q-multi` | glimmer UD-Q4_K_XL | 256K | baseline |  | long-128K-glimmer | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-UD-Q4_K_XL-long-256K-q-d10` | glimmer UD-Q4_K_XL | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-UD-Q4_K_XL-long-256K-q-d50` | glimmer UD-Q4_K_XL | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-UD-Q4_K_XL-long-256K-q-d90` | glimmer UD-Q4_K_XL | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-UD-Q4_K_XL-long-256K-q-multi` | glimmer UD-Q4_K_XL | 256K | baseline |  | long-256K-glimmer | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
 | done | `T4b-unsloth-Q8_0-long-32K-q-d10` | unsloth Q8_0 | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 | prefill 1583.7 / decode 49.7 / TTFT ms 20669.9 / acceptance 0.633 / correct 3/3 | [2026-11-04-long](../../../published/plain/rtx5090-128g/2026-11-04-long/cases/T4b-unsloth-Q8_0-long-32K-q-d10/) |
 | done | `T4b-unsloth-Q8_0-long-32K-q-d50` | unsloth Q8_0 | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 | prefill 1584.2 / decode 50.4 / TTFT ms 10320.9 / acceptance 0.664 / correct 3/3 | [2026-11-04-long](../../../published/plain/rtx5090-128g/2026-11-04-long/cases/T4b-unsloth-Q8_0-long-32K-q-d50/) |
 | done | `T4b-unsloth-Q8_0-long-32K-q-d90` | unsloth Q8_0 | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 | prefill 1434.1 / decode 75.4 / TTFT ms 11401.2 / acceptance 0.771 / correct 3/3 | [2026-11-04-long](../../../published/plain/rtx5090-128g/2026-11-04-long/cases/T4b-unsloth-Q8_0-long-32K-q-d90/) |

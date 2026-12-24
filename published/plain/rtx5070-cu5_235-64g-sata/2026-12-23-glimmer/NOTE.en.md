@@ -1,0 +1,1 @@
+Muse-Glimmer 1.5 30B, four GSQ-RCO builds on RTX 5070 with Strata 0.2.40. Of 192 cases, 181 completed, 2 were partial and 9 failed. IQ3_S timed out in five 128K cases and exceeded the input limit in four 256K cases. The engine rejected BYIELD 0 in both partial cases.

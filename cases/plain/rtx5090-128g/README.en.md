@@ -26,10 +26,10 @@ environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-23-glimm
 
 ## Overview
 
-- cases: 3,577
-- measured requests: 11,907
-- engine launches: 263
-- estimate: 54 h
+- cases: 3,685
+- measured requests: 12,231
+- engine launches: 269
+- estimate: 68 h
 - reference model: qwen IQ3_S (env.json "ref", else the model Strata recommends for this RAM + VRAM)
 - done: 3,422
 - failed: 113
@@ -44,8 +44,8 @@ environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-23-glimm
 | [2](tier-2.en.md) | the official standard-v1 (thinking xhigh, temperature 1.0), the whole suite 3 times | 59 | 885 | 2,655 | 8.2 | 855 |
 | [3](tier-3.en.md) | reasoning effort none / high × 4 tasks, the coding task (sailing ship) at high only (every model) | 64 | 571 | 1,713 | 20.4 | 553 |
 | [4a](tier-4a.en.md) | the cost of reserving context (the same 4K input at 128K / 256K / 1M) | 64 | 166 | 498 | 3.3 | 163 |
-| [4b](tier-4b.en.md) | long inputs within the trained length (32K / 128K / 256K; the reference model, the largest of each family, the smallest) | 11 | 132 | 396 | 3.2 | 100 |
-| [4c](tier-4c.en.md) | long inputs in the extended range (512K / 1M; the reference model, the smallest and the largest) | 3 | 24 | 72 | 7.7 | 24 |
+| [4b](tier-4b.en.md) | long inputs within the trained length (32K / 128K / 256K; the reference model, the largest of each family, the smallest) | 16 | 192 | 576 | 4.4 | 100 |
+| [4c](tier-4c.en.md) | long inputs in the extended range (512K / 1M; the reference model, the smallest and the largest) | 9 | 72 | 216 | 20.2 | 24 |
 | [4d](tier-4d.en.md) | the effect of YaRN (the reference model, same input, only the setting changes) | 1 | 16 | 48 | 1.1 | 16 |
 | [5](tier-5.en.md) | changing one launch option at a time (the reference model, the largest and the smallest; auto tune included) | 3 | 276 | 828 | 4.0 | 276 |
 

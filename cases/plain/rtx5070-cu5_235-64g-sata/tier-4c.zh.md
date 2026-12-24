@@ -4,7 +4,7 @@
 
 # Tier 4c: 扩展范围的长文本（512K / 1M；基准模型、最小与最大的模型）
 
-GeForce RTX 5070 · Core Ultra 5 235 · 64 GB RAM · SATA SSD · 24 个用例 / 72 个请求。其他参数（输入内容、测量内容、备注、seed、timeout、启动会话）见 [tier-4c.csv](tier-4c.csv)。
+GeForce RTX 5070 · Core Ultra 5 235 · 64 GB RAM · SATA SSD · 56 个用例 / 168 个请求。其他参数（输入内容、测量内容、备注、seed、timeout、启动会话）见 [tier-4c.csv](tier-4c.csv)。
 
 | 状态 | case id | model | context | 配置 | 启动选项（相对默认） | fixture | effort | temp | 并发 | 输入 token | 输出 cap | 次数 | 结果 | 证据 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -32,3 +32,35 @@ GeForce RTX 5070 · Core Ultra 5 235 · 64 GB RAM · SATA SSD · 24 个用例 / 
 | done | `T4c-gyro-Gyro-M-long-1M-q-d50` | gyro Gyro-M (v1) | 1M (YaRN 4) | baseline |  | long-1M | none | 0.7 | 1 | 1,048,576 | 512 | 3 | prefill 344.1 / decode 52.2 / TTFT ms 45613.3 / 接受率 0.913 / 正确 1/3 | [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/cases/T4c-gyro-Gyro-M-long-1M-q-d50/) |
 | done | `T4c-gyro-Gyro-M-long-1M-q-d90` | gyro Gyro-M (v1) | 1M (YaRN 4) | baseline |  | long-1M | none | 0.7 | 1 | 1,048,576 | 512 | 3 | prefill 344.2 / decode 69.4 / TTFT ms 45580.9 / 接受率 1.0 / 正确 3/3 | [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/cases/T4c-gyro-Gyro-M-long-1M-q-d90/) |
 | done | `T4c-gyro-Gyro-M-long-1M-q-multi` | gyro Gyro-M (v1) | 1M (YaRN 4) | baseline |  | long-1M | none | 0.7 | 1 | 1,048,576 | 512 | 3 | prefill 344.6 / decode 53.5 / TTFT ms 45572.4 / 接受率 0.764 / 正确 2/3 | [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/cases/T4c-gyro-Gyro-M-long-1M-q-multi/) |
+| planned | `T4c-glimmer-GSQ-RCO-IQ2_XS-long-512K-q-d10` | glimmer GSQ-RCO-IQ2_XS | 512K | baseline |  | long-512K-glimmer | none | 0.7 | 1 | 524,288 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ2_XS-long-512K-q-d50` | glimmer GSQ-RCO-IQ2_XS | 512K | baseline |  | long-512K-glimmer | none | 0.7 | 1 | 524,288 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ2_XS-long-512K-q-d90` | glimmer GSQ-RCO-IQ2_XS | 512K | baseline |  | long-512K-glimmer | none | 0.7 | 1 | 524,288 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ2_XS-long-512K-q-multi` | glimmer GSQ-RCO-IQ2_XS | 512K | baseline |  | long-512K-glimmer | none | 0.7 | 1 | 524,288 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ2_XS-long-1M-q-d10` | glimmer GSQ-RCO-IQ2_XS | 1M | baseline |  | long-1M-glimmer | none | 0.7 | 1 | 1,048,576 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ2_XS-long-1M-q-d50` | glimmer GSQ-RCO-IQ2_XS | 1M | baseline |  | long-1M-glimmer | none | 0.7 | 1 | 1,048,576 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ2_XS-long-1M-q-d90` | glimmer GSQ-RCO-IQ2_XS | 1M | baseline |  | long-1M-glimmer | none | 0.7 | 1 | 1,048,576 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ2_XS-long-1M-q-multi` | glimmer GSQ-RCO-IQ2_XS | 1M | baseline |  | long-1M-glimmer | none | 0.7 | 1 | 1,048,576 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ2_S-long-512K-q-d10` | glimmer GSQ-RCO-IQ2_S | 512K | baseline |  | long-512K-glimmer | none | 0.7 | 1 | 524,288 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ2_S-long-512K-q-d50` | glimmer GSQ-RCO-IQ2_S | 512K | baseline |  | long-512K-glimmer | none | 0.7 | 1 | 524,288 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ2_S-long-512K-q-d90` | glimmer GSQ-RCO-IQ2_S | 512K | baseline |  | long-512K-glimmer | none | 0.7 | 1 | 524,288 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ2_S-long-512K-q-multi` | glimmer GSQ-RCO-IQ2_S | 512K | baseline |  | long-512K-glimmer | none | 0.7 | 1 | 524,288 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ2_S-long-1M-q-d10` | glimmer GSQ-RCO-IQ2_S | 1M | baseline |  | long-1M-glimmer | none | 0.7 | 1 | 1,048,576 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ2_S-long-1M-q-d50` | glimmer GSQ-RCO-IQ2_S | 1M | baseline |  | long-1M-glimmer | none | 0.7 | 1 | 1,048,576 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ2_S-long-1M-q-d90` | glimmer GSQ-RCO-IQ2_S | 1M | baseline |  | long-1M-glimmer | none | 0.7 | 1 | 1,048,576 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ2_S-long-1M-q-multi` | glimmer GSQ-RCO-IQ2_S | 1M | baseline |  | long-1M-glimmer | none | 0.7 | 1 | 1,048,576 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ3_XXS-long-512K-q-d10` | glimmer GSQ-RCO-IQ3_XXS | 512K | baseline |  | long-512K-glimmer | none | 0.7 | 1 | 524,288 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ3_XXS-long-512K-q-d50` | glimmer GSQ-RCO-IQ3_XXS | 512K | baseline |  | long-512K-glimmer | none | 0.7 | 1 | 524,288 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ3_XXS-long-512K-q-d90` | glimmer GSQ-RCO-IQ3_XXS | 512K | baseline |  | long-512K-glimmer | none | 0.7 | 1 | 524,288 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ3_XXS-long-512K-q-multi` | glimmer GSQ-RCO-IQ3_XXS | 512K | baseline |  | long-512K-glimmer | none | 0.7 | 1 | 524,288 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ3_XXS-long-1M-q-d10` | glimmer GSQ-RCO-IQ3_XXS | 1M | baseline |  | long-1M-glimmer | none | 0.7 | 1 | 1,048,576 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ3_XXS-long-1M-q-d50` | glimmer GSQ-RCO-IQ3_XXS | 1M | baseline |  | long-1M-glimmer | none | 0.7 | 1 | 1,048,576 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ3_XXS-long-1M-q-d90` | glimmer GSQ-RCO-IQ3_XXS | 1M | baseline |  | long-1M-glimmer | none | 0.7 | 1 | 1,048,576 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ3_XXS-long-1M-q-multi` | glimmer GSQ-RCO-IQ3_XXS | 1M | baseline |  | long-1M-glimmer | none | 0.7 | 1 | 1,048,576 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ3_S-long-512K-q-d10` | glimmer GSQ-RCO-IQ3_S | 512K | baseline |  | long-512K-glimmer | none | 0.7 | 1 | 524,288 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ3_S-long-512K-q-d50` | glimmer GSQ-RCO-IQ3_S | 512K | baseline |  | long-512K-glimmer | none | 0.7 | 1 | 524,288 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ3_S-long-512K-q-d90` | glimmer GSQ-RCO-IQ3_S | 512K | baseline |  | long-512K-glimmer | none | 0.7 | 1 | 524,288 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ3_S-long-512K-q-multi` | glimmer GSQ-RCO-IQ3_S | 512K | baseline |  | long-512K-glimmer | none | 0.7 | 1 | 524,288 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ3_S-long-1M-q-d10` | glimmer GSQ-RCO-IQ3_S | 1M | baseline |  | long-1M-glimmer | none | 0.7 | 1 | 1,048,576 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ3_S-long-1M-q-d50` | glimmer GSQ-RCO-IQ3_S | 1M | baseline |  | long-1M-glimmer | none | 0.7 | 1 | 1,048,576 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ3_S-long-1M-q-d90` | glimmer GSQ-RCO-IQ3_S | 1M | baseline |  | long-1M-glimmer | none | 0.7 | 1 | 1,048,576 | 512 | 3 |  |  |
+| planned | `T4c-glimmer-GSQ-RCO-IQ3_S-long-1M-q-multi` | glimmer GSQ-RCO-IQ3_S | 1M | baseline |  | long-1M-glimmer | none | 0.7 | 1 | 1,048,576 | 512 | 3 |  |  |
