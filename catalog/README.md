@@ -20,6 +20,7 @@ One file per base model. What is said at the top holds for every build of it.
 | `lineup` | `main` or `other`. The representatives of the long-context and launch-option cases (the largest, the smallest) are picked among the `main` builds; an `other` base model still gets its own largest build there |
 | `drafter` | `{"pin": "mtp", "also": {"dflash2": [families]}}`: the runner pins this drafter at launch, and the families listed are measured once more with the other one. `{"builtin": "dfly2", "label": "DFly2", "reports_counts": false}`: the model has a drafter of its own, the runner pins no MTP layer and checks that the engine started with it (`--draft <builtin>`); `"launch": [...]` is what the launch adds where Strata would not turn it on by itself (Inkling-2-Mini: `--drafting dflash2`); `reports_counts: false` when the engine's responses carry no draft counts (no acceptance rate) |
 | `long` | `"all"`: every build of the family reads Tiers 4b and 4c's long documents (up to `max_context`), not only the representatives the plan picks (Muse-Glimmer 1.5 30B, from 2026-12-25) |
+| `long_fixtures` | a name: Tiers 4b and 4c send `long-<length>-<name>`, the same documents cut with the family's own tokenizer (`scripts/build_fixtures.py --long-for <name>`), where the default ones, counted with Qwen3.8's, do not fit |
 | `builds` | The builds, in page order |
 
 A build:

@@ -62,6 +62,8 @@ TRAINED = 256 * K
 # The trained length (past it Strata uses YaRN): Hy4-Flash reads 1M without it.
 TRAINED_OF = {f: b['trained_context'] for f, b in _BASE.items()}
 # The longest context a family's engine takes (Strata's inkling_fit.CONTEXTS ends at 256K); longer cases are not made.
+# a family whose documents are counted with its own tokenizer (build_fixtures.py --long-for)
+LONG_SUFFIX = {f: '-' + b['long_fixtures'] for f, b in _BASE.items() if b.get('long_fixtures')}
 MAX_CONTEXT_OF = {f: b['max_context'] for f, b in _BASE.items() if b['max_context']}
 # Families served with thinking off only (catalog "thinking": false): their thinking-on cases are not made, and the
 # coding task is asked with thinking off. None now: Inkling-2-Mini thinks since Strata's Control 0.1.67 (its
@@ -332,7 +334,7 @@ def _engine_rows(cfg, division):
                 for q, content in QUESTIONS:
                     first = q == QUESTIONS[0][0]
                     out.append(base('4', step, fam, model, _key=f'long-{label}-{q}', context=ctx_of(n),
-                                    fixture=f'long-{label}', content=content, input_tokens=n, output_cap=512,
+                                    fixture=f'long-{label}' + LONG_SUFFIX.get(fam, ''), content=content, input_tokens=n, output_cap=512,
                                     timeout_s=timeout,
                                     measures=('prefill tok/s, TTFT, 長文後の decode, RAM / VRAM peak, 正答'
                                               if first else '正答（文書部分は prefix cache を使う）')))

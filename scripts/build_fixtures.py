@@ -6,6 +6,11 @@ so the token counts use the tokenizer and chat template the server uses, for exa
   ~/.local/share/strata/components/control/0.1.58/python/bin/python3 scripts/build_fixtures.py --only coding-harbor
 (--only rewrites the named fixtures and their MANIFEST lines, and leaves the others as they are)
 
+  ... scripts/build_fixtures.py --long-for glimmer
+writes the long documents again as long-<length>-glimmer, cut with that model's own tokenizer and chat template so that
+they hold the same token counts as the others (a catalog family asks for them with "long_fixtures"). The default
+documents are counted with the Qwen3.8 tokenizer; Muse-Glimmer counts the same text about 7% longer, over its window.
+
 The prefill records follow standard-v1 (tools/build_standard_corpus.py), sized here for thinking-off requests.
 """
 import hashlib
@@ -162,7 +167,7 @@ def fact_text(lang, place, code):
             else f'(A note: the password of {en} is "{code}".)')
 
 
-def long_fixtures(counter, tokens_of):
+def long_fixtures(counter, tokens_of, suffix=''):
     import random
     corpus = (OUT / 'long-corpus.txt').read_text(encoding='utf-8')
     lines = corpus.split('\n')
@@ -211,7 +216,7 @@ def long_fixtures(counter, tokens_of):
         n = lo
         facts, got = count(n)
         assert target * 0.98 <= got <= target, (name, got, target)
-        out[name] = {'kind': 'long', 'corpus': 'long-corpus.txt', 'lines': n, 'facts': facts,
+        out[name + suffix] = {'kind': 'long', 'corpus': 'long-corpus.txt', 'lines': n, 'facts': facts,
                      'questions': {q: {'question': t, 'expected': {'kind': 'final_number', 'value': expected[q], 'loose': True}}
                                    for q, t in questions.items()},
                      'target_tokens': target, 'input_tokens': got,
@@ -227,9 +232,30 @@ def write(name, data):
     return hashlib.sha256(body.encode()).hexdigest()
 
 
+# The tokenizer folder (under Strata's packs, as Strata's setup writes it) of each name "long_fixtures" may give
+LONG_TOKENIZERS = {'glimmer': 'glimmer-nvfp4'}
+
+
+def long_for(name):
+    sys.path.insert(0, str(ROOT / 'scripts'))
+    import envs
+    folder = envs.strata_models_dir().parent / 'packs' / LONG_TOKENIZERS[name] / 'tokenizer'
+    counter = SC.Counter(folder, folder / 'chat_template.jinja')
+    SC.TEMPLATE_KWARGS.clear()
+    SC.TEMPLATE_KWARGS.update({'enable_thinking': False})
+    doc = json.loads((OUT / 'MANIFEST.json').read_text())
+    for fixture, data in long_fixtures(counter, None, f'-{name}').items():
+        if fixture.startswith(('long-200K', 'long-300K')):   # Tier 4d's, which only the reference model is asked
+            continue
+        doc['fixtures'][fixture] = write(fixture, data)
+    (OUT / 'MANIFEST.json').write_text(json.dumps(doc, ensure_ascii=False, indent=2) + '\n')
+
+
 def main():
     only = set(sys.argv[sys.argv.index('--only') + 1].split(',')) if '--only' in sys.argv else None
     OUT.mkdir(exist_ok=True)
+    if '--long-for' in sys.argv:
+        return long_for(sys.argv[sys.argv.index('--long-for') + 1])
     template = TOKENIZER / 'chat_template.jinja'
     counter = SC.Counter(TOKENIZER, template)
     SC.TEMPLATE_KWARGS.clear()

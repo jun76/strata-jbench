@@ -25,7 +25,7 @@ LANGS = ('ja', 'en', 'zh')
 
 BASE_KEYS = {'base', 'order', 'label', 'tokenizer', 'trained_context', 'max_context', 'thinking', 'lineup', 'drafter',
              'builds'}
-OPTIONAL_BASE_KEYS = {'long'}
+OPTIONAL_BASE_KEYS = {'long', 'long_fixtures'}
 BUILD_KEYS = {'family', 'model', 'size_gb', 'role', 'derivative', 'display', 'engines', 'own', 'pinned', 'launch', 'engine_has'}
 PINNED_KEYS = {'repo', 'revision', 'file', 'bytes', 'sha256'}
 
