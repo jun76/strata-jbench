@@ -69,6 +69,9 @@ Notes on particular builds (kept here, JSON has no comments):
   Their shared DFlash 2 file (`drafter.sidecar`) uses the same repository and revision as the weights.
   Both files need a verified `.done` mark. Strata selects the drafter with `--mtp on` and the engine
   receives `--draft FILE`. Vision is off for these cases.
+  Unsloth's UD-Q4_K_XL and NVFP4 are listed too, pinned as `strata_control/glimmer_family.py` pins them, with the same
+  drafter file. The picture reader (mmproj) is kept out of the folder, or setup puts it into the run config.
+  The model has no way to turn thinking off: Strata maps `none` to `low`, so the thinking-off cases may think a little.
 
 Where a property belongs to the pair of an engine and a model rather than to the model (the drafter, today), it will
 move to the engine's entry when engines get a catalog of their own.
