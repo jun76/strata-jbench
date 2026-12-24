@@ -1,0 +1,1 @@
+Six builds of Muse-Glimmer 1.5 30B (ISTA-DASLab's GSQ-RCO IQ2_XS, IQ2_S, IQ3_XXS and IQ3_S, Unsloth's UD-Q4_K_XL, and NVFP4) on Strata 0.2.40 (Glimmer engine 0.1.91, with DFlash 2, no image input): Tiers 1, 2, 3 and 4a, 270 of 270 cases done. Glimmer cannot switch thinking off completely, so the thinking-off conditions run at low

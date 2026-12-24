@@ -1,0 +1,1 @@
+Strata 0.2.40（Glimmer エンジン 0.1.91、DFlash 2 あり、画像入力なし）で Muse-Glimmer 1.5 30B の 6 ビルド（ISTA-DASLab GSQ-RCO の IQ2_XS・IQ2_S・IQ3_XXS・IQ3_S、Unsloth の UD-Q4_K_XL、NVFP4）を測った（Tier 1・2・3・4a、270 ケース中 270 完了）。Glimmer は思考を完全には切れないため、思考オフの条件は low で動く

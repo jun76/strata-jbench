@@ -4,7 +4,7 @@
 
 # Tier 4b: 训练长度内的长文本（32K / 128K / 256K；基准模型、各系列最大的模型、最小的模型）
 
-GeForce RTX 5090 · 128 GB RAM · 120 个用例 / 360 个请求。其他参数（输入内容、测量内容、备注、seed、timeout、启动会话）见 [tier-4b.csv](tier-4b.csv)。
+GeForce RTX 5090 · 128 GB RAM · 132 个用例 / 396 个请求。其他参数（输入内容、测量内容、备注、seed、timeout、启动会话）见 [tier-4b.csv](tier-4b.csv)。
 
 | 状态 | case id | model | context | 配置 | 启动选项（相对默认） | fixture | effort | temp | 并发 | 输入 token | 输出 cap | 次数 | 结果 | 证据 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -104,6 +104,18 @@ GeForce RTX 5090 · 128 GB RAM · 120 个用例 / 360 个请求。其他参数�
 | done | `T4b-qwen4-35b-a3b-Ultra-long-256K-q-d50` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 | prefill 1660.6 / decode 68.1 / TTFT ms 157593.8 / 正确 3/3 | [2026-12-05-qwen4-ling](../../../published/plain/rtx5090-128g/2026-12-05-qwen4-ling/cases/T4b-qwen4-35b-a3b-Ultra-long-256K-q-d50/) |
 | done | `T4b-qwen4-35b-a3b-Ultra-long-256K-q-d90` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 | prefill 1673.5 / decode 65.4 / TTFT ms 156373.2 / 正确 2/3 | [2026-12-05-qwen4-ling](../../../published/plain/rtx5090-128g/2026-12-05-qwen4-ling/cases/T4b-qwen4-35b-a3b-Ultra-long-256K-q-d90/) |
 | done | `T4b-qwen4-35b-a3b-Ultra-long-256K-q-multi` | qwen4-35b-a3b Ultra | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 | prefill 1669.6 / decode 56.4 / TTFT ms 156757.9 / 正确 0/3 | [2026-12-05-qwen4-ling](../../../published/plain/rtx5090-128g/2026-12-05-qwen4-ling/cases/T4b-qwen4-35b-a3b-Ultra-long-256K-q-multi/) |
+| planned | `T4b-glimmer-NVFP4-long-32K-q-d10` | glimmer NVFP4 | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-32K-q-d50` | glimmer NVFP4 | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-32K-q-d90` | glimmer NVFP4 | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-32K-q-multi` | glimmer NVFP4 | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-128K-q-d10` | glimmer NVFP4 | 256K | baseline |  | long-128K | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-128K-q-d50` | glimmer NVFP4 | 256K | baseline |  | long-128K | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-128K-q-d90` | glimmer NVFP4 | 256K | baseline |  | long-128K | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-128K-q-multi` | glimmer NVFP4 | 256K | baseline |  | long-128K | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-256K-q-d10` | glimmer NVFP4 | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-256K-q-d50` | glimmer NVFP4 | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-256K-q-d90` | glimmer NVFP4 | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-glimmer-NVFP4-long-256K-q-multi` | glimmer NVFP4 | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
 | done | `T4b-gyro-Gyro-S-long-32K-q-d10` | gyro Gyro-S (v1) | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 | prefill 7820.4 / decode 284.1 / TTFT ms 4204.5 / 接受率 0.929 / 正确 3/3 | [2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/cases/T4b-gyro-Gyro-S-long-32K-q-d10/) |
 | done | `T4b-gyro-Gyro-S-long-32K-q-d50` | gyro Gyro-S (v1) | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 | prefill 7718.1 / decode 276.8 / TTFT ms 4259.4 / 接受率 0.762 / 正确 3/3 | [2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/cases/T4b-gyro-Gyro-S-long-32K-q-d50/) |
 | done | `T4b-gyro-Gyro-S-long-32K-q-d90` | gyro Gyro-S (v1) | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 | prefill 7762.8 / decode 282.7 / TTFT ms 4234.8 / 接受率 0.833 / 正确 3/3 | [2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/cases/T4b-gyro-Gyro-S-long-32K-q-d90/) |

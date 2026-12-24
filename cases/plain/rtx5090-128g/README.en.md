@@ -18,20 +18,20 @@ One table of cases per Tier (a row per case). Every parameter and result: the CS
 | Motherboard | MSI Z790 GAMING PLUS WIFI (MS-7E06) |
 | Model storage | Fanxiang S880E 2TB (NVMe) |
 | OS | Ubuntu 26.10 (Linux 7.3.0-15-generic) |
-| Inference engine | strata 0.2.32 (build 0.1.82) · Sync-Strata 0.2.0 |
+| Inference engine | strata 0.2.40 (build 0.1.92) · Sync-Strata 0.2.0 |
 
 The Strata desktop app is not used. The CLI (<code>strata launch --no-tui</code>) starts the engine on a dedicated port (18600), and <code>scripts/bench_runner.py</code> calls its OpenAI-compatible HTTP API (<code>POST /v1/chat/completions</code>, streaming) directly. Only Tier 2 runs Strata's bundled benchmark, <code>strata bench run --suite standard-v1</code>, against the same engine.
 
-environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-16-kquants (machine.json)
+environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-23-glimmer (machine.json)
 
 ## Overview
 
-- cases: 3,295
-- measured requests: 10,953
-- engine launches: 245
-- estimate: 51 h
+- cases: 3,577
+- measured requests: 11,907
+- engine launches: 263
+- estimate: 54 h
 - reference model: qwen IQ3_S (env.json "ref", else the model Strata recommends for this RAM + VRAM)
-- done: 3,152
+- done: 3,422
 - failed: 113
 
 
@@ -40,11 +40,11 @@ environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-16-kquan
 | Tier | what | models | cases | requests | est. h | done |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | [0](tier-0.en.md) | validating the harness (the reference model × 3 launches, Gyro-S against the author's figures, unpacking the coding result) | 2 | 25 | 183 | 0.5 | 25 |
-| [1](tier-1.en.md) | base speed of every model (5 decode kinds × 3 temperatures, prefill 4K / 32K / 128K); decode also with DFlash2 on the models that have it | 58 | 1,374 | 4,122 | 5.7 | 1302 |
-| [2](tier-2.en.md) | the official standard-v1 (thinking xhigh, temperature 1.0), the whole suite 3 times | 53 | 795 | 2,385 | 7.5 | 765 |
-| [3](tier-3.en.md) | reasoning effort none / high × 4 tasks, the coding task (sailing ship) at high only (every model) | 58 | 517 | 1,551 | 18.5 | 499 |
-| [4a](tier-4a.en.md) | the cost of reserving context (the same 4K input at 128K / 256K / 1M) | 58 | 148 | 444 | 3.0 | 145 |
-| [4b](tier-4b.en.md) | long inputs within the trained length (32K / 128K / 256K; the reference model, the largest of each family, the smallest) | 10 | 120 | 360 | 3.0 | 100 |
+| [1](tier-1.en.md) | base speed of every model (5 decode kinds × 3 temperatures, prefill 4K / 32K / 128K); decode also with DFlash2 on the models that have it | 64 | 1,482 | 4,446 | 6.1 | 1410 |
+| [2](tier-2.en.md) | the official standard-v1 (thinking xhigh, temperature 1.0), the whole suite 3 times | 59 | 885 | 2,655 | 8.2 | 855 |
+| [3](tier-3.en.md) | reasoning effort none / high × 4 tasks, the coding task (sailing ship) at high only (every model) | 64 | 571 | 1,713 | 20.4 | 553 |
+| [4a](tier-4a.en.md) | the cost of reserving context (the same 4K input at 128K / 256K / 1M) | 64 | 166 | 498 | 3.3 | 163 |
+| [4b](tier-4b.en.md) | long inputs within the trained length (32K / 128K / 256K; the reference model, the largest of each family, the smallest) | 11 | 132 | 396 | 3.2 | 100 |
 | [4c](tier-4c.en.md) | long inputs in the extended range (512K / 1M; the reference model, the smallest and the largest) | 3 | 24 | 72 | 7.7 | 24 |
 | [4d](tier-4d.en.md) | the effect of YaRN (the reference model, same input, only the setting changes) | 1 | 16 | 48 | 1.1 | 16 |
 | [5](tier-5.en.md) | changing one launch option at a time (the reference model, the largest and the smallest; auto tune included) | 3 | 276 | 828 | 4.0 | 276 |
@@ -112,6 +112,12 @@ environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-16-kquan
 | Strata | qwen4-35b-a3b | GSQ-RCO-Q3_K_XL | 40.5 | ISTA-DASLab's quantization (another model, Qwen4-35B-A3B; a GSQ-RCO K-quant, 4.00 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `fb2076c`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/fb2076cf859b596140ca665b2f51b4d5ed91568d) ([2026-12-16-kquants](../../../published/plain/rtx5090-128g/2026-12-16-kquants/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-Q4_K_S | 42.7 | ISTA-DASLab's quantization (another model, Qwen4-35B-A3B; a GSQ-RCO K-quant, 4.50 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `fb2076c`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/fb2076cf859b596140ca665b2f51b4d5ed91568d) ([2026-12-16-kquants](../../../published/plain/rtx5090-128g/2026-12-16-kquants/models.json)) |
 | Sync-Strata | melc | Melc-L | 27.0 | Sync-Strata's quantization (another model, Qwen4-35B-A3B, 3.0 bits, from Sync-Strata 0.2.0; its size is the 12.9 GB pack plus the 2.6 GB trunk and the 11.5 GB PLE table only this model reads) | not recorded (2026-12-13-sync-0.2.0) |
+| Strata | glimmer | GSQ-RCO-IQ2_XS | 11.0 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ2_S | 11.8 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ3_XXS | 12.6 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ3_S | 13.4 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
+| Strata | glimmer | UD-Q4_K_XL | 15.7 | Unsloth quantization (Muse-Glimmer 1.5 30B, Dynamic 4-bit) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
+| Strata | glimmer | NVFP4 | 16.4 | Unsloth quantization (Muse-Glimmer 1.5 30B, NVFP4) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
 
 
 ## Conditions shared by every case

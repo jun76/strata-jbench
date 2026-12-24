@@ -1,0 +1,1 @@
+在 Strata 0.2.40（Glimmer 引擎 0.1.91，启用 DFlash 2，无图像输入）上测量 Muse-Glimmer 1.5 30B 的六个版本（ISTA-DASLab 的 GSQ-RCO IQ2_XS、IQ2_S、IQ3_XXS、IQ3_S，Unsloth 的 UD-Q4_K_XL，以及 NVFP4）（Tier 1、2、3、4a，270 个用例完成 270 个）。Glimmer 无法完全关闭思考，因此关闭思考的条件以 low 运行
