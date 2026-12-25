@@ -18,11 +18,11 @@
 | 主板 | MSI Z790 GAMING PLUS WIFI (MS-7E06) |
 | 模型存放 | Fanxiang S880E 2TB (NVMe) |
 | OS | Ubuntu 26.10 (Linux 7.3.0-15-generic) |
-| 推理引擎 | strata 0.2.40 (build 0.1.92) · Sync-Strata 0.2.0 |
+| 推理引擎 | strata 0.2.41 (build 0.1.93) · Sync-Strata 0.2.0 |
 
 未使用 Strata 桌面应用。用 CLI <code>strata launch --no-tui</code> 在专用端口（18600）启动引擎，由 <code>scripts/bench_runner.py</code> 直接调用其 OpenAI 兼容的 HTTP API（<code>POST /v1/chat/completions</code>，流式）进行测量。只有 Tier 2 是对同一引擎运行 Strata 自带的基准测试 <code>strata bench run --suite standard-v1</code>。
 
-环境 <code>rtx5090-128g</code> · RUN_ID 2026-12-23-glimmer 的记录（machine.json）
+环境 <code>rtx5090-128g</code> · RUN_ID 2026-12-25-glimmer 的记录（machine.json）
 
 ## 概要
 
@@ -112,12 +112,12 @@
 | Strata | qwen4-35b-a3b | GSQ-RCO-Q3_K_XL | 40.5 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO 的 K-quant，4.00 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `fb2076c`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/fb2076cf859b596140ca665b2f51b4d5ed91568d) ([2026-12-16-kquants](../../../published/plain/rtx5090-128g/2026-12-16-kquants/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-Q4_K_S | 42.7 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO 的 K-quant，4.50 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `fb2076c`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/fb2076cf859b596140ca665b2f51b4d5ed91568d) ([2026-12-16-kquants](../../../published/plain/rtx5090-128g/2026-12-16-kquants/models.json)) |
 | Sync-Strata | melc | Melc-L | 27.0 | Sync-Strata 的量化（另一个模型 Qwen4-35B-A3B，3.0 位，自 Sync-Strata 0.2.0 起；大小为 12.9 GB 的 pack，加上只有该模型读取的 2.6 GB trunk 和 11.5 GB PLE 表） | 无记录 (2026-12-13-sync-0.2.0) |
-| Strata | glimmer | GSQ-RCO-IQ2_XS | 11.0 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ2_S | 11.8 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ3_XXS | 12.6 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ3_S | 13.4 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | UD-Q4_K_XL | 15.7 | Unsloth 的量化（Muse-Glimmer 1.5 30B，Dynamic 4-bit） | 无记录 ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | NVFP4 | 16.4 | Unsloth 的量化（Muse-Glimmer 1.5 30B，NVFP4） | 无记录 ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ2_XS | 11.0 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ2_S | 11.8 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ3_XXS | 12.6 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ3_S | 13.4 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | UD-Q4_K_XL | 15.7 | Unsloth 的量化（Muse-Glimmer 1.5 30B，Dynamic 4-bit） | 无记录 ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | NVFP4 | 16.4 | Unsloth 的量化（Muse-Glimmer 1.5 30B，NVFP4） | 无记录 ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
 
 
 ## 所有用例的共同条件

@@ -18,11 +18,11 @@ One table of cases per Tier (a row per case). Every parameter and result: the CS
 | Motherboard | MSI Z790 GAMING PLUS WIFI (MS-7E06) |
 | Model storage | Fanxiang S880E 2TB (NVMe) |
 | OS | Ubuntu 26.10 (Linux 7.3.0-15-generic) |
-| Inference engine | strata 0.2.40 (build 0.1.92) · Sync-Strata 0.2.0 |
+| Inference engine | strata 0.2.41 (build 0.1.93) · Sync-Strata 0.2.0 |
 
 The Strata desktop app is not used. The CLI (<code>strata launch --no-tui</code>) starts the engine on a dedicated port (18600), and <code>scripts/bench_runner.py</code> calls its OpenAI-compatible HTTP API (<code>POST /v1/chat/completions</code>, streaming) directly. Only Tier 2 runs Strata's bundled benchmark, <code>strata bench run --suite standard-v1</code>, against the same engine.
 
-environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-23-glimmer (machine.json)
+environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-25-glimmer (machine.json)
 
 ## Overview
 
@@ -112,12 +112,12 @@ environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-23-glimm
 | Strata | qwen4-35b-a3b | GSQ-RCO-Q3_K_XL | 40.5 | ISTA-DASLab's quantization (another model, Qwen4-35B-A3B; a GSQ-RCO K-quant, 4.00 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `fb2076c`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/fb2076cf859b596140ca665b2f51b4d5ed91568d) ([2026-12-16-kquants](../../../published/plain/rtx5090-128g/2026-12-16-kquants/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-Q4_K_S | 42.7 | ISTA-DASLab's quantization (another model, Qwen4-35B-A3B; a GSQ-RCO K-quant, 4.50 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `fb2076c`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/fb2076cf859b596140ca665b2f51b4d5ed91568d) ([2026-12-16-kquants](../../../published/plain/rtx5090-128g/2026-12-16-kquants/models.json)) |
 | Sync-Strata | melc | Melc-L | 27.0 | Sync-Strata's quantization (another model, Qwen4-35B-A3B, 3.0 bits, from Sync-Strata 0.2.0; its size is the 12.9 GB pack plus the 2.6 GB trunk and the 11.5 GB PLE table only this model reads) | not recorded (2026-12-13-sync-0.2.0) |
-| Strata | glimmer | GSQ-RCO-IQ2_XS | 11.0 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ2_S | 11.8 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ3_XXS | 12.6 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ3_S | 13.4 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | UD-Q4_K_XL | 15.7 | Unsloth quantization (Muse-Glimmer 1.5 30B, Dynamic 4-bit) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | NVFP4 | 16.4 | Unsloth quantization (Muse-Glimmer 1.5 30B, NVFP4) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ2_XS | 11.0 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ2_S | 11.8 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ3_XXS | 12.6 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ3_S | 13.4 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | UD-Q4_K_XL | 15.7 | Unsloth quantization (Muse-Glimmer 1.5 30B, Dynamic 4-bit) | not recorded ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | NVFP4 | 16.4 | Unsloth quantization (Muse-Glimmer 1.5 30B, NVFP4) | not recorded ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
 
 
 ## Conditions shared by every case

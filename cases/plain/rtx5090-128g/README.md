@@ -18,11 +18,11 @@ Tier ごとにケースの表がある（1行が1ケース）。全パラメー�
 | マザーボード | MSI Z790 GAMING PLUS WIFI (MS-7E06) |
 | モデルの置き場所 | Fanxiang S880E 2TB (NVMe) |
 | OS | Ubuntu 26.10 (Linux 7.3.0-15-generic) |
-| 推論エンジン | strata 0.2.40 (build 0.1.92) · Sync-Strata 0.2.0 |
+| 推論エンジン | strata 0.2.41 (build 0.1.93) · Sync-Strata 0.2.0 |
 
 Strata のデスクトップアプリは使っていない。CLI の <code>strata launch --no-tui</code> でエンジンを専用ポート（18600）に起動し、OpenAI 互換の HTTP API（<code>POST /v1/chat/completions</code>、ストリーミング）を <code>scripts/bench_runner.py</code> から直接呼んで測る。Tier 2 だけは Strata 同梱のベンチ <code>strata bench run --suite standard-v1</code> を同じエンジンに向けて実行する。
 
-環境 <code>rtx5090-128g</code> · RUN_ID 2026-12-23-glimmer の記録（machine.json）
+環境 <code>rtx5090-128g</code> · RUN_ID 2026-12-25-glimmer の記録（machine.json）
 
 ## 概要
 
@@ -112,12 +112,12 @@ Strata のデスクトップアプリは使っていない。CLI の <code>strat
 | Strata | qwen4-35b-a3b | GSQ-RCO-Q3_K_XL | 40.5 | ISTA-DASLab の量子化 (別モデル Qwen4-35B-A3B、GSQ-RCO の K-quant、4.00 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `fb2076c`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/fb2076cf859b596140ca665b2f51b4d5ed91568d) ([2026-12-16-kquants](../../../published/plain/rtx5090-128g/2026-12-16-kquants/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-Q4_K_S | 42.7 | ISTA-DASLab の量子化 (別モデル Qwen4-35B-A3B、GSQ-RCO の K-quant、4.50 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `fb2076c`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/fb2076cf859b596140ca665b2f51b4d5ed91568d) ([2026-12-16-kquants](../../../published/plain/rtx5090-128g/2026-12-16-kquants/models.json)) |
 | Sync-Strata | melc | Melc-L | 27.0 | Sync-Strata の量子化 (別モデル Qwen4-35B-A3B、3.0 ビット、Sync-Strata 0.2.0 から。大きさは pack 12.9 GB と、このモデルだけが読む trunk 2.6 GB・PLE 表 11.5 GB) | 記録なし (2026-12-13-sync-0.2.0) |
-| Strata | glimmer | GSQ-RCO-IQ2_XS | 11.0 | ISTA-DASLab の量子化 (Muse-Glimmer 1.5 30B、GSQ-RCO) | 記録なし ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ2_S | 11.8 | ISTA-DASLab の量子化 (Muse-Glimmer 1.5 30B、GSQ-RCO) | 記録なし ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ3_XXS | 12.6 | ISTA-DASLab の量子化 (Muse-Glimmer 1.5 30B、GSQ-RCO) | 記録なし ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ3_S | 13.4 | ISTA-DASLab の量子化 (Muse-Glimmer 1.5 30B、GSQ-RCO) | 記録なし ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | UD-Q4_K_XL | 15.7 | Unsloth の量子化 (Muse-Glimmer 1.5 30B、Dynamic 4-bit) | 記録なし ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | NVFP4 | 16.4 | Unsloth の量子化 (Muse-Glimmer 1.5 30B、NVFP4) | 記録なし ([2026-12-23-glimmer](../../../published/plain/rtx5090-128g/2026-12-23-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ2_XS | 11.0 | ISTA-DASLab の量子化 (Muse-Glimmer 1.5 30B、GSQ-RCO) | 記録なし ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ2_S | 11.8 | ISTA-DASLab の量子化 (Muse-Glimmer 1.5 30B、GSQ-RCO) | 記録なし ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ3_XXS | 12.6 | ISTA-DASLab の量子化 (Muse-Glimmer 1.5 30B、GSQ-RCO) | 記録なし ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ3_S | 13.4 | ISTA-DASLab の量子化 (Muse-Glimmer 1.5 30B、GSQ-RCO) | 記録なし ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | UD-Q4_K_XL | 15.7 | Unsloth の量子化 (Muse-Glimmer 1.5 30B、Dynamic 4-bit) | 記録なし ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | NVFP4 | 16.4 | Unsloth の量子化 (Muse-Glimmer 1.5 30B、NVFP4) | 記録なし ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
 
 
 ## 全ケース共通の条件
