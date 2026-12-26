@@ -205,8 +205,13 @@ def config_path(fam, model):
 
 
 def env(fam, model):
-    """The environment a strata command about this build runs in (None: as it is)."""
-    return dict(os.environ, STRATA_INSTALL_DIR=str(install_dir(fam, model))) if own(fam, model) else None
+    """Keep the installed engine across launches, including the preflight smoke test."""
+    # Strata can fetch a newer model engine on each launch. Preflight checks the
+    # signed feed separately with strata update --check before measuring.
+    launch_env = dict(os.environ, STRATA_NO_AUTO_UPDATE='1')
+    if own(fam, model):
+        launch_env['STRATA_INSTALL_DIR'] = str(install_dir(fam, model))
+    return launch_env
 
 
 def build_entry(fam, model):

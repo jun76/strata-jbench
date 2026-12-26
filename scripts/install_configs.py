@@ -44,7 +44,7 @@ def plan_download_gb(fam, model, card):
     out = subprocess.run(['strata', 'launch', '--plan', *own_build.select_args(fam, model), '--context', '128k',
                           '--vision', 'off', '--parallel', '1', '--tune', 'skip', '--port', '18600', '--drafting', 'mtp',
                           '--gpu', str(card), '--output', 'json', *own_build.launch_extra(fam, model)],
-                         capture_output=True, text=True, timeout=180, cwd='/tmp').stdout
+                         capture_output=True, text=True, timeout=180, cwd='/tmp', env=own_build.env(fam, model)).stdout
     try:
         return json.loads(out[out.index('{'):])['plan']['download']['gb']
     except (ValueError, KeyError):
