@@ -18,11 +18,11 @@
 | 主板 | ASUSTeK COMPUTER INC. PRIME Z890-P WIFI |
 | 模型存放 | <strong>SanDisk SD9SB8W1 (SATA SSD)</strong> · SATA SSD 连接（读取最高约 0.55 GB/s，仅为 NVMe 的几分之一）。放不进 RAM + VRAM 的权重需要重读，模型会因此变慢 |
 | OS | Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic) |
-| 推理引擎 | strata 0.2.40 (build 0.1.92) · Sync-Strata 0.1.1 |
+| 推理引擎 | strata 0.2.41 (build 0.1.93) · Sync-Strata 0.1.1 |
 
 未使用 Strata 桌面应用。用 CLI <code>strata launch --no-tui</code> 在专用端口（18600）启动引擎，由 <code>scripts/bench_runner.py</code> 直接调用其 OpenAI 兼容的 HTTP API（<code>POST /v1/chat/completions</code>，流式）进行测量。只有 Tier 2 是对同一引擎运行 Strata 自带的基准测试 <code>strata bench run --suite standard-v1</code>。
 
-环境 <code>rtx5070-cu5_235-64g-sata</code> · RUN_ID 2026-12-23-glimmer 的记录（machine.json）
+环境 <code>rtx5070-cu5_235-64g-sata</code> · RUN_ID 2026-12-25-glimmer 的记录（machine.json）
 
 ## 概要
 
@@ -32,7 +32,7 @@
 - 预估: 54 小时
 - 基准模型: qwen IQ3_S （env.json 的 ref，否则为 Strata 针对此 RAM + VRAM 推荐的模型）
 - 完成: 1,485
-- 失败: 25
+- 失败: 26
 
 
 ## 各 Tier 明细
@@ -73,10 +73,10 @@
 | Strata | qwen4-35b-a3b | GSQ-RCO-IQ3_S | 38.4 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO，3.50 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) + [unsloth/Qwen4-35B-A3B-GGUF @ `85a5118`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-08-qwen4-gsq/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-IQ3_XXS | 37.3 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO，3.25 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-08-qwen4-gsq/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-IQ2_S | 35.1 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO，2.75 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-08-qwen4-gsq/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ2_XS | 11.0 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-23-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ2_S | 11.8 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-23-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ3_XXS | 12.6 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-23-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ3_S | 13.4 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-23-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-23-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ2_XS | 11.0 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-25-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ2_S | 11.8 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-25-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ3_XXS | 12.6 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-25-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ3_S | 13.4 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-23-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-23-glimmer/models.json), [2026-12-25-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-25-glimmer/models.json)) |
 
 
 ## 所有用例的共同条件

@@ -1,0 +1,1 @@
+For reference only. Four Muse-Glimmer 1.5 30B GSQ-RCO builds on RTX 5070 with Strata 0.2.41. Tier 1 used Glimmer engine 0.1.93. Strata automatically updated it to 0.1.94 at the first launch of Tier 2. Stopped during Tier 4b. Of 260 cases, 178 completed, 6 timed out at 128K and 76 remained unfinished.

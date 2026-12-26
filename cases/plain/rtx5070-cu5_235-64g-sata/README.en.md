@@ -18,11 +18,11 @@ One table of cases per Tier (a row per case). Every parameter and result: the CS
 | Motherboard | ASUSTeK COMPUTER INC. PRIME Z890-P WIFI |
 | Model storage | <strong>SanDisk SD9SB8W1 (SATA SSD)</strong> · attached over SATA SSD (reads top out near 0.55 GB/s, a fraction of NVMe): a model whose weights do not fit in RAM + VRAM is slowed by it |
 | OS | Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic) |
-| Inference engine | strata 0.2.40 (build 0.1.92) · Sync-Strata 0.1.1 |
+| Inference engine | strata 0.2.41 (build 0.1.93) · Sync-Strata 0.1.1 |
 
 The Strata desktop app is not used. The CLI (<code>strata launch --no-tui</code>) starts the engine on a dedicated port (18600), and <code>scripts/bench_runner.py</code> calls its OpenAI-compatible HTTP API (<code>POST /v1/chat/completions</code>, streaming) directly. Only Tier 2 runs Strata's bundled benchmark, <code>strata bench run --suite standard-v1</code>, against the same engine.
 
-environment <code>rtx5070-cu5_235-64g-sata</code> · as recorded for RUN_ID 2026-12-23-glimmer (machine.json)
+environment <code>rtx5070-cu5_235-64g-sata</code> · as recorded for RUN_ID 2026-12-25-glimmer (machine.json)
 
 ## Overview
 
@@ -32,7 +32,7 @@ environment <code>rtx5070-cu5_235-64g-sata</code> · as recorded for RUN_ID 2026
 - estimate: 54 h
 - reference model: qwen IQ3_S (env.json "ref", else the model Strata recommends for this RAM + VRAM)
 - done: 1,485
-- failed: 25
+- failed: 26
 
 
 ## By Tier
@@ -73,10 +73,10 @@ environment <code>rtx5070-cu5_235-64g-sata</code> · as recorded for RUN_ID 2026
 | Strata | qwen4-35b-a3b | GSQ-RCO-IQ3_S | 38.4 | ISTA-DASLab's quantization (another model, Qwen4-35B-A3B; GSQ-RCO, 3.50 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) + [unsloth/Qwen4-35B-A3B-GGUF @ `85a5118`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-08-qwen4-gsq/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-IQ3_XXS | 37.3 | ISTA-DASLab's quantization (another model, Qwen4-35B-A3B; GSQ-RCO, 3.25 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-08-qwen4-gsq/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-IQ2_S | 35.1 | ISTA-DASLab's quantization (another model, Qwen4-35B-A3B; GSQ-RCO, 2.75 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-08-qwen4-gsq/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ2_XS | 11.0 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ2_S | 11.8 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ3_XXS | 12.6 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-23-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ3_S | 13.4 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-23-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ2_XS | 11.0 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-25-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ2_S | 11.8 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-25-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ3_XXS | 12.6 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-25-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-25-glimmer/models.json)) |
+| Strata | glimmer | GSQ-RCO-IQ3_S | 13.4 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-23-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-23-glimmer/models.json), [2026-12-25-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-25-glimmer/models.json)) |
 
 
 ## Conditions shared by every case

@@ -169,9 +169,10 @@ UNTIL = None
 
 
 def finished(run):
-    """When the run's queue last finished (ISO time from queue.log), or '' if it never did."""
+    """Last queue end time, including a deliberate stop for runs published with --force."""
     q = run / 'queue.log'
-    ends = re.findall(r'^(\d{4}-\d\d-\d\dT\S+) queue finished', q.read_text(errors='replace'), re.M) if q.exists() else []
+    end = 'finished|stopped' if run.is_relative_to(PUBLISHED) else 'finished'
+    ends = re.findall(r'^(\d{4}-\d\d-\d\dT\S+) queue (?:' + end + r')$', q.read_text(errors='replace'), re.M) if q.exists() else []
     return ends[-1] if ends else ''
 
 
