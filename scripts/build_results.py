@@ -53,7 +53,7 @@ CSV_COLS = ['division', 'env', 'id', 'run_id', 'step', 'family', 'model', 'conte
             'total_ms', 'completion_tokens', 'accept_rate', 'capped', 'correct', 'launch_s', 'power_peak_w',
             'rss_peak_mib', 'gpu_mem_peak_mib', 'cpu_core_throttle_pct', 'cpu_pkg_c_max', 'gpu_power_w', 'single_file', 'drawn',
             'harness', 'harness_version', 'requests', 'tool_calls_n', 'preamble_tokens', 'cached_share', 'engine_share',
-            'harness_start_ms']
+            'harness_start_ms', 'review_note']
 
 
 def load(path):
@@ -297,7 +297,7 @@ def headline_rows(rows, cases):
             e['conds'][h['id']] = sorted({r['cond'] for r in group if r['id'] in by_id})
             if h['id'] == 'JB-decode':
                 e['v'][h['id']] = got[0].get('decode_tps')
-                e['v']['drafter'] = 'DFlash2' if group[0]['config'] == 'drafter=DFlash2' else None
+                e['v']['drafter'] = 'DFlash2' if group[0]['config'] == 'drafter=DFlash2' else case_plan.OWN_DRAFTER.get(fam)
             elif h['id'] == 'JB-ttft-32k':
                 e['v'][h['id']] = round(got[0]['ttft_ms'] / 1000, 2) if got[0].get('ttft_ms') is not None else None
             elif h['id'] == 'JB-answer':
@@ -321,6 +321,10 @@ def collect_env(cfg, run_id, published_only, rel=''):
     env_id = cfg['id']
     plan = case_plan.build(cfg)
     found = summaries(env_id, run_id, published_only)
+    notes = case_plan.reviewed_cases({cid: path for cid, (_, path) in found.items()})
+    for cid, note in notes.items():
+        if note.get('exclude'):
+            del found[cid]
     rows = plan + case_plan.measured_rows(cfg, plan, set(found))   # models no longer measured keep their results
     runs = sorted({run for run, _ in found.values()}, key=lambda d: d.name)
     per_run = {}
@@ -356,10 +360,13 @@ def collect_env(cfg, run_id, published_only, rel=''):
         c['gpu_power_w'] = num(th, 'gpu_power_avg_w', 'median')
         if r['fixture'].startswith(('coding-', 'game-')):
             c['artifacts'] = artifacts(path.parent, rel, s.get('per_request'))
+        if r['id'] in notes:
+            c['review_note'] = notes[r['id']]['en']
         cases.append(c)
     # Every model in every environment and chart: which ones an environment measures is the measurer's choice (a disk
     # too small for some), not a property of the environment, so a model it has no value for reads "not measured".
     models = [{'key': f'{f} {dm(f, m)}', 'family': f, 'model': dm(f, m), 'gb': gb, 'role': role,
+               'drafter': case_plan.OWN_DRAFTER.get(f),
                'derivative': (f, m) in case_plan.DERIVATIVE, 'ref': (f, m) == case_plan.REF,
                'engines': case_plan.ENGINES_OF[(f, m)], 'base': case_plan._BASE[f]['base']}
               for f, m, gb, role in case_plan.MODELS]
@@ -374,6 +381,7 @@ def collect_env(cfg, run_id, published_only, rel=''):
            'dflash2_models': sorted({f'{r["family"]} {dm(r["family"], r["model"])}' for r in rows if r['config'] == 'drafter=DFlash2'}),
            'noise_pct': {k: restart_noise(found, k) for k in ('decode', 'prefill')}}
     env['ref'] = ' '.join(case_plan.REF) if case_plan.REF else None   # this environment's (case_plan.use_env)
+    env['reviews'] = notes
     env['headlines'] = headline_rows(rows, cases)
     env['_rows'], env['_found'] = rows, found
     return env, cases

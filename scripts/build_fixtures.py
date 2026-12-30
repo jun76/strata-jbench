@@ -7,7 +7,8 @@ so the token counts use the tokenizer and chat template the server uses, for exa
 (--only rewrites the named fixtures and their MANIFEST lines, and leaves the others as they are)
 
   ... scripts/build_fixtures.py --long-for glimmer
-writes the long documents again as long-<length>-glimmer, cut with that model's own tokenizer and chat template so that
+  ... scripts/build_fixtures.py --long-for hy4.1
+writes the long documents again as long-<length>-<name>, cut with that model's own tokenizer and chat template so that
 they hold the same token counts as the others (a catalog family asks for them with "long_fixtures"). The default
 documents are counted with the Qwen3.8 tokenizer; Muse-Glimmer counts the same text about 7% longer, over its window.
 
@@ -233,14 +234,26 @@ def write(name, data):
 
 
 # The tokenizer folder (under Strata's packs, as Strata's setup writes it) of each name "long_fixtures" may give
-LONG_TOKENIZERS = {'glimmer': 'glimmer-nvfp4'}
+LONG_TOKENIZERS = {'glimmer': 'glimmer-nvfp4', 'hy4.1': 'hy4-flash-gsq-rco-q3_k_s'}
+
+
+def long_counter(folder):
+    counter = SC.Counter(folder, folder / 'chat_template.jinja')
+    cfg = json.loads((folder / 'tokenizer.json').read_text())
+    if cfg.get('pre') == 'hy_v4':
+        # The standard-v1 counter assumes Qwen's split rule. Use the pack's actual pre-tokenizer as serve does.
+        import strata_tokenizer
+        merges = (folder / 'merges.txt').read_text().rstrip('\n').split('\n')
+        counter.tok = strata_tokenizer.Tokenizer(counter.tok.tokens, merges, counter.tok.token_types,
+                                                 cfg['pre'], cfg['special_ids'])
+    return counter
 
 
 def long_for(name):
     sys.path.insert(0, str(ROOT / 'scripts'))
     import envs
     folder = envs.strata_models_dir().parent / 'packs' / LONG_TOKENIZERS[name] / 'tokenizer'
-    counter = SC.Counter(folder, folder / 'chat_template.jinja')
+    counter = long_counter(folder)
     SC.TEMPLATE_KWARGS.clear()
     SC.TEMPLATE_KWARGS.update({'enable_thinking': False})
     doc = json.loads((OUT / 'MANIFEST.json').read_text())
@@ -313,6 +326,12 @@ def main():
         manifest['long-sources.json'] = hashlib.sha256((OUT / 'long-sources.json').read_bytes()).hexdigest()
         for name, data in long_fixtures(counter, tokens_of).items():
             manifest[name] = write(name, data)
+    # The default build does not touch model-specific documents. Keep their condition hashes too.
+    for suffix in LONG_TOKENIZERS:
+        for name in LONG_TARGETS:
+            path = OUT / f'{name}-{suffix}.json'
+            if path.exists():
+                manifest[path.stem] = hashlib.sha256(path.read_bytes()).hexdigest()
     (OUT / 'MANIFEST.json').write_text(json.dumps({
         'marker': MARKER, 'long_marker': LONG_MARKER, 'tokenizer_dir': 'packs/iq3_s/tokenizer',
         'template_sha256': hashlib.sha256(template.read_bytes()).hexdigest(),

@@ -82,7 +82,7 @@ environment <code>rtx5070-cu5_235-64g-sata</code> · as recorded for RUN_ID 2026
 ## Conditions shared by every case
 
 - Every case is measured 3 times (seed 1 / 2 / 3). Tier 0's reference model runs 9 times, relaunching in between. standard-v1 runs the whole suite 3 times.
-- Launch: a dedicated profile and port, `--vision off --parallel 1 --tune skip --drafting mtp`, everything else at Strata's default (auto). The “launch options” column lists only the difference from this. The drafter is pinned to MTP because since 0.2.10 Auto picks DFlash2 for some models and MTP for others (DFlash2 is measured on Tier 1's decode cases for the 11 models that have it, no drafter in Tier 5).
+- Each launch uses a dedicated profile and port with `--vision off --parallel 1 --tune skip`. The baseline drafter is MTP unless the catalog specifies a model’s own drafter (DFly2 for Hy4-Flash, DFly2.1 for Hy4.1-Flash). Tier 1 also measures decode with DFlash2 where supported. Tier 5 includes a run without a drafter. The launch options column lists changes from each model’s baseline.
 - Cases in the same “launch session” run one after another on a single engine launch (the 128K cases of Tiers 1, 2, 3 and 4a share one session). The order is recorded.
 - Sampling (besides temperature): top_p 0.95 / top_k 20 / min_p 0 / presence_penalty 0 / repetition_penalty 1.0, sent with every request (except Tier 0's author settings).
 - Thinking is set explicitly every time. Left out, it is filled from the Chat settings shared by the web UI, then from the launch config (effort_default in `serve/server.py`).

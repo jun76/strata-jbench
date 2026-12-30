@@ -82,7 +82,7 @@
 ## 所有用例的共同条件
 
 - 每个用例测 3 次（seed 1 / 2 / 3）。Tier 0 的基准模型含重新启动共 9 次。standard-v1 整个套件运行 3 次。
-- 启动：专用 profile 和专用端口，`--vision off --parallel 1 --tune skip --drafting mtp`，其余为 Strata 默认（auto）。表中“启动选项”只写与此不同之处。将 drafter 固定为 MTP，是因为自 0.2.10 起 Auto 会按模型分别选择 DFlash2 或 MTP（DFlash2 在 Tier 1 的 decode 中对支持它的 11 个模型另行测量，不使用 drafter 在 Tier 5 中测量）。
+- 使用专用 profile 和端口，指定 `--vision off --parallel 1 --tune skip`。默认将 drafter 固定为 MTP，有专用 drafter 的模型按目录设置（Hy4-Flash 用 DFly2，Hy4.1-Flash 用 DFly2.1）。Tier 1 还对支持 DFlash2 的模型测量使用它时的 decode。Tier 5 包含不使用 drafter 的测试。表中启动选项只列出各模型相对其基准条件的变化。
 - 同一“启动会话”的用例在一次引擎启动中连续运行（Tier 1、2、3、4a 的 128K 共用一个会话）。记录运行顺序。
 - sampling（temperature 以外）：每次都显式指定 top_p 0.95 / top_k 20 / min_p 0 / presence_penalty 0 / repetition_penalty 1.0（仅 Tier 0 的作者条件例外）。
 - thinking 每次都显式指定。不指定时，会依次用 Web 界面共享的 Chat 设置 → 启动 config 的值填充（`serve/server.py` 的 effort_default）。

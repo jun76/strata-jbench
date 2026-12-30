@@ -17,21 +17,21 @@
 | 内存 | 128 GB（DDR5-5600 64 GB × 2，2 通道；操作系统可见 123.2 GiB） |
 | 主板 | MSI Z790 GAMING PLUS WIFI (MS-7E06) |
 | 模型存放 | Fanxiang S880E 2TB (NVMe) |
-| OS | Ubuntu 26.10 (Linux 7.3.0-15-generic) |
-| 推理引擎 | strata 0.2.41 (build 0.1.93) · Sync-Strata 0.2.0 |
+| OS | Ubuntu 26.10 (Linux 7.3.0-23-generic) |
+| 推理引擎 | strata 0.2.46 (build 0.1.98) · Sync-Strata 0.2.0 |
 
 未使用 Strata 桌面应用。用 CLI <code>strata launch --no-tui</code> 在专用端口（18600）启动引擎，由 <code>scripts/bench_runner.py</code> 直接调用其 OpenAI 兼容的 HTTP API（<code>POST /v1/chat/completions</code>，流式）进行测量。只有 Tier 2 是对同一引擎运行 Strata 自带的基准测试 <code>strata bench run --suite standard-v1</code>。
 
-环境 <code>rtx5090-128g</code> · RUN_ID 2026-12-25-glimmer 的记录（machine.json）
+环境 <code>rtx5090-128g</code> · RUN_ID 2026-12-30-hy41-gsq-rco 的记录（machine.json）
 
 ## 概要
 
-- 用例: 3,685
-- 正式测量请求: 12,231
-- 引擎启动: 269
-- 预估: 68 小时
+- 用例: 3,877
+- 正式测量请求: 12,879
+- 引擎启动: 281
+- 预估: 71 小时
 - 基准模型: qwen IQ3_S （env.json 的 ref，否则为 Strata 针对此 RAM + VRAM 推荐的模型）
-- 完成: 3,422
+- 完成: 3,601
 - 失败: 113
 
 
@@ -40,11 +40,11 @@
 | Tier | 内容 | 模型 | 用例 | 请求 | 预估 h | 完成 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | [0](tier-0.zh.md) | 验证测量工具（基准模型 × 启动 3 次、用 Gyro-S 对照作者的数值、确认编程成果的展开） | 2 | 25 | 183 | 0.5 | 25 |
-| [1](tier-1.zh.md) | 所有模型的基础速度（decode 5 种 × temperature 3 档，prefill 4K / 32K / 128K）；支持 DFlash2 的模型的 decode 也用 DFlash2 测量 | 64 | 1,482 | 4,446 | 6.1 | 1410 |
-| [2](tier-2.zh.md) | 官方 standard-v1（thinking xhigh，temperature 1.0），整个套件 3 次 | 59 | 885 | 2,655 | 8.2 | 855 |
-| [3](tier-3.zh.md) | 推理 effort none / high × 4 题，编程（帆船）仅 high（所有模型） | 64 | 571 | 1,713 | 20.4 | 553 |
-| [4a](tier-4a.zh.md) | 预留上下文的代价（128K / 256K / 1M 下相同的 4K 输入） | 64 | 166 | 498 | 3.3 | 163 |
-| [4b](tier-4b.zh.md) | 训练长度内的长文本（32K / 128K / 256K；基准模型、各系列最大的模型、最小的模型） | 16 | 192 | 576 | 4.4 | 100 |
+| [1](tier-1.zh.md) | 所有模型的基础速度（decode 5 种 × temperature 3 档，prefill 4K / 32K / 128K）；支持 DFlash2 的模型的 decode 也用 DFlash2 测量 | 68 | 1,554 | 4,662 | 6.4 | 1482 |
+| [2](tier-2.zh.md) | 官方 standard-v1（thinking xhigh，temperature 1.0），整个套件 3 次 | 63 | 945 | 2,835 | 8.8 | 915 |
+| [3](tier-3.zh.md) | 推理 effort none / high × 4 题，编程（帆船）仅 high（所有模型） | 68 | 607 | 1,821 | 21.8 | 588 |
+| [4a](tier-4a.zh.md) | 预留上下文的代价（128K / 256K / 1M 下相同的 4K 输入） | 68 | 178 | 534 | 3.5 | 175 |
+| [4b](tier-4b.zh.md) | 训练长度内的长文本（32K / 128K / 256K；基准模型、各系列最大的模型、最小的模型） | 17 | 204 | 612 | 4.7 | 100 |
 | [4c](tier-4c.zh.md) | 扩展范围的长文本（512K / 1M；基准模型、最小与最大的模型） | 9 | 72 | 216 | 20.2 | 24 |
 | [4d](tier-4d.zh.md) | YaRN 的影响（基准模型，相同输入只改设置） | 1 | 16 | 48 | 1.1 | 16 |
 | [5](tier-5.zh.md) | 每次只改一个启动选项（基准模型、最大与最小的模型；含自动 tune） | 3 | 276 | 828 | 4.0 | 276 |
@@ -90,6 +90,10 @@
 | Strata | hy4-flash | SQ-64 | 62.0 | Strata 的量化（另一模型 Hy4-Flash，面向 64 GB 内存） | [strata-engine/Hy4-Flash-Strata @ `995bac2`](https://huggingface.co/strata-engine/Hy4-Flash-Strata/tree/995bac227ab7e0d221772be641e2b5954a9fac06) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
 | Strata | hy4-flash | SQ-96 | 89.6 | Strata 的量化（另一模型 Hy4-Flash，面向 96 GB 内存） | [strata-engine/Hy4-Flash-Strata @ `995bac2`](https://huggingface.co/strata-engine/Hy4-Flash-Strata/tree/995bac227ab7e0d221772be641e2b5954a9fac06) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
 | Strata | hy4-flash | SQ-128 | 113.7 | Strata 的量化（另一模型 Hy4-Flash，面向 128 GB 内存，最接近原始权重） | [strata-engine/Hy4-Flash-Strata @ `995bac2`](https://huggingface.co/strata-engine/Hy4-Flash-Strata/tree/995bac227ab7e0d221772be641e2b5954a9fac06) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
+| Strata | hy4.1-flash | GSQ-RCO-IQ2_XXS | 44.4 | ISTA-DASLab 的量化（Hy4.1-Flash，GSQ-RCO） | [ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF @ `d889a8e`](https://huggingface.co/ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF/tree/d889a8ef40bc02a08db0719920607c095de81541) ([2026-12-30-hy41-gsq-rco](../../../published/plain/rtx5090-128g/2026-12-30-hy41-gsq-rco/models.json)) |
+| Strata | hy4.1-flash | GSQ-RCO-IQ2_S | 54.1 | ISTA-DASLab 的量化（Hy4.1-Flash，GSQ-RCO） | [ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF @ `d889a8e`](https://huggingface.co/ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF/tree/d889a8ef40bc02a08db0719920607c095de81541) ([2026-12-30-hy41-gsq-rco](../../../published/plain/rtx5090-128g/2026-12-30-hy41-gsq-rco/models.json)) |
+| Strata | hy4.1-flash | GSQ-RCO-Q2_K_XL | 58.9 | ISTA-DASLab 的量化（Hy4.1-Flash，GSQ-RCO） | [ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF @ `d889a8e`](https://huggingface.co/ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF/tree/d889a8ef40bc02a08db0719920607c095de81541) ([2026-12-30-hy41-gsq-rco](../../../published/plain/rtx5090-128g/2026-12-30-hy41-gsq-rco/models.json)) |
+| Strata | hy4.1-flash | GSQ-RCO-Q3_K_S | 68.7 | ISTA-DASLab 的量化（Hy4.1-Flash，GSQ-RCO） | [ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF @ `d889a8e`](https://huggingface.co/ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF/tree/d889a8ef40bc02a08db0719920607c095de81541) ([2026-12-30-hy41-gsq-rco](../../../published/plain/rtx5090-128g/2026-12-30-hy41-gsq-rco/models.json)) |
 | Strata | inkling-2-mini | SQ-10 | 10.5 | Strata 的量化（另一模型 Inkling-2-Mini，小而快） | [strata-engine/Inkling-2-Mini-Strata @ `04996a1`](https://huggingface.co/strata-engine/Inkling-2-Mini-Strata/tree/04996a1e2c45009b6a04f2af126cb6bdb2ba3587) ([2026-11-28-inkling](../../../published/plain/rtx5090-128g/2026-11-28-inkling/models.json)) |
 | Strata | inkling-2-mini | SQ-15 | 14.3 | Strata 的量化（另一模型 Inkling-2-Mini，作者推荐） | [strata-engine/Inkling-2-Mini-Strata @ `04996a1`](https://huggingface.co/strata-engine/Inkling-2-Mini-Strata/tree/04996a1e2c45009b6a04f2af126cb6bdb2ba3587) ([2026-11-28-inkling](../../../published/plain/rtx5090-128g/2026-11-28-inkling/models.json)) |
 | Strata | inkling-2-mini | SQ-20 (v2) | 19.4 | Strata 的量化（另一模型 Inkling-2-Mini，与原权重相同，0.2.23 起的文件） | 无记录 ([2026-11-28-inkling](../../../published/plain/rtx5090-128g/2026-11-28-inkling/models.json)) |
@@ -123,7 +127,7 @@
 ## 所有用例的共同条件
 
 - 每个用例测 3 次（seed 1 / 2 / 3）。Tier 0 的基准模型含重新启动共 9 次。standard-v1 整个套件运行 3 次。
-- 启动：专用 profile 和专用端口，`--vision off --parallel 1 --tune skip --drafting mtp`，其余为 Strata 默认（auto）。表中“启动选项”只写与此不同之处。将 drafter 固定为 MTP，是因为自 0.2.10 起 Auto 会按模型分别选择 DFlash2 或 MTP（DFlash2 在 Tier 1 的 decode 中对支持它的 11 个模型另行测量，不使用 drafter 在 Tier 5 中测量）。
+- 使用专用 profile 和端口，指定 `--vision off --parallel 1 --tune skip`。默认将 drafter 固定为 MTP，有专用 drafter 的模型按目录设置（Hy4-Flash 用 DFly2，Hy4.1-Flash 用 DFly2.1）。Tier 1 还对支持 DFlash2 的模型测量使用它时的 decode。Tier 5 包含不使用 drafter 的测试。表中启动选项只列出各模型相对其基准条件的变化。
 - 同一“启动会话”的用例在一次引擎启动中连续运行（Tier 1、2、3、4a 的 128K 共用一个会话）。记录运行顺序。
 - sampling（temperature 以外）：每次都显式指定 top_p 0.95 / top_k 20 / min_p 0 / presence_penalty 0 / repetition_penalty 1.0（仅 Tier 0 的作者条件例外）。
 - thinking 每次都显式指定。不指定时，会依次用 Web 界面共享的 Chat 设置 → 启动 config 的值填充（`serve/server.py` 的 effort_default）。

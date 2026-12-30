@@ -12,6 +12,7 @@ fixed condition each). A task is tied to the plan's cases by "match" (the step a
 (every case belongs to exactly one task).
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -25,7 +26,7 @@ LANGS = ('ja', 'en', 'zh')
 
 BASE_KEYS = {'base', 'order', 'label', 'tokenizer', 'trained_context', 'max_context', 'thinking', 'lineup', 'drafter',
              'builds'}
-OPTIONAL_BASE_KEYS = {'long', 'long_fixtures'}
+OPTIONAL_BASE_KEYS = {'long', 'long_fixtures', 'strata_family', 'shared_files', 'pack_gb', 'setup_free_gb'}
 BUILD_KEYS = {'family', 'model', 'size_gb', 'role', 'derivative', 'display', 'engines', 'own', 'pinned', 'launch', 'engine_has'}
 PINNED_KEYS = {'repo', 'revision', 'file', 'bytes', 'sha256'}
 
@@ -51,6 +52,33 @@ def problems(found=None):
             out.append(f'{name}: unknown key "{k}"')
         if b.get('lineup') not in ('main', 'other'):
             out.append(f'{name}: "lineup" is "main" or "other"')
+        if 'strata_family' in b and not (isinstance(b['strata_family'], str)
+                                         and re.fullmatch(r'[a-z0-9][a-z0-9_.-]*', b['strata_family'])):
+            out.append(f'{name}: "strata_family" needs a Strata family name')
+        for k in ('pack_gb', 'setup_free_gb'):
+            if k in b and (type(b[k]) not in (int, float) or not b[k] > 0):
+                out.append(f'{name}: "{k}" needs a positive size in GB')
+        flags, names = set(), set()
+        shared = b.get('shared_files', [])
+        if not isinstance(shared, list):
+            out.append(f'{name}: "shared_files" must be a list')
+            shared = []
+        for file in shared:
+            if not isinstance(file, dict) or set(file) != {'flag', 'file', 'bytes', 'sha256'}:
+                out.append(f'{name}: shared files need flag, file, bytes and sha256')
+                continue
+            flag = file['flag']
+            if not isinstance(flag, str) or not re.fullmatch(r'--[a-z0-9][a-z0-9-]*', flag) or flag in flags:
+                out.append(f'{name}: invalid or repeated shared file flag {flag!r}')
+            else:
+                flags.add(flag)
+            filename = file['file']
+            if (not isinstance(filename, str) or filename in ('', '.', '..') or Path(filename).name != filename
+                    or filename in names or type(file['bytes']) is not int or file['bytes'] <= 0
+                    or not isinstance(file['sha256'], str) or not re.fullmatch(r'[0-9a-f]{64}', file['sha256'])):
+                out.append(f'{name}: invalid pin for shared file {file["file"]!r}')
+            else:
+                names.add(filename)
         d = b.get('drafter') or {}
         if not ('pin' in d) ^ ('builtin' in d):
             out.append(f'{name}: "drafter" has either "pin" (the runner pins it at launch) or "builtin" (the build\'s own)')
@@ -61,6 +89,8 @@ def problems(found=None):
                     out.append(f'{name}: a build without "{k}": {e}')
             for k in sorted(set(e) - BUILD_KEYS):
                 out.append(f'{name} {key}: unknown key "{k}"')
+            if b.get('shared_files') and 'pinned' not in e:
+                out.append(f'{name} {key}: shared files require a pinned build')
             if 'pinned' in e:
                 pin = e['pinned']
                 for k in sorted(PINNED_KEYS - set(pin)):
@@ -227,7 +257,7 @@ def main():
         d = b.get('drafter', {})
         print(f'{b.get("base")}: {len(b.get("builds", []))} builds, tokenizer {b.get("tokenizer")}, trained '
               f'{b.get("trained_context")}, thinking {"yes" if b.get("thinking") else "no"}, drafter '
-              f'{d.get("pin") or d.get("builtin")}{" (built in)" if "builtin" in d else ""}')
+              f'{d.get("pin") or d.get("label") or d.get("builtin")}')
         for e in b.get('builds', []):
             print(f'  {e.get("family")} {e.get("model")}  {e.get("size_gb")} GB'
                   + ('  derivative' if e.get('derivative') else ''))

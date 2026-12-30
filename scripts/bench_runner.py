@@ -257,14 +257,26 @@ class Telemetry:
     def engine_pid(self):
         return ENGINE.pid() if ENGINE else None
 
+    @staticmethod
+    def gpu_sample():
+        """Leave all five columns in place when the GPU stops answering (2026-12-25, Xid 79)."""
+        try:
+            r = subprocess.run(['nvidia-smi', '-i', str(GPU), '--query-gpu=memory.used,power.draw,temperature.gpu,clocks.sm,'
+                                'utilization.gpu', '--format=csv,noheader,nounits'],
+                               capture_output=True, text=True, timeout=5)
+        except (OSError, subprocess.TimeoutExpired):
+            return [None] * 5
+        fields = r.stdout.strip().split(', ')
+        if r.returncode or len(fields) != 5:
+            return [None] * 5
+        return [float(x) if x.replace('.', '', 1).isdigit() else None for x in fields]
+
     def loop(self):
         pid = self.engine_pid()
         with self.path.open('a') as f:
             f.write('t,gpu_mem_mib,power_w,temp_c,sm_mhz,util_pct,rss_mib,read_mib,avail_mib\n')
             while not self.stop.wait(1.0):
-                q = subprocess.run(['nvidia-smi', '-i', str(GPU), '--query-gpu=memory.used,power.draw,temperature.gpu,clocks.sm,'
-                                    'utilization.gpu', '--format=csv,noheader,nounits'],
-                                   capture_output=True, text=True).stdout.strip().split(', ')
+                gpu = self.gpu_sample()
                 rss = read = None
                 try:
                     if pid:
@@ -273,7 +285,7 @@ class Telemetry:
                 except (OSError, AttributeError):
                     pid = self.engine_pid()
                 avail = int(re.search(r'MemAvailable:\s+(\d+)', Path('/proc/meminfo').read_text()).group(1)) // 1024
-                s = [time.time(), *[float(x) if x.replace('.', '', 1).isdigit() else None for x in q[:5]], rss, read, avail]
+                s = [time.time(), *gpu, rss, read, avail]
                 self.samples.append(s)
                 f.write(','.join('' if v is None else str(v) for v in s) + '\n')
                 f.flush()

@@ -4,7 +4,7 @@
 
 # Tier 4b: 训练长度内的长文本（32K / 128K / 256K；基准模型、各系列最大的模型、最小的模型）
 
-GeForce RTX 5090 · 128 GB RAM · 192 个用例 / 576 个请求。其他参数（输入内容、测量内容、备注、seed、timeout、启动会话）见 [tier-4b.csv](tier-4b.csv)。
+GeForce RTX 5090 · 128 GB RAM · 204 个用例 / 612 个请求。其他参数（输入内容、测量内容、备注、seed、timeout、启动会话）见 [tier-4b.csv](tier-4b.csv)。
 
 | 状态 | case id | model | context | 配置 | 启动选项（相对默认） | fixture | effort | temp | 并发 | 输入 token | 输出 cap | 次数 | 结果 | 证据 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -68,6 +68,18 @@ GeForce RTX 5090 · 128 GB RAM · 192 个用例 / 576 个请求。其他参数�
 | failed | `T4b-hy4-flash-SQ-128-long-256K-q-d50` | hy4-flash SQ-128 | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 |  | [2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/cases/T4b-hy4-flash-SQ-128-long-256K-q-d50/) |
 | failed | `T4b-hy4-flash-SQ-128-long-256K-q-d90` | hy4-flash SQ-128 | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 |  | [2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/cases/T4b-hy4-flash-SQ-128-long-256K-q-d90/) |
 | failed | `T4b-hy4-flash-SQ-128-long-256K-q-multi` | hy4-flash SQ-128 | 256K | baseline |  | long-256K | none | 0.7 | 1 | 262,144 | 512 | 3 |  | [2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/cases/T4b-hy4-flash-SQ-128-long-256K-q-multi/) |
+| planned | `T4b-hy4.1-flash-GSQ-RCO-Q3_K_S-long-32K-q-d10` | hy4.1-flash GSQ-RCO-Q3_K_S | 256K | baseline |  | long-32K-hy4.1 | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-hy4.1-flash-GSQ-RCO-Q3_K_S-long-32K-q-d50` | hy4.1-flash GSQ-RCO-Q3_K_S | 256K | baseline |  | long-32K-hy4.1 | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-hy4.1-flash-GSQ-RCO-Q3_K_S-long-32K-q-d90` | hy4.1-flash GSQ-RCO-Q3_K_S | 256K | baseline |  | long-32K-hy4.1 | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-hy4.1-flash-GSQ-RCO-Q3_K_S-long-32K-q-multi` | hy4.1-flash GSQ-RCO-Q3_K_S | 256K | baseline |  | long-32K-hy4.1 | none | 0.7 | 1 | 32,768 | 512 | 3 |  |  |
+| planned | `T4b-hy4.1-flash-GSQ-RCO-Q3_K_S-long-128K-q-d10` | hy4.1-flash GSQ-RCO-Q3_K_S | 256K | baseline |  | long-128K-hy4.1 | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-hy4.1-flash-GSQ-RCO-Q3_K_S-long-128K-q-d50` | hy4.1-flash GSQ-RCO-Q3_K_S | 256K | baseline |  | long-128K-hy4.1 | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-hy4.1-flash-GSQ-RCO-Q3_K_S-long-128K-q-d90` | hy4.1-flash GSQ-RCO-Q3_K_S | 256K | baseline |  | long-128K-hy4.1 | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-hy4.1-flash-GSQ-RCO-Q3_K_S-long-128K-q-multi` | hy4.1-flash GSQ-RCO-Q3_K_S | 256K | baseline |  | long-128K-hy4.1 | none | 0.7 | 1 | 131,072 | 512 | 3 |  |  |
+| planned | `T4b-hy4.1-flash-GSQ-RCO-Q3_K_S-long-256K-q-d10` | hy4.1-flash GSQ-RCO-Q3_K_S | 256K | baseline |  | long-256K-hy4.1 | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-hy4.1-flash-GSQ-RCO-Q3_K_S-long-256K-q-d50` | hy4.1-flash GSQ-RCO-Q3_K_S | 256K | baseline |  | long-256K-hy4.1 | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-hy4.1-flash-GSQ-RCO-Q3_K_S-long-256K-q-d90` | hy4.1-flash GSQ-RCO-Q3_K_S | 256K | baseline |  | long-256K-hy4.1 | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
+| planned | `T4b-hy4.1-flash-GSQ-RCO-Q3_K_S-long-256K-q-multi` | hy4.1-flash GSQ-RCO-Q3_K_S | 256K | baseline |  | long-256K-hy4.1 | none | 0.7 | 1 | 262,144 | 512 | 3 |  |  |
 | done | `T4b-inkling-2-mini-SQ-20-v2-long-32K-q-d10` | inkling-2-mini SQ-20 (v2) | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 | prefill 5456.4 / decode 184.2 / TTFT ms 7194.8 / 接受率 0.429 / 正确 3/3 | [2026-11-28-inkling](../../../published/plain/rtx5090-128g/2026-11-28-inkling/cases/T4b-inkling-2-mini-SQ-20-v2-long-32K-q-d10/) |
 | done | `T4b-inkling-2-mini-SQ-20-v2-long-32K-q-d50` | inkling-2-mini SQ-20 (v2) | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 | prefill 5452.5 / decode 184.7 / TTFT ms 7182.1 / 接受率 0.429 / 正确 3/3 | [2026-11-28-inkling](../../../published/plain/rtx5090-128g/2026-11-28-inkling/cases/T4b-inkling-2-mini-SQ-20-v2-long-32K-q-d50/) |
 | done | `T4b-inkling-2-mini-SQ-20-v2-long-32K-q-d90` | inkling-2-mini SQ-20 (v2) | 256K | baseline |  | long-32K | none | 0.7 | 1 | 32,768 | 512 | 3 | prefill 5451.9 / decode 184.7 / TTFT ms 7180.4 / 接受率 0.429 / 正确 3/3 | [2026-11-28-inkling](../../../published/plain/rtx5090-128g/2026-11-28-inkling/cases/T4b-inkling-2-mini-SQ-20-v2-long-32K-q-d90/) |

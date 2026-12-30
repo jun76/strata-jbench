@@ -29,6 +29,35 @@ DRAFTER_LAUNCH = {f: b['drafter'].get('launch') or [] for f, b in catalog.by_fam
 # A flag alone (["--mtp"]) is enough where the value differs by build (Qwen4: the sidecar file or the GGUF build's mtp-rt).
 DRAFTER_ENGINE = {f: tuple(b['drafter'].get('engine') or ('--draft', b['drafter']['builtin']))
                   for f, b in catalog.by_family().items() if 'builtin' in b['drafter']}
+SHARED_FILES = {f: b['shared_files'] for f, b in catalog.by_family().items() if b.get('shared_files')}
+
+
+def drafting_args(family, model):
+    """The baseline drafter, for both the plan check and the actual launch."""
+    args = list(DRAFTER_LAUNCH.get(family, ['--drafting', 'mtp', '--mtp', 'on']))
+    if 'dfly' in args:
+        # Control 0.1.98 accepts --drafting dfly at --plan but needs the path at launch.
+        # The CLI calls this --dfly-model, the running engine --draft-model.
+        for flag, path in own_build.shared_files(family, model):
+            if flag == '--draft-model':
+                args += ['--dfly-model', str(path)]
+    return args
+
+
+def serving_pids(proc=Path('/proc')):
+    """Include shape engines (strata-hy4 --serve, etc.). A shell quoting a launch is not the engine."""
+    found = []
+    for exe in proc.glob('[0-9]*/exe'):
+        try:
+            name = exe.readlink().name
+            if name != 'strata' and not name.startswith('strata-'):
+                continue
+            argv = exe.with_name('cmdline').read_bytes().split(b'\0')
+        except OSError:
+            continue
+        if argv[1:2] == [b'--serve']:
+            found.append(int(exe.parent.name))
+    return sorted(found)
 
 
 def kill_session(sid):
@@ -107,7 +136,7 @@ class Adapter(Engine):
         # beside the model) has no MTP layer: it starts with its own (asked for where the catalog says how), and only
         # Tier 5's --drafting off changes that.
         if '--drafting' not in opts:
-            args += DRAFTER_LAUNCH[row['family']] if row['family'] in OWN_DRAFTER else ['--drafting', 'mtp', '--mtp', 'on']
+            args += drafting_args(row['family'], row['model'])
         return args + shlex.split(opts)
 
     @staticmethod
@@ -120,16 +149,17 @@ class Adapter(Engine):
         want = []
         a = dict(zip(args, args[1:]))   # each flag with the word after it
         # the context: --max-context on strata-engine and strata-inkling, --ctx on strata-ling32 (serve/ling32_kind.py),
-        # --max-ctx on strata-q4-lite (Qwen4's .strata builds: qwen4_family.STRATA_BUILD_FLAGS)
-        want.append((next((f for f in ('--max-context', '--ctx', '--max-ctx') if f in eng), '--max-context'), a.get('--context')))
+        # --max-ctx on strata-q4-lite, --context on Hy4.1 GGUF
+        want.append((next((f for f in ('--max-context', '--ctx', '--max-ctx', '--context') if f in eng), '--max-context'), a.get('--context')))
+        family, model = own_build.build_of_argv(args) if '--preset' in args else (a.get('--family'), a.get('--model'))
         if a.get('--drafting') == 'off':
-            if '--mtp' in eng or '--draft' in eng:
+            if '--mtp' in eng or ('--draft' in eng and not has('--draft', 'off')) or '--draft-model' in eng:
                 return ['--drafting off, but the engine has a drafter (--mtp / --draft)']
-        elif a.get('--family') in OWN_DRAFTER:
+        elif family in OWN_DRAFTER:
             # its own drafter: serve adds --draft <it> only when the engine says it has one (serve/hy4_kind.py,
             # serve/inkling_kind.py), else starts without it with one log line; a case meant to measure the drafter must not
             # run without
-            d = DRAFTER_ENGINE[a['--family']]
+            d = DRAFTER_ENGINE[family]
             want.append((d[0], d[1] if len(d) > 1 else None))
         if a.get('--kv'):
             want.append(('--kv', a['--kv']))
@@ -140,6 +170,17 @@ class Adapter(Engine):
         if a.get('--vision') == 'gpu':
             want.append(('--vision', None))
         extra = []
+        if family in SHARED_FILES:
+            # Rechecking a saved session on another machine can use the file names. At launch verify() also
+            # checks the absolute paths, including the folder that carried the verified finish marks.
+            files = [('--native', own_build.pinned(family, model)['file'])]
+            files.extend((i['flag'], i['file']) for i in SHARED_FILES[family]
+                         if i['flag'] != '--draft-model' or a.get('--drafting') != 'off')
+            for flag, name in files:
+                if not has(flag) or eng.index(flag) + 1 == len(eng) or Path(eng[eng.index(flag) + 1]).name != name:
+                    extra.append(f'{flag} {name}')
+            if a.get('--vision') == 'off' and '--vision-shard' in eng:
+                extra.append('--vision off')
         for i, x in enumerate(args):
             if x == '--set' and i + 1 < len(args) and '=' in args[i + 1]:
                 k, v = args[i + 1].split('=', 1)
@@ -193,6 +234,10 @@ class Adapter(Engine):
 
     def verify(self, row, info, session_dir):
         if not info.get('engine_log'):
+            if row['family'] in SHARED_FILES:
+                info['error'] = 'no engine log to verify the model and its shared files'
+                info['setting_missing'] = ['engine log']
+                return False
             return True
         args = info['argv']
         text = Path(info['engine_log']).read_text(errors='replace')
@@ -207,6 +252,9 @@ class Adapter(Engine):
             info['setting_missing'] = ['own file']
             return False
         lacking = [w for w in own_build.engine_has(row['family'], row['model']) if w not in first]
+        lacking += [f'{flag} {path}' for flag, path in own_build.shared_files(row['family'], row['model'])
+                    if not (flag == '--draft-model' and '--drafting off' in row['launch_opts'])
+                    if f'{flag} {path} ' not in first]
         if lacking:   # a build's own choice the engine line has to show (catalog "engine_has": Qwen4's PLE-Q8_0 table)
             info['error'] = f'the engine command line does not name {", ".join(lacking)}'
             info['setting_missing'] = lacking
@@ -279,8 +327,8 @@ class Adapter(Engine):
         return [x['name'] for x in made]
 
     def pid(self):
-        out = subprocess.run(['pgrep', '-f', 'strata --serve'], capture_output=True, text=True).stdout.split()
-        return int(out[0]) if out else None
+        pids = serving_pids()
+        return pids[0] if len(pids) == 1 else None
 
     def collect_log(self, info, session_dir):
         if info.get('engine_log'):
@@ -293,9 +341,9 @@ class Adapter(Engine):
         if session_dir:
             (session_dir / 'stop.txt').write_text(r.stdout + r.stderr)
         for _ in range(60):
-            if not subprocess.run(['pgrep', '-f', 'strata --serve'], capture_output=True).stdout:
+            if not serving_pids():
                 return
             time.sleep(2)
 
     def describe(self, rows):
-        return {**self.probe(), 'models_json': model_files.record(self.run_dir) if self.run_dir else None}
+        return {**self.probe(), 'models_json': model_files.record(self.run_dir, rows=rows) if self.run_dir else None}

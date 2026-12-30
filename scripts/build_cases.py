@@ -115,7 +115,10 @@ def result_md(r, lang):
     labels = [('prefill_tps', 'prefill'), ('decode_tps', 'decode'), ('ttft_ms', 'TTFT ms'),
               ('accept_rate', L('採用率', 'acceptance', '接受率')), ('reasoning_tokens', L('思考', 'thinking', '思考')),
               ('correct', L('正答', 'correct', '正确'))]
-    return ' / '.join(f'{label} {m[k]}' for k, label in labels if m.get(k) is not None)
+    values = [f'{label} {m[k]}' for k, label in labels if m.get(k) is not None]
+    if r.get('review'):
+        values.append(r['review'][lang])
+    return ' / '.join(values)
 
 
 def model_versions(rows, env_id, published_only, up, lang):
@@ -154,7 +157,7 @@ def model_versions(rows, env_id, published_only, up, lang):
 
 COMMON = {
     'ja': '''- どのケースも3回測る（seed 1 / 2 / 3）。Tier 0 の基準モデルは起動しなおしを含めて9回。standard-v1 はスイート全体を3回実行する。
-- 起動: 専用プロファイル・専用ポート、`--vision off --parallel 1 --tune skip --drafting mtp`、そのほかは Strata の既定（auto）。表の「起動オプションの差分」はこれとの差だけを書く。drafter を MTP に固定するのは、0.2.10 から Auto がモデルによって DFlash2 と MTP を選び分けるため（DFlash2 は Tier 1 の decode を対応する11モデルで測り直し、drafter なしは Tier 5 で測る）。
+- 専用プロファイルとポートで `--vision off --parallel 1 --tune skip` を指定する。drafter は原則 MTP に固定し、専用の drafter があるモデルはカタログに従う（Hy4-Flash は DFly2、Hy4.1-Flash は DFly2.1）。対応モデルでは Tier 1 の decode を DFlash2 でも測る。Tier 5 では drafter なしも測る。表の起動オプションは各モデルの標準条件との差分を示す。
 - 同じ「起動セッション」のケースは、エンジンを1回起動したまま続けて回す（Tier 1・2・3・4a の 128K は同じセッション）。実行順は記録する。
 - sampling（temperature 以外）: top_p 0.95 / top_k 20 / min_p 0 / presence_penalty 0 / repetition_penalty 1.0 を毎回明示する（Tier 0 の作者条件だけ例外）。
 - thinking は毎回明示する。指定しないと、Web 画面で共有された Chat 設定 → 起動 config の値で埋まるため（`serve/server.py` の effort_default）。
@@ -166,7 +169,7 @@ COMMON = {
 - OOM・起動失敗・timeout・skip も結果として残す。
 ''',
     'en': '''- Every case is measured 3 times (seed 1 / 2 / 3). Tier 0's reference model runs 9 times, relaunching in between. standard-v1 runs the whole suite 3 times.
-- Launch: a dedicated profile and port, `--vision off --parallel 1 --tune skip --drafting mtp`, everything else at Strata's default (auto). The “launch options” column lists only the difference from this. The drafter is pinned to MTP because since 0.2.10 Auto picks DFlash2 for some models and MTP for others (DFlash2 is measured on Tier 1's decode cases for the 11 models that have it, no drafter in Tier 5).
+- Each launch uses a dedicated profile and port with `--vision off --parallel 1 --tune skip`. The baseline drafter is MTP unless the catalog specifies a model’s own drafter (DFly2 for Hy4-Flash, DFly2.1 for Hy4.1-Flash). Tier 1 also measures decode with DFlash2 where supported. Tier 5 includes a run without a drafter. The launch options column lists changes from each model’s baseline.
 - Cases in the same “launch session” run one after another on a single engine launch (the 128K cases of Tiers 1, 2, 3 and 4a share one session). The order is recorded.
 - Sampling (besides temperature): top_p 0.95 / top_k 20 / min_p 0 / presence_penalty 0 / repetition_penalty 1.0, sent with every request (except Tier 0's author settings).
 - Thinking is set explicitly every time. Left out, it is filled from the Chat settings shared by the web UI, then from the launch config (effort_default in `serve/server.py`).
@@ -178,7 +181,7 @@ COMMON = {
 - OOM, launch failures, timeouts and skips are kept as results too.
 ''',
     'zh': '''- 每个用例测 3 次（seed 1 / 2 / 3）。Tier 0 的基准模型含重新启动共 9 次。standard-v1 整个套件运行 3 次。
-- 启动：专用 profile 和专用端口，`--vision off --parallel 1 --tune skip --drafting mtp`，其余为 Strata 默认（auto）。表中“启动选项”只写与此不同之处。将 drafter 固定为 MTP，是因为自 0.2.10 起 Auto 会按模型分别选择 DFlash2 或 MTP（DFlash2 在 Tier 1 的 decode 中对支持它的 11 个模型另行测量，不使用 drafter 在 Tier 5 中测量）。
+- 使用专用 profile 和端口，指定 `--vision off --parallel 1 --tune skip`。默认将 drafter 固定为 MTP，有专用 drafter 的模型按目录设置（Hy4-Flash 用 DFly2，Hy4.1-Flash 用 DFly2.1）。Tier 1 还对支持 DFlash2 的模型测量使用它时的 decode。Tier 5 包含不使用 drafter 的测试。表中启动选项只列出各模型相对其基准条件的变化。
 - 同一“启动会话”的用例在一次引擎启动中连续运行（Tier 1、2、3、4a 的 128K 共用一个会话）。记录运行顺序。
 - sampling（temperature 以外）：每次都显式指定 top_p 0.95 / top_k 20 / min_p 0 / presence_penalty 0 / repetition_penalty 1.0（仅 Tier 0 的作者条件例外）。
 - thinking 每次都显式指定。不指定时，会依次用 Web 界面共享的 Chat 设置 → 启动 config 的值填充（`serve/server.py` 的 effort_default）。
@@ -426,7 +429,7 @@ def write_plan(rows, env_id):
     rows = [r for r in rows if not r.get('retired')]   # measured before; not run again
     with (out / 'cases.jsonl').open('w') as f:
         for r in rows:
-            f.write(json.dumps({k: v for k, v in r.items() if k not in ('result', 'evidence', 'status', 'run_id')},
+            f.write(json.dumps({k: v for k, v in r.items() if k not in ('result', 'evidence', 'status', 'run_id', 'review')},
                                ensure_ascii=False) + '\n')
     with (out / 'cases.csv').open('w', newline='') as f:
         w = csv.writer(f)

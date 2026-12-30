@@ -82,7 +82,7 @@ Strata のデスクトップアプリは使っていない。CLI の <code>strat
 ## 全ケース共通の条件
 
 - どのケースも3回測る（seed 1 / 2 / 3）。Tier 0 の基準モデルは起動しなおしを含めて9回。standard-v1 はスイート全体を3回実行する。
-- 起動: 専用プロファイル・専用ポート、`--vision off --parallel 1 --tune skip --drafting mtp`、そのほかは Strata の既定（auto）。表の「起動オプションの差分」はこれとの差だけを書く。drafter を MTP に固定するのは、0.2.10 から Auto がモデルによって DFlash2 と MTP を選び分けるため（DFlash2 は Tier 1 の decode を対応する11モデルで測り直し、drafter なしは Tier 5 で測る）。
+- 専用プロファイルとポートで `--vision off --parallel 1 --tune skip` を指定する。drafter は原則 MTP に固定し、専用の drafter があるモデルはカタログに従う（Hy4-Flash は DFly2、Hy4.1-Flash は DFly2.1）。対応モデルでは Tier 1 の decode を DFlash2 でも測る。Tier 5 では drafter なしも測る。表の起動オプションは各モデルの標準条件との差分を示す。
 - 同じ「起動セッション」のケースは、エンジンを1回起動したまま続けて回す（Tier 1・2・3・4a の 128K は同じセッション）。実行順は記録する。
 - sampling（temperature 以外）: top_p 0.95 / top_k 20 / min_p 0 / presence_penalty 0 / repetition_penalty 1.0 を毎回明示する（Tier 0 の作者条件だけ例外）。
 - thinking は毎回明示する。指定しないと、Web 画面で共有された Chat 設定 → 起動 config の値で埋まるため（`serve/server.py` の effort_default）。

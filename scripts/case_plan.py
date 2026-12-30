@@ -80,7 +80,12 @@ NO_DRAFT_COUNTS = {f for f, b in _BASE.items() if b['drafter'].get('reports_coun
 
 
 def drafter_measures(fam):
-    return 'decode tok/s' if fam in NO_DRAFT_COUNTS else 'decode tok/s, MTP 採用率'
+    if fam in NO_DRAFT_COUNTS:
+        return 'decode tok/s'
+    # Hy4.1 reports DFly2.1 proposals and acceptances in the API's draft_n fields.
+    if OWN_DRAFTER.get(fam, '').startswith('DFly'):
+        return f'decode tok/s, {OWN_DRAFTER[fam]} 採用率'
+    return 'decode tok/s, MTP 採用率'
 
 DECODE = [('decode-prose-ja', '日本語の説明文'), ('decode-prose-en', '英語の説明文'),
           ('decode-json', '構造化出力 (JSON)'), ('decode-code', 'Python 実装'),
@@ -635,11 +640,24 @@ def estimate(rows):
     return per_step
 
 
+def reviewed_cases(found):
+    """Apply each run's review only to its selected results, never to a later measurement."""
+    notes = {}
+    for run in {path.parents[2] for path in found.values()}:
+        review = run / 'review.json'
+        if review.is_file():
+            for cid, note in json.loads(review.read_text()).items():
+                if cid in found and found[cid].parents[2] == run:
+                    notes[cid] = note
+    return notes
+
+
 def attach_results(rows, env_id, published_only=False):
     by_id = {}
     for run in envs.run_dirs(env_id, published_only):   # sorted, so the newest run-id is kept; no test- runs
         for summary in sorted(run.glob('cases/*/summary.json')):
             by_id[summary.parent.name] = summary
+    notes = reviewed_cases(by_id)
     for r in rows:
         summary = by_id.get(r['id'])
         r['status'] = 'planned'
@@ -651,6 +669,10 @@ def attach_results(rows, env_id, published_only=False):
             data = json.loads(summary.read_text())
         except (OSError, ValueError):
             data = {'status': 'unreadable'}
+        if r['id'] in notes:
+            r['review'] = notes[r['id']]
+            if r['review'].get('exclude'):
+                data = {'status': 'excluded'}
         r['status'] = data.get('status', 'done')
         r['result'] = {k: data[k] for k in ['prefill_tps', 'decode_tps', 'ttft_ms', 'first_answer_ms',
                                             'total_ms', 'reasoning_tokens', 'accept_rate', 'correct', 'n']

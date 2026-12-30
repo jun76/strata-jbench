@@ -172,6 +172,10 @@ def finished(run):
     """Last queue end time, including a deliberate stop for runs published with --force."""
     q = run / 'queue.log'
     end = 'finished|stopped' if run.is_relative_to(PUBLISHED) else 'finished'
+    # A published review records a decision on timing checks. Keep the failed
+    # verification and its original end time, without accepting other errors.
+    if run.is_relative_to(PUBLISHED) and (run / 'review.json').is_file():
+        end += '|finished with runner errors in steps verify'
     ends = re.findall(r'^(\d{4}-\d\d-\d\dT\S+) queue (?:' + end + r')$', q.read_text(errors='replace'), re.M) if q.exists() else []
     return ends[-1] if ends else ''
 

@@ -21,6 +21,9 @@ One file per base model. What is said at the top holds for every build of it.
 | `drafter` | `{"pin": "mtp", "also": {"dflash2": [families]}}`: the runner pins this drafter at launch, and the families listed are measured once more with the other one. `{"builtin": "dfly2", "label": "DFly2", "reports_counts": false}`: the model has a drafter of its own, the runner pins no MTP layer and checks that the engine started with it (`--draft <builtin>`); `"launch": [...]` is what the launch adds where Strata would not turn it on by itself (Inkling-2-Mini: `--drafting dflash2`); `reports_counts: false` when the engine's responses carry no draft counts (no acceptance rate) |
 | `long` | `"all"`: every build of the family reads Tiers 4b and 4c's long documents (up to `max_context`), not only the representatives the plan picks (Muse-Glimmer 1.5 30B, from 2026-12-25) |
 | `long_fixtures` | a name: Tiers 4b and 4c send `long-<length>-<name>`, the same documents cut with the family's own tokenizer (`scripts/build_fixtures.py --long-for <name>`), where the default ones, counted with Qwen3.8's, do not fit |
+| `strata_family` | The family name used by the CLI, install configs and model directory when Strata puts several generations under one name. The catalog family still identifies the cases and results. |
+| `shared_files` | Files used by all pinned builds of this base at the same repository and revision as the main file. Each entry gives its engine `flag`, `file` name, `bytes` and `sha256`. |
+| `pack_gb`, `setup_free_gb` | Estimated space for each new pack and minimum free space required by Strata before preparing one. Hy4.1 writes about 3.7 GB per pack and its installer checks for 40 GB free. |
 | `builds` | The builds, in page order |
 
 A build:
@@ -44,6 +47,15 @@ Notes on particular builds (kept here, JSON has no comments):
 - **Hy4-Flash** (Strata 0.2.18 on): its own engine program (strata-hy4). The size is the build's file (Strata's hy4_fit
   footprint is within 0.6 GB of it); the Engram shard every build shares (67.6 GB) is a lookup table read as needed and
   is not counted.
+- **Hy4.1-Flash** (Strata 0.2.46): ISTA-DASLab's [GSQ-RCO GGUF builds](https://huggingface.co/ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF/tree/d889a8ef40bc02a08db0719920607c095de81541).
+  jbench uses `hy4.1-flash` for the cases and a separate launch preset per build. Strata uses `hy4-flash`
+  for both generations. Put the four GGUF files, the shared BF16 Engram (126.7 GB) and the Q8 DFly2.1 (0.91 GB)
+  in `<data_dir>/models/hy4-flash/`, each with a verified `.done` mark. The six files take 353.7 GB together.
+  The optional vision file adds 0.78 GB. Tests run with vision off. The size column counts the main file alone.
+  Launch uses `--drafting dfly --dfly-model FILE --engram FILE`. Control 0.1.98 accepts a plan without the
+  DFly file path but requires it when starting an installed build. On CUDA the engine line must show `--draft dfly`, the pinned `--native`,
+  `--engram` and `--draft-model` files and the requested `--context`. The long documents use the pack's
+  `hy_v4` pre-tokenizer (`scripts/build_fixtures.py --long-for hy4.1` with the Q3_K_S pack installed).
 - **Inkling-2-Mini** (Strata 0.2.19 on): its own engine program (strata-inkling), Strata's `.strata` v1.1 builds. The
   size is the build's file (Strata's inkling_fit footprint is the same).
   Since Strata 0.2.23 its only drafter is DFlash 2 (`dflash2.safetensors` beside the model: Strata's pre-quantized copy,
@@ -103,9 +115,9 @@ folder of its own, and starts the model Strata knows (`"as"`) with `STRATA_INSTA
 saved run configs and the known model's files stay as they are (`scripts/own_build.py`: `prepare`, and the state on
 this PC). `"repo"`, `"revision"`, `"file"` and `"sha256"` say where the file comes from.
 
-A build with `"pinned"` is one file the catalog itself pins (`"repo"`, `"revision"`, `"file"`, `"bytes"`, `"sha256"`),
-for a model whose engine reads one file and needs no pack (Inkling-2-Mini); Strata's source checkout is not asked
-about it, so it is not in `downloads/manifest.json`. With nothing else it is a build Strata lists under the same name,
+A build with `"pinned"` has its main file pinned by the catalog (`"repo"`, `"revision"`, `"file"`, `"bytes"`, `"sha256"`).
+The runner records this file and its pinned companions directly in `models.json`. Strata's source checkout is not asked
+about them, so they are absent from `downloads/manifest.json`. With nothing else it is a build Strata lists under the same name,
 its file in Strata's own folder for the family with its finish mark (`<file>.done`: `sha256 <hash>`). With `"as"` it is
 a build Strata lists under another name (`SQ-20-v2`: Strata's `SQ-20`). With `"custom": {"base", "group"}` it is a file
 Strata does not list, run as one of Strata's custom builds (0.2.23 on): every launch names the file where it is

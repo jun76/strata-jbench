@@ -91,10 +91,11 @@ def model_items(models):
             items.append({'item': 'models', 'what': f'{fam} {model}', 'state': 'missing' if why else 'ok', 'detail': why,
                           'fix': why, 'bytes': None, '_files': []})
             continue
-        if own_build.pinned(fam, model):   # one file the catalog pins itself (catalog "pinned"): not in the manifest either
+        if own_build.pinned(fam, model):   # catalog pins, including any shared files, are outside the manifest
             why = own_build.pinned_state(fam, model)
-            items.append({'item': 'models', 'what': f'{fam} {model}', 'state': 'missing' if why else 'ok', 'detail': why,
-                          'fix': why, 'bytes': None, '_files': []})
+            left = [f for f in own_build.pinned_files(fam, model) if own_build.check_pin(Path(f['path']), f, '')] if why else []
+            items.append({'item': 'models', 'what': f'{fam} {model}', 'state': 'missing' if why else 'ok',
+                          'fix': why, 'bytes': sum(f['bytes'] for f in left), '_files': left, 'catalog_pin': True})
             continue
         files = [f for f in m['files'] if (f.get('family'), f['model']) == (fam, model)]
         if not files:
@@ -209,7 +210,8 @@ def show(out):
     for d in disks:
         print(f'  to download into {d["folder"]}: {gb(d["missing_bytes"])}; free there: {gb(d["free_bytes"])}'
               + (' (NOT ENOUGH)' if d['missing_bytes'] + 10e9 > d['free_bytes'] else ''))
-    rest = left - sum(d['missing_bytes'] for d in disks)
+    # The per-disk numbers already count a shared file (e.g. Engram) just once across all models.
+    rest = sum(i.get('bytes') or 0 for i in out['items'] if i['state'] == 'missing' and i['item'] != 'models')
     if disks and rest > 0:
         print(f'  other downloads: {gb(rest)}; free on the models disk: {gb(out["free_bytes"])}')
 
@@ -235,6 +237,9 @@ def fetch(out, wanted, yes, skip_models=False):
     if unknown:
         raise SystemExit(f'not an item of this run: {", ".join(sorted(unknown))} (python3 -I scripts/acquire.py check)')
     rc = 0
+    if 'models' in todo and any(i.get('catalog_pin') for i in missing):
+        print('catalog-pinned files need the hf download commands above; overnight.py only fetches the manifest')
+        return 1
     if 'models' in todo and any(i['item'] == 'models' for i in missing):
         size = sum(i['bytes'] or 0 for i in missing if i['item'] == 'models')
         names = ', '.join(i['what'] for i in missing if i['item'] == 'models')

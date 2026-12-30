@@ -20,11 +20,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import case_plan  # noqa: E402
+import catalog  # noqa: E402
 import config  # noqa: E402
 import engines  # noqa: E402
 import envs  # noqa: E402
 import overnight  # noqa: E402  (paths and model completeness of the acquisition phase)
 import own_build  # noqa: E402
+from engines.strata_cli import drafting_args, serving_pids  # noqa: E402
 
 results = []
 
@@ -87,6 +89,46 @@ def env_check(explicit):
     return env_id if fresh else None
 
 
+def pack_path(fam, model):
+    """Installed packs may predate a change of data_dir. New ones go on the currently selected drive."""
+    if own_build.own(fam, model):
+        return own_build.pack_dir(fam, model)
+    try:
+        cfg = json.loads(own_build.config_path(fam, model).read_text())
+        args = cfg.get('args', [])
+        if '--pack' in args:
+            return Path(args[args.index('--pack') + 1])
+        if cfg.get('tokenizer') and Path(cfg['tokenizer']).name == 'tokenizer':
+            return Path(cfg['tokenizer']).parent
+    except (OSError, ValueError, IndexError):
+        pass
+    return envs.strata_models_dir().parent / 'packs' / own_build.tag(fam, model)
+
+
+def disk_checks(models):
+    """10 GB headroom per filesystem, charging new packs to their destination, not the results drive."""
+    disks = {ROOT.stat().st_dev: (ROOT, [])}
+    bases = catalog.by_family()
+    for fam, model in models:
+        pack = pack_path(fam, model)
+        if not pack:   # an unprovisioned own build already fails the model check
+            continue
+        folder = overnight.disk_of(pack / 'tokenizer')
+        _, new = disks.setdefault(folder.stat().st_dev, (folder, []))
+        if not pack.is_dir():
+            new.append((fam, model))
+    for folder, new in disks.values():
+        q2 = any(m == 'Q2_0' for _, m in new) and 'avx512f' in Path('/proc/cpuinfo').read_text()
+        # Setup checks free space before each build, including the last, after earlier packs have been written.
+        packs = [bases[f] for f, _ in new]
+        pack_gb = sum(b.get('pack_gb', 2) for b in packs) + (40 if q2 else 0)
+        reserve = max([10] + [b.get('setup_free_gb', 0) - b.get('pack_gb', 2) for b in packs])
+        need = (pack_gb + reserve) * 1e9
+        free = shutil.disk_usage(folder).free
+        check(f'disk {folder}: need {need / 1e9:g} GB for {len(new)} new packs and reserve', free > need,
+              f'{free / 1e9:.1f} GB')
+
+
 def bench_checks(steps, env_id):
     cfg = envs.load(env_id)
     settings = config.load()
@@ -110,16 +152,19 @@ def bench_checks(steps, env_id):
                 bad.append(f'{fam}:{model} {why}')
                 continue
             sfam, smodel = own_build.target(fam, model)
+            shared = own_build.shared_files(fam, model)
             # a build with files of its own: every context of its cases (a launch at another context than the run config's
             # runs Strata's setup, which is where the known model's file would be fetched)
             ctxs = sorted({r['context'] for r in rows if (r['family'], r['model']) == (fam, model)}) \
-                if own_build.own(fam, model) else [131072]
+                if own_build.own(fam, model) or shared else [131072]
             for ctx in ctxs:
                 rc, out = run(['strata', 'launch', '--plan', *own_build.select_args(fam, model), '--context', str(ctx),
-                               '--vision', 'off', '--parallel', '1', '--tune', 'skip', '--port', '18600', '--drafting', 'mtp',
+                               '--vision', 'off', '--parallel', '1', '--tune', 'skip', '--port', '18600', *drafting_args(fam, model),
                                '--gpu', card, '--output', 'json', *own_build.launch_extra(fam, model)], timeout=180, cwd='/tmp',
                               env=own_build.env(fam, model))
                 try:
+                    if rc:
+                        raise ValueError(f'launch exited with {rc}')
                     plan = json.loads(out[out.index('{'):])['plan']
                     got = (plan.get('model') or {})
                     if (got.get('family'), got.get('model')) != (sfam, smodel) and not own_build.custom(fam, model):
@@ -128,8 +173,22 @@ def bench_checks(steps, env_id):
                         bad.append(f'{fam}:{model} at {ctx}: launch resolves to {got.get("title") or got.get("family")} '
                                    f'{got.get("model")}, not {sfam} {smodel}')
                         continue
-                    if plan['download']['gb']:
+                    if plan['download']['gb'] != 0:
                         bad.append(f'{fam}:{model} at {ctx} would download {plan["download"]["gb"]} GB')
+                    if shared:
+                        settings_plan = plan.get('settings') or {}
+                        expected = {'context': ctx, 'vision': 'off', 'gpus': [int(card)]}
+                        draft = drafting_args(fam, model)
+                        if '--drafting' in draft:
+                            expected['drafting'] = draft[draft.index('--drafting') + 1]
+                        for flag, path in shared:
+                            if flag == '--draft-model':
+                                expected['dfly_model'] = str(path)
+                            elif flag == '--engram':
+                                expected['engram_path'] = str(path)
+                        for key, value in expected.items():
+                            if settings_plan.get(key) != value:
+                                bad.append(f'{fam}:{model} at {ctx}: expected {key}={value}, got {settings_plan.get(key)}')
                 except (ValueError, KeyError) as e:
                     bad.append(f'{fam}:{model} plan at {ctx} failed ({e}): {out[-200:]}')
         check(f'strata launch --plan: {len(models)} models need no download', not bad, '; '.join(bad))
@@ -208,20 +267,11 @@ def bench_checks(steps, env_id):
     used = int(out.split()[0]) if rc == 0 and out.strip() else None
     if engine_id != 'endpoint':   # an attached engine is already running: the VRAM in use is its own, and jbench cannot tell it from another's
         check(f'GPU {card}: no other engine holds VRAM (< 4 GB used)', used is not None and used < 4000, f'{used} MiB')
-        rc, out = run(['pgrep', '-af', 'strata --serve'])
-        check('no other Strata engine is running', rc != 0, out)
+        pids = serving_pids()
+        check('no other Strata engine is running', not pids, f'PIDs: {pids}')
     chrome = shutil.which('google-chrome') or shutil.which('chromium')
     check('headless Chrome for game screenshots', chrome, 'not found')
-    # the packs a first launch builds (about 1.5 GB a model; a canonical Q2_0 pack on an AVX-512 CPU about 40 GB) plus the
-    # same 10 GB headroom as the downloader (results are well under 1 GB a run without raw/)
-    packs = Path.home() / '.local/share/strata/Strata-data/packs'
-    new = [m for _, m in models if not (packs / m.lower()).exists() and not any(packs.glob(f'*-{m.lower()}'))] \
-        if engine_id == engines.DEFAULT else []
-    q2 = any(m == 'Q2_0' for m in new) and 'avx512f' in Path('/proc/cpuinfo').read_text()
-    need = 10e9 + 2e9 * len(new) + (40e9 if q2 else 0)
-    free = shutil.disk_usage(ROOT).free
-    check(f'disk: {need / 1e9:.0f} GB free (packs of {len(new)} models not launched yet + 10 GB)', free > need,
-          f'{free / 1e9:.0f} GB')
+    disk_checks(models if engine_id == engines.DEFAULT else [])
 
 
 def harness_checks(div):

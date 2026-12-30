@@ -250,7 +250,7 @@ dialog#viewer::backdrop { background: rgba(0, 0, 0, .55); }
 <section class="tab" id="tab-overview" data-tab="overview" role="tabpanel" aria-labelledby="tabbtn-overview" hidden>
 <div class="about"><dl>
   <dt><span class="L ja">このページ</span><span class="L en">This page</span><span class="L zh">本页</span></dt><dd><span class="L ja">Tier（計測の種類）ごとにタブを分けている。各タブの最初の枠に、その Tier が答える問い、条件、値の意味、見方をまとめた。上のボタンで環境（GPU と RAM の組み合わせ）を、絞り込みでモデルと強調するモデルを選ぶ。</span><span class="L en">One tab per Tier (kind of measurement). The first box of each tab says what that Tier asks, under which conditions, what the numbers are and how to read them. The buttons above pick the environment (a GPU and an amount of RAM); the filters pick the models and the one to highlight.</span><span class="L zh">每个 Tier（测量种类）一个标签页。各标签页的第一个框说明该 Tier 回答的问题、条件、数值的含义和怎么看。上方按钮选择环境（GPU 与 RAM 的组合），筛选选择模型和要高亮的模型。</span></dd>
-  <dt><span class="L ja">全 Tier 共通</span><span class="L en">Every Tier</span><span class="L zh">所有 Tier 共通</span></dt><dd><span class="L ja">各ケース3回（seed 1 / 2 / 3）測り、グラフの値は3回の中央値、細い線は3回の範囲。sampling と thinking はリクエストごとに明示し、Strata の共有設定に左右されないようにしている。起動は専用ポートで <code>--vision off --parallel 1 --tune skip --drafting mtp</code>、ほかは Strata の既定。</span><span class="L en">Every case runs 3 times (seed 1 / 2 / 3); a chart's value is the median of the 3 and its thin line their range. Sampling and thinking are set in every request, so that Strata's shared settings do not change them. Launches use a dedicated port with <code>--vision off --parallel 1 --tune skip --drafting mtp</code>, Strata's defaults otherwise.</span><span class="L zh">每个用例测 3 次（seed 1 / 2 / 3），图中数值为 3 次的中位数，细线为 3 次的范围。sampling 与 thinking 在每个请求中显式指定，不受 Strata 共享设置影响。启动使用专用端口与 <code>--vision off --parallel 1 --tune skip --drafting mtp</code>，其余为 Strata 默认。</span></dd>
+  <dt><span class="L ja">全 Tier 共通</span><span class="L en">Every Tier</span><span class="L zh">所有 Tier 共通</span></dt><dd><span class="L ja">各ケース3回（seed 1 / 2 / 3）測り、グラフの値は3回の中央値、細い線は3回の範囲。sampling と thinking はリクエストごとに明示し、Strata の共有設定に左右されないようにしている。起動は専用ポートで <code>--vision off --parallel 1 --tune skip</code>。モデルごとにカタログの drafter を使う。</span><span class="L en">Every case runs 3 times (seed 1 / 2 / 3); a chart's value is the median of the 3 and its thin line their range. Sampling and thinking are set in every request, so that Strata's shared settings do not change them. Launches use a dedicated port with <code>--vision off --parallel 1 --tune skip</code>. The model catalog specifies each drafter.</span><span class="L zh">每个用例测 3 次（seed 1 / 2 / 3），图中数值为 3 次的中位数，细线为 3 次的范围。sampling 与 thinking 在每个请求中显式指定，不受 Strata 共享设置影响。启动使用专用端口与 <code>--vision off --parallel 1 --tune skip</code>。各模型使用目录中指定的 drafter。</span></dd>
   <dt><span class="L ja">入力と出力</span><span class="L en">Inputs and outputs</span><span class="L zh">输入与输出</span></dt><dd><span class="L ja">各タブの「このケースの例」を開くと、実際に送ったリクエスト、プロンプト、1回目の回答と計測値が見られる。グラフの「表」ボタンは同じ値を表で出す。全ケースの条件と記録はケース一覧に。</span><span class="L en">Open “An example case” in a tab to see a request as sent, its prompt, the first answer and what was measured on it. A chart's table button shows its values as a table. Every case's conditions and record: the case lists.</span><span class="L zh">打开各标签页的“用例示例”，可看到实际发送的请求、提示、第 1 次回答及测量值。图表的“表”按钮以表格显示同样的数值。全部用例的条件与记录见用例一览。</span></dd>
 </dl></div>
 <div class="tiles" id="tiles"></div>
@@ -262,7 +262,7 @@ dialog#viewer::backdrop { background: rgba(0, 0, 0, .55); }
 
 <section id="s-cmp-wrap" hidden>
 <h2 id="s-cmp"><span class="L ja">環境の比較（Tier 1）</span><span class="L en">Across environments (Tier 1)</span><span class="L zh">环境比较（Tier 1）</span></h2>
-<p class="lead"><span class="L ja">同じモデル・同じ条件（コンテキスト 128K、thinking off、drafter は MTP）のケースを、結果のある環境どうしで並べる。色は環境ごとに決まっていて、切り替えても変わらない。上の絞り込み（モデル・temperature・文章）に従う。</span><span class="L en">The same models under the same conditions (context 128K, thinking off, MTP drafter), side by side for every environment with results. Each environment keeps its color. Follows the filters above (models, temperature, text).</span><span class="L zh">把相同模型、相同条件（上下文 128K，thinking off，drafter 为 MTP）的用例，在有结果的各环境之间并排比较。每个环境的颜色固定不变。随上方筛选（模型、temperature、文章）变化。</span></p>
+<p class="lead"><span class="L ja">同じモデル・同じ条件（コンテキスト 128K、thinking off、各モデルの標準 drafter）のケースを、結果のある環境どうしで並べる。色は環境ごとに決まっていて、切り替えても変わらない。上の絞り込み（モデル・temperature・文章）に従う。</span><span class="L en">The same models under the same conditions (context 128K, thinking off, the model’s baseline drafter), side by side for every environment with results. Each environment keeps its color. Follows the filters above (models, temperature, text).</span><span class="L zh">把相同模型、相同条件（上下文 128K，thinking off，使用各模型的基准 drafter）的用例，在有结果的各环境之间并排比较。每个环境的颜色固定不变。随上方筛选（模型、temperature、文章）变化。</span></p>
 <div id="c-cmp-decode"></div>
 <div class="grid2"><div id="c-cmp-prefill"></div><div id="c-cmp-ttft"></div></div>
 </section>
@@ -275,12 +275,12 @@ dialog#viewer::backdrop { background: rgba(0, 0, 0, .55); }
 <section class="tab" id="tab-t1" data-tab="t1" role="tabpanel" aria-labelledby="tabbtn-t1" hidden>
 <div class="about"><dl>
   <dt><span class="L ja">この Tier が答える問い</span><span class="L en">The question</span><span class="L zh">本 Tier 回答的问题</span></dt><dd><span class="L ja">どのモデルが、同じ条件でどれだけ速く文字を出し（decode）、どれだけ速く入力を読むか（prefill、TTFT）。</span><span class="L en">Under the same conditions, how fast does each model write (decode) and read its input (prefill, TTFT)?</span><span class="L zh">在相同条件下，各模型输出文字（decode）和读取输入（prefill、TTFT）有多快？</span></dd>
-  <dt><span class="L ja">条件</span><span class="L en">Conditions</span><span class="L zh">条件</span></dt><dd><span class="L ja">全モデル、コンテキスト 128K、thinking off、drafter は MTP。decode は短い指示に 512 token まで書かせる5種（日本語の説明文、英語の説明文、JSON、Python、渡した文章の書き写し）× temperature 0 / 0.7 / 1.0。prefill は同じ作り方の固定レコード列を 4K / 32K / 128K token 読ませ、128 token だけ答えさせる。DFlash2 を持つモデルは decode を DFlash2 でも測る。</span><span class="L en">Every model, context 128K, thinking off, the MTP drafter. Decode: 5 kinds of short request answered up to 512 tokens (Japanese prose, English prose, JSON, Python, copying a given text) × temperature 0 / 0.7 / 1.0. Prefill: a fixed list of records, 4K / 32K / 128K tokens, answered in 128 tokens. Models that have DFlash2 also run the decode cases with it.</span><span class="L zh">全部模型，上下文 128K，thinking off，drafter 为 MTP。decode：5 种短请求最多写 512 token（日语说明文、英语说明文、JSON、Python、照抄给定文章）× temperature 0 / 0.7 / 1.0。prefill：读取同样构造的固定记录列 4K / 32K / 128K token，只回答 128 token。支持 DFlash2 的模型还用 DFlash2 测 decode。</span></dd>
+  <dt><span class="L ja">条件</span><span class="L en">Conditions</span><span class="L zh">条件</span></dt><dd><span class="L ja">全モデル、コンテキスト 128K、thinking off、モデルごとに指定した drafter を使う。decode は短い指示に 512 token まで書かせる5種（日本語の説明文、英語の説明文、JSON、Python、渡した文章の書き写し）× temperature 0 / 0.7 / 1.0。prefill は4K / 32K / 128K 用の固定レコード列を読ませ、最大128 token 答えさせる。実際の入力長はモデルのトークナイザーにより変わる。DFlash2 を持つモデルは decode を DFlash2 でも測る。</span><span class="L en">Every model, context 128K, thinking off, the model’s baseline drafter. Decode: 5 kinds of short request answered up to 512 tokens (Japanese prose, English prose, JSON, Python, copying a given text) × temperature 0 / 0.7 / 1.0. Prefill uses fixed 4K / 32K / 128K record lists and up to 128 output tokens. Input lengths vary by tokenizer. Models that have DFlash2 also run the decode cases with it.</span><span class="L zh">全部模型，上下文 128K，thinking off，使用各模型的基准 drafter。decode：5 种短请求最多写 512 token（日语说明文、英语说明文、JSON、Python、照抄给定文章）× temperature 0 / 0.7 / 1.0。prefill 使用面向 4K / 32K / 128K 的固定记录列，最多回答 128 token。实际输入长度因分词器而异。支持 DFlash2 的模型还用 DFlash2 测 decode。</span></dd>
   <dt><span class="L ja">値</span><span class="L en">The numbers</span><span class="L zh">数值</span></dt><dd><span class="L ja">decode: 出力の token/s（答えを書く速さ）。prefill: 入力の token/s（読む速さ）。TTFT: リクエストから最初の文字までの時間。採用率: drafter が先読みした token のうち本体が認めた割合（高いほど decode が速くなる）。</span><span class="L en">Decode: output tokens per second (how fast the answer is written). Prefill: input tokens per second (how fast it reads). TTFT: the time from the request to the first character. Acceptance: the share of the tokens the drafter guessed that the model kept (the higher, the faster the decode).</span><span class="L zh">decode：输出 token/s（写回答的速度）。prefill：输入 token/s（读取速度）。TTFT：从请求到第一个字的时间。接受率：drafter 预测的 token 中被模型采纳的比例（越高 decode 越快）。</span></dd>
   <dt><span class="L ja">見方</span><span class="L en">How to read it</span><span class="L zh">怎么看</span></dt><dd><span class="L ja">会話で答えを待つ体感は decode、長い資料を渡したときの待ちは prefill と TTFT で決まる。範囲の線が重なる差は seed によるばらつきの内で、順位をつけるほどの差ではない。書き写しは drafter が当てやすく、decode が他より高く出る。temperature を上げると採用率が下がり decode が落ちやすい。</span><span class="L en">Waiting for an answer in a chat is decode; waiting after handing over a long document is prefill and TTFT. Differences whose range lines overlap are within the seeds' spread and do not rank the models. Copying is easy for the drafter to guess, so its decode is higher than the others. A higher temperature lowers the acceptance and tends to slow the decode.</span><span class="L zh">聊天中等待回答的体感取决于 decode，交给长文档后的等待取决于 prefill 与 TTFT。范围线重叠的差异在 seed 波动之内，不足以排序。照抄对 drafter 来说容易预测，decode 比其他高。temperature 越高接受率越低，decode 越容易下降。</span></dd>
 </dl></div>
 <h2 id="s-speed"><span class="L ja">モデル別の速度（Tier 1）</span><span class="L en">Speed by model (Tier 1)</span><span class="L zh">各模型速度（Tier 1）</span></h2>
-<p class="lead"><span class="L ja">全モデル同じ条件: コンテキスト 128K、thinking off、drafter は MTP に固定（DFlash2 は下の drafter のグラフだけ）、各ケース3回（seed 1/2/3）。値は3回の中央値、細い線は3回の範囲。</span><span class="L en">The same conditions for every model: context 128K, thinking off, the drafter pinned to MTP (DFlash2 only in the drafter chart below), each case 3 times (seed 1/2/3). Values are the median of the 3; thin lines show their range.</span><span class="L zh">所有模型条件相同：上下文 128K，thinking off，drafter 固定为 MTP（DFlash2 只在下方的 drafter 图表中），每个用例 3 次（seed 1/2/3）。数值为 3 次的中位数，细线为 3 次的范围。</span></p>
+<p class="lead"><span class="L ja">コンテキストは128K、thinking はオフ。原則 MTP を使い、専用の drafter があるモデルはその方式で測る（Hy4.1-Flash は DFly2.1）。各ケース3回（seed 1/2/3）の中央値と範囲を示す。</span><span class="L en">Context is 128K and thinking is off. The benchmark uses MTP unless the model has its own drafter, such as DFly2.1 for Hy4.1-Flash. Values show the median and thin lines show the range of three runs (seeds 1/2/3).</span><span class="L zh">上下文 128K，thinking 关闭。通常使用 MTP，有专用 drafter 的模型使用各自的方案（Hy4.1-Flash 使用 DFly2.1）。图中显示每个用例 3 次（seed 1/2/3）的中位数，细线表示范围。</span></p>
 <div class="sample" id="x-speed"></div>
 <div id="c-decode"></div>
 <div class="grid2"><div id="c-prefill"></div><div id="c-ttft"></div></div>
@@ -466,7 +466,7 @@ const NOT_ZERO = () => L('横軸は 0 から始まらないことがある（差
 const NO_RESULT = tier => tier ? L(`Tier ${tier} の結果がまだありません。`, `No Tier ${tier} results yet.`, `还没有 Tier ${tier} 的结果。`)
   : L('まだ結果がありません。', 'No results yet.', '还没有结果。');
 const T1_PLANNED = key => (E.planned_per_model['1'] || {})[key] || 0;
-const DRAFTER_CFG = { MTP: 'baseline', DFlash2: 'drafter=DFlash2' };   // Tier 1 decode runs with MTP, and with DFlash2 where the model has it
+const DRAFTER_CFG = { MTP: 'baseline', DFlash2: 'drafter=DFlash2' };   // MTP names the baseline series, which uses the model’s own drafter where specified
 
 // ------------------------------------------------------------------ state
 const state = { env: null, family: 'all', hl: null, temp: '0.7', content: 'all' };
@@ -497,7 +497,7 @@ function casesOf(key, step, pred, env) {
   return ((env ? BY_ENV[env] || {} : byModel)[key] || []).filter(c => c.step === step && (!pred || pred(c)));
 }
 
-// Tier 1 decode under the current temperature / content filters (MTP unless asked for DFlash2), in env or the shown one
+// Tier 1 decode under the current temperature / content filters (baseline unless asked for the additional DFlash2 run), in env or the shown one
 function decodeOf(key, drafter, env) {
   const cfg = DRAFTER_CFG[drafter || 'MTP'];
   const cs = casesOf(key, '1', c => c.fixture.startsWith('decode-') && done(c) && c.config === cfg
@@ -931,6 +931,9 @@ function runs() {
   const RUNS = E.runs.filter(r => ON.has(r.engine || ENGINE_DEF));
   if (!RUNS.length) { box.textContent = L('まだ結果がありません。計測が済んだら scripts/build_results.py を実行し直すと、ここに結果が入ります。',
     'No results yet. Once measured, re-running scripts/build_results.py puts them here.', '还没有结果。测量完成后重新运行 scripts/build_results.py，结果会显示在这里。'); return; }
+  for (const [id, note] of Object.entries(E.reviews)) {
+    h('p', {style: 'overflow-wrap:anywhere'}, box, id + ' — ' + L(note.ja, note.en, note.zh));
+  }
   const list = h('div', { class: 'list' }, box);
   for (const r of RUNS) {
     const n = CASES.filter(c => c.run_id === r.run_id).length;
@@ -953,16 +956,16 @@ function sDecode() {
       : L('細い線は、まとめたケース（文章の種類・temperature）ごとの中央値の最小〜最大。文章と temperature を1つに絞ると3回の範囲になる。',
           'Thin lines: min to max of the medians of the combined cases (text kinds, temperatures); pick one text and one temperature for the range of the 3 runs. ',
           '细线为合并的各用例（文章种类、temperature）中位数的最小〜最大。文章和 temperature 各选一个时为 3 次的范围。'))
-    + L('文章の種類で速さが変わるのは、MTP（先読み）の当たりやすさが違うため。', 'The speed differs by text because MTP (speculative drafting) hits more often on some.', '速度随文章种类变化，是因为 MTP（预测）的命中率不同。'));
+    + L('文章の種類によって先読みの採用率も変わる。', 'Draft acceptance varies by text type.', '草稿接受率也随文本类型变化。'));
   const items = rowsFor(modelsShown()).map(r => { const d = decodeOf(r.key);
     return { ...r, v: d && d.v, lo: d && d.lo, hi: d && d.hi,
       tip: d ? [[fmtTps(d.v) + ' tok/s', L('中央値', 'median', '中位数')], [fmtTps(d.lo) + '–' + fmtTps(d.hi), single ? L('3回の範囲', 'range of 3', '3 次的范围') : L('ケースごとの範囲', 'range across cases', '各用例的范围')],
-        [fmtPct(d.acc), L('MTP 採用率', 'MTP acceptance', 'MTP 接受率')]] : [],
+        [fmtPct(d.acc), (r.m.drafter || 'drafter') + ' ' + L('採用率', 'acceptance', '接受率')]] : [],
       note: `${r.m.gb} GB · ${tr(r.m.role)}` }; });
   if (!items.some(i => i.v != null)) return empty(k, NO_RESULT('1'));
   emphasisLegend(k, '');
   hbar(k, items, { fmt: fmtTps, tick: fmtTick, x: TPS('decode'), y: L('モデル（decode の速い順）', 'model (faster decode first)', '模型（decode 从快到慢）'), aria: L('モデル別 decode 速度', 'decode speed by model', '各模型 decode 速度') });
-  table(k, [MODEL(), 'decode tok/s', L('最小', 'min', '最小'), L('最大', 'max', '最大'), L('MTP 採用率', 'MTP acceptance', 'MTP 接受率'), L('容量 GB', 'size GB', '容量 GB')],
+  table(k, [MODEL(), 'decode tok/s', L('最小', 'min', '最小'), L('最大', 'max', '最大'), L('先読み採用率', 'Draft acceptance', '草稿接受率'), L('容量 GB', 'size GB', '容量 GB')],
     items.filter(i => i.v != null).sort((a, b) => b.v - a.v).map(i => [i.label, fmtTps(i.v), fmtTps(i.lo), fmtTps(i.hi), fmtPct(decodeOf(i.key).acc), i.m.gb]), i => i > 0);
 }
 
@@ -991,9 +994,9 @@ function sPrefillTtft() {
 }
 
 function sTemp() {
-  const k = card('c-temp', 'decode × temperature', L(`${decodeLabel(state.content)}。temperature が高いほど MTP の先読みが外れやすく、遅くなりやすい。`,
-      `${decodeLabel(state.content)}. The higher the temperature, the more MTP's drafts miss, and the slower it tends to be.`,
-      `${decodeLabel(state.content)}。temperature 越高，MTP 的预测越容易落空，速度越容易变慢。`), NOT_ZERO());
+  const k = card('c-temp', 'decode × temperature', L(`${decodeLabel(state.content)}。temperature が高いほど 先読みが外れやすく、遅くなりやすい。`,
+      `${decodeLabel(state.content)}. The higher the temperature, the more drafts miss, and the slower it tends to be.`,
+      `${decodeLabel(state.content)}。temperature 越高，草稿预测越容易落空，速度越容易变慢。`), NOT_ZERO());
   const T = [{ k: '0', label: 't 0', color: '--g1' }, { k: '0.7', label: 't 0.7', color: '--g2' }, { k: '1', label: 't 1.0', color: '--g3' }];
   const rows = rowsFor(modelsShown()).map(r => {
     const vals = {}, acc = [];
@@ -1012,9 +1015,9 @@ function sDrafter() {
   const tLabel = state.temp === 'all' ? L('temperature 3水準', 'all 3 temperatures', 'temperature 3 档') : 'temperature ' + state.temp;
   const cLabel = decodeLabel(state.content);
   const k = card('c-drafter', L('decode × drafter（MTP と DFlash2）', 'decode × drafter (MTP and DFlash2)', 'decode × drafter（MTP 与 DFlash2）'),
-    L(`${cLabel}、${tLabel}。DFlash2 は 0.2.10 から Auto の既定になった drafter で、対応する ${E.dflash2_models.length} モデルだけ測る（ほかのグラフはすべて MTP）。`,
-      `${cLabel}, ${tLabel}. DFlash2 is the drafter Auto picks since 0.2.10; only the ${E.dflash2_models.length} models it supports are measured (every other chart uses MTP).`,
-      `${cLabel}，${tLabel}。DFlash2 是自 0.2.10 起 Auto 默认选择的 drafter，只测支持它的 ${E.dflash2_models.length} 个模型（其他图表均为 MTP）。`), NOT_ZERO());
+    L(`${cLabel}、${tLabel}。DFlash2 は 0.2.10 から Auto の既定になった drafter で、対応する ${E.dflash2_models.length} モデルだけ測る。`,
+      `${cLabel}, ${tLabel}. DFlash2 is the drafter Auto picks since 0.2.10; only the ${E.dflash2_models.length} models it supports are measured.`,
+      `${cLabel}，${tLabel}。DFlash2 是自 0.2.10 起 Auto 默认选择的 drafter，只测支持它的 ${E.dflash2_models.length} 个模型。`), NOT_ZERO());
   const KEYS = [{ k: 'MTP', label: 'MTP', color: '--g1' }, { k: 'DFlash2', label: 'DFlash2', color: '--g3' }];
   const acc = L('採用率', 'acceptance', '接受率');
   const rows = rowsFor(modelsShown().filter(m => E.dflash2_models.includes(m.key))).map(r => {
@@ -1360,7 +1363,7 @@ function sTable() {
     ['prefill 4K', m => (caseOf(m.key, '1', 'prefill-4k') || {}).prefill_tps, fmtTps, null, '↑', true], ['prefill 32K', m => (caseOf(m.key, '1', 'prefill-32k') || {}).prefill_tps, fmtTps, null, '↑', true],
     ['prefill 128K', m => (caseOf(m.key, '1', 'prefill-128k') || {}).prefill_tps, fmtTps, null, '↑', true],
     ['TTFT 4K', m => (caseOf(m.key, '1', 'prefill-4k') || {}).ttft_ms, fmtMs, null, '↓', true], ['TTFT 32K', m => (caseOf(m.key, '1', 'prefill-32k') || {}).ttft_ms, fmtMs, null, '↓', true],
-    ['TTFT 128K', m => (caseOf(m.key, '1', 'prefill-128k') || {}).ttft_ms, fmtMs, null, '↓', true], [L('MTP 採用率', 'MTP acceptance', 'MTP 接受率'), m => (decodeOf(m.key) || {}).acc, fmtPct, null, '↑', true],
+    ['TTFT 128K', m => (caseOf(m.key, '1', 'prefill-128k') || {}).ttft_ms, fmtMs, null, '↓', true], [L('先読み採用率', 'Draft acceptance', '草稿接受率'), m => (decodeOf(m.key) || {}).acc, fmtPct, null, '↑', true],
     [L('Tier 1 済', 'Tier 1 done', 'Tier 1 已测'), m => casesOf(m.key, '1', done).length, v => v, m => ` / ${T1_PLANNED(m.key)}`, '', false]];
   const NUM = i => i > 0;
   const draw = () => {

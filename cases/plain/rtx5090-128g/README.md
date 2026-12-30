@@ -17,21 +17,21 @@ Tier ごとにケースの表がある（1行が1ケース）。全パラメー�
 | メモリ | 128 GB（DDR5-5600 64 GB × 2、2 チャネル。OS から見えるのは 123.2 GiB） |
 | マザーボード | MSI Z790 GAMING PLUS WIFI (MS-7E06) |
 | モデルの置き場所 | Fanxiang S880E 2TB (NVMe) |
-| OS | Ubuntu 26.10 (Linux 7.3.0-15-generic) |
-| 推論エンジン | strata 0.2.41 (build 0.1.93) · Sync-Strata 0.2.0 |
+| OS | Ubuntu 26.10 (Linux 7.3.0-23-generic) |
+| 推論エンジン | strata 0.2.46 (build 0.1.98) · Sync-Strata 0.2.0 |
 
 Strata のデスクトップアプリは使っていない。CLI の <code>strata launch --no-tui</code> でエンジンを専用ポート（18600）に起動し、OpenAI 互換の HTTP API（<code>POST /v1/chat/completions</code>、ストリーミング）を <code>scripts/bench_runner.py</code> から直接呼んで測る。Tier 2 だけは Strata 同梱のベンチ <code>strata bench run --suite standard-v1</code> を同じエンジンに向けて実行する。
 
-環境 <code>rtx5090-128g</code> · RUN_ID 2026-12-25-glimmer の記録（machine.json）
+環境 <code>rtx5090-128g</code> · RUN_ID 2026-12-30-hy41-gsq-rco の記録（machine.json）
 
 ## 概要
 
-- ケース: 3,685
-- 本計測リクエスト: 12,231
-- エンジン起動: 269
-- 見積もり: 68 時間
+- ケース: 3,877
+- 本計測リクエスト: 12,879
+- エンジン起動: 281
+- 見積もり: 71 時間
 - 基準モデル: qwen IQ3_S （env.json の ref、なければ Strata がこの RAM + VRAM に勧めるモデル）
-- 完了: 3,422
+- 完了: 3,601
 - 失敗: 113
 
 
@@ -40,11 +40,11 @@ Strata のデスクトップアプリは使っていない。CLI の <code>strat
 | Tier | 内容 | モデル | ケース | リクエスト | 見積 h | 完了 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | [0](tier-0.md) | 計測器の検証（基準モデル × 起動3回、Gyro-S で作者の値と照合、コーディングの成果物の展開確認） | 2 | 25 | 183 | 0.5 | 25 |
-| [1](tier-1.md) | 全モデルの基礎速度（decode 5種 × temperature 3水準、prefill 4K / 32K / 128K）。decode は DFlash2 対応のモデルで DFlash2 でも測る | 64 | 1,482 | 4,446 | 6.1 | 1410 |
-| [2](tier-2.md) | 公式 standard-v1（thinking xhigh、temperature 1.0）をスイートごと3回 | 59 | 885 | 2,655 | 8.2 | 855 |
-| [3](tier-3.md) | 推論エフォート none / high × 4問、コーディング（帆船）は high のみ（全モデル） | 64 | 571 | 1,713 | 20.4 | 553 |
-| [4a](tier-4a.md) | 容量の確保コスト（128K / 256K / 1M に同じ 4K 入力） | 64 | 166 | 498 | 3.3 | 163 |
-| [4b](tier-4b.md) | 学習範囲の長文（32K / 128K / 256K。基準モデル、系列ごとに最大のモデル、最小のモデル） | 16 | 192 | 576 | 4.4 | 100 |
+| [1](tier-1.md) | 全モデルの基礎速度（decode 5種 × temperature 3水準、prefill 4K / 32K / 128K）。decode は DFlash2 対応のモデルで DFlash2 でも測る | 68 | 1,554 | 4,662 | 6.4 | 1482 |
+| [2](tier-2.md) | 公式 standard-v1（thinking xhigh、temperature 1.0）をスイートごと3回 | 63 | 945 | 2,835 | 8.8 | 915 |
+| [3](tier-3.md) | 推論エフォート none / high × 4問、コーディング（帆船）は high のみ（全モデル） | 68 | 607 | 1,821 | 21.8 | 588 |
+| [4a](tier-4a.md) | 容量の確保コスト（128K / 256K / 1M に同じ 4K 入力） | 68 | 178 | 534 | 3.5 | 175 |
+| [4b](tier-4b.md) | 学習範囲の長文（32K / 128K / 256K。基準モデル、系列ごとに最大のモデル、最小のモデル） | 17 | 204 | 612 | 4.7 | 100 |
 | [4c](tier-4c.md) | 拡張範囲の長文（512K / 1M。基準モデル、最小と最大のモデル） | 9 | 72 | 216 | 20.2 | 24 |
 | [4d](tier-4d.md) | YaRN の影響（基準モデル、同じ入力で設定だけ変える） | 1 | 16 | 48 | 1.1 | 16 |
 | [5](tier-5.md) | 起動オプションを1つずつ変える（基準モデル、最大と最小のモデル。自動 tune を含む） | 3 | 276 | 828 | 4.0 | 276 |
@@ -90,6 +90,10 @@ Strata のデスクトップアプリは使っていない。CLI の <code>strat
 | Strata | hy4-flash | SQ-64 | 62.0 | Strata の量子化 (別モデル Hy4-Flash、64 GB RAM 向け) | [strata-engine/Hy4-Flash-Strata @ `995bac2`](https://huggingface.co/strata-engine/Hy4-Flash-Strata/tree/995bac227ab7e0d221772be641e2b5954a9fac06) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
 | Strata | hy4-flash | SQ-96 | 89.6 | Strata の量子化 (別モデル Hy4-Flash、96 GB RAM 向け) | [strata-engine/Hy4-Flash-Strata @ `995bac2`](https://huggingface.co/strata-engine/Hy4-Flash-Strata/tree/995bac227ab7e0d221772be641e2b5954a9fac06) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
 | Strata | hy4-flash | SQ-128 | 113.7 | Strata の量子化 (別モデル Hy4-Flash、128 GB RAM 向け、元重みに最も近い) | [strata-engine/Hy4-Flash-Strata @ `995bac2`](https://huggingface.co/strata-engine/Hy4-Flash-Strata/tree/995bac227ab7e0d221772be641e2b5954a9fac06) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
+| Strata | hy4.1-flash | GSQ-RCO-IQ2_XXS | 44.4 | ISTA-DASLab の量子化 (Hy4.1-Flash、GSQ-RCO) | [ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF @ `d889a8e`](https://huggingface.co/ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF/tree/d889a8ef40bc02a08db0719920607c095de81541) ([2026-12-30-hy41-gsq-rco](../../../published/plain/rtx5090-128g/2026-12-30-hy41-gsq-rco/models.json)) |
+| Strata | hy4.1-flash | GSQ-RCO-IQ2_S | 54.1 | ISTA-DASLab の量子化 (Hy4.1-Flash、GSQ-RCO) | [ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF @ `d889a8e`](https://huggingface.co/ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF/tree/d889a8ef40bc02a08db0719920607c095de81541) ([2026-12-30-hy41-gsq-rco](../../../published/plain/rtx5090-128g/2026-12-30-hy41-gsq-rco/models.json)) |
+| Strata | hy4.1-flash | GSQ-RCO-Q2_K_XL | 58.9 | ISTA-DASLab の量子化 (Hy4.1-Flash、GSQ-RCO) | [ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF @ `d889a8e`](https://huggingface.co/ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF/tree/d889a8ef40bc02a08db0719920607c095de81541) ([2026-12-30-hy41-gsq-rco](../../../published/plain/rtx5090-128g/2026-12-30-hy41-gsq-rco/models.json)) |
+| Strata | hy4.1-flash | GSQ-RCO-Q3_K_S | 68.7 | ISTA-DASLab の量子化 (Hy4.1-Flash、GSQ-RCO) | [ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF @ `d889a8e`](https://huggingface.co/ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF/tree/d889a8ef40bc02a08db0719920607c095de81541) ([2026-12-30-hy41-gsq-rco](../../../published/plain/rtx5090-128g/2026-12-30-hy41-gsq-rco/models.json)) |
 | Strata | inkling-2-mini | SQ-10 | 10.5 | Strata の量子化 (別モデル Inkling-2-Mini、小さく速い) | [strata-engine/Inkling-2-Mini-Strata @ `04996a1`](https://huggingface.co/strata-engine/Inkling-2-Mini-Strata/tree/04996a1e2c45009b6a04f2af126cb6bdb2ba3587) ([2026-11-28-inkling](../../../published/plain/rtx5090-128g/2026-11-28-inkling/models.json)) |
 | Strata | inkling-2-mini | SQ-15 | 14.3 | Strata の量子化 (別モデル Inkling-2-Mini、作者の推奨) | [strata-engine/Inkling-2-Mini-Strata @ `04996a1`](https://huggingface.co/strata-engine/Inkling-2-Mini-Strata/tree/04996a1e2c45009b6a04f2af126cb6bdb2ba3587) ([2026-11-28-inkling](../../../published/plain/rtx5090-128g/2026-11-28-inkling/models.json)) |
 | Strata | inkling-2-mini | SQ-20 (v2) | 19.4 | Strata の量子化 (別モデル Inkling-2-Mini、元重みと同じ、0.2.23 からのファイル) | 記録なし ([2026-11-28-inkling](../../../published/plain/rtx5090-128g/2026-11-28-inkling/models.json)) |
@@ -123,7 +127,7 @@ Strata のデスクトップアプリは使っていない。CLI の <code>strat
 ## 全ケース共通の条件
 
 - どのケースも3回測る（seed 1 / 2 / 3）。Tier 0 の基準モデルは起動しなおしを含めて9回。standard-v1 はスイート全体を3回実行する。
-- 起動: 専用プロファイル・専用ポート、`--vision off --parallel 1 --tune skip --drafting mtp`、そのほかは Strata の既定（auto）。表の「起動オプションの差分」はこれとの差だけを書く。drafter を MTP に固定するのは、0.2.10 から Auto がモデルによって DFlash2 と MTP を選び分けるため（DFlash2 は Tier 1 の decode を対応する11モデルで測り直し、drafter なしは Tier 5 で測る）。
+- 専用プロファイルとポートで `--vision off --parallel 1 --tune skip` を指定する。drafter は原則 MTP に固定し、専用の drafter があるモデルはカタログに従う（Hy4-Flash は DFly2、Hy4.1-Flash は DFly2.1）。対応モデルでは Tier 1 の decode を DFlash2 でも測る。Tier 5 では drafter なしも測る。表の起動オプションは各モデルの標準条件との差分を示す。
 - 同じ「起動セッション」のケースは、エンジンを1回起動したまま続けて回す（Tier 1・2・3・4a の 128K は同じセッション）。実行順は記録する。
 - sampling（temperature 以外）: top_p 0.95 / top_k 20 / min_p 0 / presence_penalty 0 / repetition_penalty 1.0 を毎回明示する（Tier 0 の作者条件だけ例外）。
 - thinking は毎回明示する。指定しないと、Web 画面で共有された Chat 設定 → 起動 config の値で埋まるため（`serve/server.py` の effort_default）。

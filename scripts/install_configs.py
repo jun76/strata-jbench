@@ -31,6 +31,7 @@ import config  # noqa: E402
 import envs  # noqa: E402
 import overnight  # noqa: E402
 import own_build  # noqa: E402
+from engines.strata_cli import drafting_args  # noqa: E402
 
 INSTALL = Path.home() / '.local/share/strata/install'
 HELPER_FAMILIES = ('qwen', 'swift', 'coder', 'unsloth', 'gyro')   # the families setup takes --mtp for (Strata's modelstate)
@@ -42,7 +43,7 @@ def config_path(fam, model):
 
 def plan_download_gb(fam, model, card):
     out = subprocess.run(['strata', 'launch', '--plan', *own_build.select_args(fam, model), '--context', '128k',
-                          '--vision', 'off', '--parallel', '1', '--tune', 'skip', '--port', '18600', '--drafting', 'mtp',
+                          '--vision', 'off', '--parallel', '1', '--tune', 'skip', '--port', '18600', *drafting_args(fam, model),
                           '--gpu', str(card), '--output', 'json', *own_build.launch_extra(fam, model)],
                          capture_output=True, text=True, timeout=180, cwd='/tmp', env=own_build.env(fam, model)).stdout
     try:
@@ -57,13 +58,18 @@ def needs_install(fam, model, card):
         cfg = json.loads(config_path(fam, model).read_text())
     except (OSError, ValueError):
         return 'no run config'
-    if cfg.get('gpu') != card or cfg.get('gpus'):
+    # Hy4.1 records a one-element list in "gpu" even on a single card.
+    if cfg.get('gpu') not in (card, [card]) or cfg.get('gpus'):
         return f'run config for card {cfg.get("gpus") or cfg.get("gpu")}, not {card}'
     if fam in HELPER_FAMILIES and cfg.get('mtp') is False:
         return 'run config has the MTP draft layer off'
     mine = own_build.pinned_file(fam, model)
     if mine and str(mine) not in cfg.get('args', []):   # Strata keeps an older file of the build where it has one
         return f'run config does not name {mine.name}'
+    args = cfg.get('args', [])
+    for flag, path in own_build.shared_files(fam, model):
+        if flag not in args or args[args.index(flag) + 1:args.index(flag) + 2] != [str(path)]:
+            return f'run config does not name {flag} {path.name}'
     gb = plan_download_gb(fam, model, card)
     if gb:
         return f'launch --plan would download {gb} GB'
@@ -109,6 +115,9 @@ def install_args(fam, model, card):
             '--vision', 'no', '--gpu', str(card)]
     if own_build.custom(fam, model):   # as strata launch passes one of its custom builds to setup
         args += ['--gguf-dir', str(own_build.pinned_file(fam, model)), '--custom-label', model]
+    elif own_build.shared_files(fam, model):
+        # Use only the verified files here. Setup otherwise fetches any missing companion on its own.
+        args += ['--gguf-dir', str(own_build.pinned_file(fam, model).parent)]
     if fam in HELPER_FAMILIES:
         args += ['--mtp', 'on']
     elif '--mtp' in (catalog.by_family()[fam]['drafter'].get('launch') or []):

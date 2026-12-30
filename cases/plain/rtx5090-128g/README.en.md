@@ -17,21 +17,21 @@ One table of cases per Tier (a row per case). Every parameter and result: the CS
 | Memory | 128 GB (DDR5-5600 64 GB × 2, 2 channels; 123.2 GiB visible to the OS) |
 | Motherboard | MSI Z790 GAMING PLUS WIFI (MS-7E06) |
 | Model storage | Fanxiang S880E 2TB (NVMe) |
-| OS | Ubuntu 26.10 (Linux 7.3.0-15-generic) |
-| Inference engine | strata 0.2.41 (build 0.1.93) · Sync-Strata 0.2.0 |
+| OS | Ubuntu 26.10 (Linux 7.3.0-23-generic) |
+| Inference engine | strata 0.2.46 (build 0.1.98) · Sync-Strata 0.2.0 |
 
 The Strata desktop app is not used. The CLI (<code>strata launch --no-tui</code>) starts the engine on a dedicated port (18600), and <code>scripts/bench_runner.py</code> calls its OpenAI-compatible HTTP API (<code>POST /v1/chat/completions</code>, streaming) directly. Only Tier 2 runs Strata's bundled benchmark, <code>strata bench run --suite standard-v1</code>, against the same engine.
 
-environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-25-glimmer (machine.json)
+environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-30-hy41-gsq-rco (machine.json)
 
 ## Overview
 
-- cases: 3,685
-- measured requests: 12,231
-- engine launches: 269
-- estimate: 68 h
+- cases: 3,877
+- measured requests: 12,879
+- engine launches: 281
+- estimate: 71 h
 - reference model: qwen IQ3_S (env.json "ref", else the model Strata recommends for this RAM + VRAM)
-- done: 3,422
+- done: 3,601
 - failed: 113
 
 
@@ -40,11 +40,11 @@ environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-25-glimm
 | Tier | what | models | cases | requests | est. h | done |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | [0](tier-0.en.md) | validating the harness (the reference model × 3 launches, Gyro-S against the author's figures, unpacking the coding result) | 2 | 25 | 183 | 0.5 | 25 |
-| [1](tier-1.en.md) | base speed of every model (5 decode kinds × 3 temperatures, prefill 4K / 32K / 128K); decode also with DFlash2 on the models that have it | 64 | 1,482 | 4,446 | 6.1 | 1410 |
-| [2](tier-2.en.md) | the official standard-v1 (thinking xhigh, temperature 1.0), the whole suite 3 times | 59 | 885 | 2,655 | 8.2 | 855 |
-| [3](tier-3.en.md) | reasoning effort none / high × 4 tasks, the coding task (sailing ship) at high only (every model) | 64 | 571 | 1,713 | 20.4 | 553 |
-| [4a](tier-4a.en.md) | the cost of reserving context (the same 4K input at 128K / 256K / 1M) | 64 | 166 | 498 | 3.3 | 163 |
-| [4b](tier-4b.en.md) | long inputs within the trained length (32K / 128K / 256K; the reference model, the largest of each family, the smallest) | 16 | 192 | 576 | 4.4 | 100 |
+| [1](tier-1.en.md) | base speed of every model (5 decode kinds × 3 temperatures, prefill 4K / 32K / 128K); decode also with DFlash2 on the models that have it | 68 | 1,554 | 4,662 | 6.4 | 1482 |
+| [2](tier-2.en.md) | the official standard-v1 (thinking xhigh, temperature 1.0), the whole suite 3 times | 63 | 945 | 2,835 | 8.8 | 915 |
+| [3](tier-3.en.md) | reasoning effort none / high × 4 tasks, the coding task (sailing ship) at high only (every model) | 68 | 607 | 1,821 | 21.8 | 588 |
+| [4a](tier-4a.en.md) | the cost of reserving context (the same 4K input at 128K / 256K / 1M) | 68 | 178 | 534 | 3.5 | 175 |
+| [4b](tier-4b.en.md) | long inputs within the trained length (32K / 128K / 256K; the reference model, the largest of each family, the smallest) | 17 | 204 | 612 | 4.7 | 100 |
 | [4c](tier-4c.en.md) | long inputs in the extended range (512K / 1M; the reference model, the smallest and the largest) | 9 | 72 | 216 | 20.2 | 24 |
 | [4d](tier-4d.en.md) | the effect of YaRN (the reference model, same input, only the setting changes) | 1 | 16 | 48 | 1.1 | 16 |
 | [5](tier-5.en.md) | changing one launch option at a time (the reference model, the largest and the smallest; auto tune included) | 3 | 276 | 828 | 4.0 | 276 |
@@ -90,6 +90,10 @@ environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-25-glimm
 | Strata | hy4-flash | SQ-64 | 62.0 | Strata's quantization (another model, Hy4-Flash; for 64 GB of RAM) | [strata-engine/Hy4-Flash-Strata @ `995bac2`](https://huggingface.co/strata-engine/Hy4-Flash-Strata/tree/995bac227ab7e0d221772be641e2b5954a9fac06) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
 | Strata | hy4-flash | SQ-96 | 89.6 | Strata's quantization (another model, Hy4-Flash; for 96 GB of RAM) | [strata-engine/Hy4-Flash-Strata @ `995bac2`](https://huggingface.co/strata-engine/Hy4-Flash-Strata/tree/995bac227ab7e0d221772be641e2b5954a9fac06) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
 | Strata | hy4-flash | SQ-128 | 113.7 | Strata's quantization (another model, Hy4-Flash; for 128 GB of RAM, the closest to the original weights) | [strata-engine/Hy4-Flash-Strata @ `995bac2`](https://huggingface.co/strata-engine/Hy4-Flash-Strata/tree/995bac227ab7e0d221772be641e2b5954a9fac06) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
+| Strata | hy4.1-flash | GSQ-RCO-IQ2_XXS | 44.4 | ISTA-DASLab quantization (Hy4.1-Flash, GSQ-RCO) | [ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF @ `d889a8e`](https://huggingface.co/ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF/tree/d889a8ef40bc02a08db0719920607c095de81541) ([2026-12-30-hy41-gsq-rco](../../../published/plain/rtx5090-128g/2026-12-30-hy41-gsq-rco/models.json)) |
+| Strata | hy4.1-flash | GSQ-RCO-IQ2_S | 54.1 | ISTA-DASLab quantization (Hy4.1-Flash, GSQ-RCO) | [ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF @ `d889a8e`](https://huggingface.co/ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF/tree/d889a8ef40bc02a08db0719920607c095de81541) ([2026-12-30-hy41-gsq-rco](../../../published/plain/rtx5090-128g/2026-12-30-hy41-gsq-rco/models.json)) |
+| Strata | hy4.1-flash | GSQ-RCO-Q2_K_XL | 58.9 | ISTA-DASLab quantization (Hy4.1-Flash, GSQ-RCO) | [ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF @ `d889a8e`](https://huggingface.co/ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF/tree/d889a8ef40bc02a08db0719920607c095de81541) ([2026-12-30-hy41-gsq-rco](../../../published/plain/rtx5090-128g/2026-12-30-hy41-gsq-rco/models.json)) |
+| Strata | hy4.1-flash | GSQ-RCO-Q3_K_S | 68.7 | ISTA-DASLab quantization (Hy4.1-Flash, GSQ-RCO) | [ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF @ `d889a8e`](https://huggingface.co/ISTA-DASLab/Hy4.1-flash-GSQ-RCO-GGUF/tree/d889a8ef40bc02a08db0719920607c095de81541) ([2026-12-30-hy41-gsq-rco](../../../published/plain/rtx5090-128g/2026-12-30-hy41-gsq-rco/models.json)) |
 | Strata | inkling-2-mini | SQ-10 | 10.5 | Strata's quantization (another model, Inkling-2-Mini, small and fast) | [strata-engine/Inkling-2-Mini-Strata @ `04996a1`](https://huggingface.co/strata-engine/Inkling-2-Mini-Strata/tree/04996a1e2c45009b6a04f2af126cb6bdb2ba3587) ([2026-11-28-inkling](../../../published/plain/rtx5090-128g/2026-11-28-inkling/models.json)) |
 | Strata | inkling-2-mini | SQ-15 | 14.3 | Strata's quantization (another model, Inkling-2-Mini, the author's pick) | [strata-engine/Inkling-2-Mini-Strata @ `04996a1`](https://huggingface.co/strata-engine/Inkling-2-Mini-Strata/tree/04996a1e2c45009b6a04f2af126cb6bdb2ba3587) ([2026-11-28-inkling](../../../published/plain/rtx5090-128g/2026-11-28-inkling/models.json)) |
 | Strata | inkling-2-mini | SQ-20 (v2) | 19.4 | Strata's quantization (another model, Inkling-2-Mini, lossless, the file since 0.2.23) | not recorded ([2026-11-28-inkling](../../../published/plain/rtx5090-128g/2026-11-28-inkling/models.json)) |
@@ -123,7 +127,7 @@ environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-25-glimm
 ## Conditions shared by every case
 
 - Every case is measured 3 times (seed 1 / 2 / 3). Tier 0's reference model runs 9 times, relaunching in between. standard-v1 runs the whole suite 3 times.
-- Launch: a dedicated profile and port, `--vision off --parallel 1 --tune skip --drafting mtp`, everything else at Strata's default (auto). The “launch options” column lists only the difference from this. The drafter is pinned to MTP because since 0.2.10 Auto picks DFlash2 for some models and MTP for others (DFlash2 is measured on Tier 1's decode cases for the 11 models that have it, no drafter in Tier 5).
+- Each launch uses a dedicated profile and port with `--vision off --parallel 1 --tune skip`. The baseline drafter is MTP unless the catalog specifies a model’s own drafter (DFly2 for Hy4-Flash, DFly2.1 for Hy4.1-Flash). Tier 1 also measures decode with DFlash2 where supported. Tier 5 includes a run without a drafter. The launch options column lists changes from each model’s baseline.
 - Cases in the same “launch session” run one after another on a single engine launch (the 128K cases of Tiers 1, 2, 3 and 4a share one session). The order is recorded.
 - Sampling (besides temperature): top_p 0.95 / top_k 20 / min_p 0 / presence_penalty 0 / repetition_penalty 1.0, sent with every request (except Tier 0's author settings).
 - Thinking is set explicitly every time. Left out, it is filled from the Chat settings shared by the web UI, then from the launch config (effort_default in `serve/server.py`).

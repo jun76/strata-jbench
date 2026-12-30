@@ -16,8 +16,8 @@ prepare needs the run config Strata wrote for the model it knows ("as": installe
 outside the folder of the file and tools/strata-install/. After each launch the runner checks that the engine's
 command line names jbench's file: a launch that ran Strata's setup would write the known model's paths back.
 
-A build with "pinned" is one file the catalog itself pins (repo, revision, file, bytes, sha256), for a model whose
-engine reads one file and needs no pack (Inkling-2-Mini). Three kinds, by what else the record says:
+A build with "pinned" has its main file pinned by the catalog (repo, revision, file, bytes, sha256). The base model
+may also pin companion files beside it (shared_files or drafter.sidecar). Three kinds of main file:
 
     "pinned": {...}                      a build Strata lists under the same name (GSQ-RCO-IQ3_S): the file is in
                                          Strata's own folder for the family, with its finish mark
@@ -86,7 +86,9 @@ def target(fam, model):
     if o:
         return tuple(o['as'])
     p = pinned(fam, model) or {}
-    return fam, p.get('as') or (p.get('custom') or {}).get('base') or model
+    # Strata groups different generations under one CLI family (Hy4 and Hy4.1).
+    sfam = catalog.by_family().get(fam, {}).get('strata_family', fam)
+    return sfam, p.get('as') or (p.get('custom') or {}).get('base') or model
 
 
 PRESETS = Path.home() / '.config/strata/launch-presets'   # strata_cli/launch/store.py preset_dir (beside the profiles)
@@ -103,7 +105,8 @@ def shared_name(fam, model):
 
 
 def preset_name(fam, model):
-    return f'jbench-{fam}-{slug(model)}'
+    # Strata normalizes a dot to a hyphen when it opens the preset file.
+    return f'jbench-{slug(fam)}-{slug(model)}'
 
 
 def select_args(fam, model):
@@ -117,7 +120,8 @@ def select_args(fam, model):
     # model and the context (strata_cli/launch/runner.py launch_name_of), and a custom build started with --model <base>
     # gets its base's name (Gyro-L on Gyro-M: gyro-m-128k), which a saved launch of the base refuses ("belongs to
     # ...-gyro-gyro-m", 2026-12-14); the preset's name is the build's own.
-    if own(fam, model) or not (custom(fam, model) or shared_name(fam, model)):
+    # The default profile of all Hy4.1 GGUF builds is the same, even across quantizations.
+    if own(fam, model) or not (fam != sfam or custom(fam, model) or shared_name(fam, model)):
         return ['--family', sfam, '--model', smodel]
     name = preset_name(fam, model)
     path = PRESETS / f'{name}.json'
@@ -137,7 +141,8 @@ def build_of_argv(argv):
     """(family, model) of a recorded launch line, either form of select_args."""
     if '--preset' not in argv:
         return argv[argv.index('--family') + 1], argv[argv.index('--model') + 1]
-    p = argv[argv.index('--preset') + 1]
+    # Allow older session records that used the dotted family name (e.g. ling-3.2-air).
+    p = argv[argv.index('--preset') + 1].replace('.', '-')
     return next(((f, m) for f, m, *_ in catalog.builds() if preset_name(f, m) == p), (argv[argv.index('--family') + 1], None))
 
 
@@ -158,25 +163,46 @@ def pinned_file(fam, model):
         where = provision.models(p['custom']['group']).get('path')
         return Path(where) / p['file'] if where else None
     import envs
-    return envs.strata_models_dir() / fam / p['file']
+    return envs.strata_models_dir() / target(fam, model)[0] / p['file']
+
+
+def pinned_files(fam, model):
+    """The main file and its companions with absolute paths and source pins, in one place for all disk checks."""
+    pin = pinned(fam, model)
+    path = pinned_file(fam, model) if pin else None
+    if not path:
+        return []
+    base = catalog.by_family()[fam]
+    files = [pin, *base.get('shared_files', [])]
+    if sidecar := base['drafter'].get('sidecar'):
+        files.append(sidecar)
+    return [{'repo': pin['repo'], 'revision': pin['revision'], **item, 'path': str(path.with_name(item['file']))}
+            for item in files]
+
+
+def shared_files(fam, model):
+    """Engine flags and paths that must be on the run config and the actual engine command line."""
+    if not catalog.by_family().get(fam, {}).get('shared_files'):
+        return []
+    return [(item['flag'], Path(item['path'])) for item in pinned_files(fam, model) if 'flag' in item]
 
 
 def pinned_state(fam, model):
     """None when a pinned build's file is on disk as pinned, else what is missing. The SHA-256 is checked when the
     file is fetched (its finish mark, <file>.done, holds it); here the size and the mark."""
-    p, f = pinned(fam, model), pinned_file(fam, model)
+    p = pinned(fam, model)
     fetch = f'hf download {p["repo"]} {p["file"]} --revision {p["revision"]} --local-dir DIR'
     if p.get('parts'):   # hosted in parts (Ling-3.2-Air's SQ-96): joined in order into the one file
         fetch = f'hf download {p["repo"]} {" ".join(p["parts"])} --revision {p["revision"]}, then cat them in order into {p["file"]}'
-    if not f:
+    files = pinned_files(fam, model)
+    if not files:
         return f'no folder recorded for it: {fetch}, then python3 -I scripts/provision.py set-models {p["custom"]["group"]} --path DIR'
-    sidecar = catalog.by_family()[fam]['drafter'].get('sidecar')
-    if sidecar:
-        draft = f.with_name(sidecar['file'])
-        problem = check_pin(draft, sidecar, f'hf download {p["repo"]} {draft.name} --revision {sidecar.get("revision", p["revision"])} --local-dir DIR')
+    for item in files[1:]:
+        path = Path(item['path'])
+        problem = check_pin(path, item, f'hf download {item["repo"]} {path.name} --revision {item["revision"]} --local-dir DIR')
         if problem:
             return problem
-    return check_pin(f, p, fetch)
+    return check_pin(Path(files[0]['path']), p, fetch)
 
 
 def check_pin(f, p, fetch):
@@ -240,6 +266,8 @@ def launch_extra(fam, model):
     run config was written for) otherwise takes the known model's file: on 2026-11-26 it fetched Gyro-S (58.5 GB) into
     the build's data folder and started that. With --model-path alone the pack is built again in a folder Strata
     derives from the file's path, where no drafter is."""
+    if engram := dict(shared_files(fam, model)).get('--engram'):
+        return ['--engram', str(engram)] + build_launch(fam, model)
     if custom(fam, model):   # one of Strata's custom builds: the file where it is, under the build's name
         f = pinned_file(fam, model)
         return ['--model-path', str(f), '--custom-label', model] + build_launch(fam, model) if f else []

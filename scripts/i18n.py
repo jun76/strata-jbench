@@ -18,6 +18,7 @@ TR = {
     'Unsloth の量子化 (Muse-Glimmer 1.5 30B、Dynamic 4-bit)': ('Unsloth quantization (Muse-Glimmer 1.5 30B, Dynamic 4-bit)', 'Unsloth 的量化（Muse-Glimmer 1.5 30B，Dynamic 4-bit）'),
     'Unsloth の量子化 (Muse-Glimmer 1.5 30B、NVFP4)': ('Unsloth quantization (Muse-Glimmer 1.5 30B, NVFP4)', 'Unsloth 的量化（Muse-Glimmer 1.5 30B，NVFP4）'),
     'ISTA-DASLab の量子化 (Muse-Glimmer 1.5 30B、GSQ-RCO)': ('ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO)', 'ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO）'),
+    'ISTA-DASLab の量子化 (Hy4.1-Flash、GSQ-RCO)': ('ISTA-DASLab quantization (Hy4.1-Flash, GSQ-RCO)', 'ISTA-DASLab 的量化（Hy4.1-Flash，GSQ-RCO）'),
     '元重みの量子化 (ISTA)': ('quantized from the original weights (ISTA)', '原始权重量化（ISTA）'),
     '元重みの量子化 (ISTA)、基準モデル': ('quantized from the original weights (ISTA), the reference model',
                                     '原始权重量化（ISTA），基准模型'),
@@ -105,6 +106,7 @@ TR = {
     '--pool-cores <P コアの論理 CPU>': ('--pool-cores <the P-cores\' logical CPUs>', '--pool-cores <P 核的逻辑 CPU>'),
     # what each case measures
     'decode tok/s, MTP 採用率': ('decode tok/s, MTP acceptance rate', 'decode tok/s、MTP 接受率'),
+    'decode tok/s, DFly2.1 採用率': ('decode tok/s, DFly2.1 acceptance rate', 'decode tok/s、DFly2.1 接受率'),
     'prefill tok/s, TTFT, 長文後の decode': ('prefill tok/s, TTFT, decode after the long input',
                                          'prefill tok/s、TTFT、长输入后的 decode'),
     'prefill tok/s, TTFT, 長文後の decode, RAM / VRAM peak, 正答': (
