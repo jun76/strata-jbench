@@ -100,6 +100,8 @@ def run_rows():
     rows = []
     for d in sorted(envs.PUBLISHED.glob('*/*/*/cases')):
         run, env_id, div = d.parent, d.parent.parent.name, d.parents[2].name
+        if engines.of_run(run)[0] != engines.DEFAULT:
+            continue
         label = envs.load(env_id, published_only=True).get('label', env_id)
         steps = {c.name.split('-', 1)[0][1:] for c in d.iterdir() if c.is_dir()}
         done = sum(json.loads(s.read_text()).get('status') == 'done' for s in d.glob('*/summary.json'))
@@ -128,9 +130,7 @@ def update_readme():
 
         def row(r):
             note = r['notes'].get(lang) or r['notes'].get('ja') or '–'
-            # the charts open with the run's engine ticked, beside Strata (Strata alone needs no parameter)
-            snap = f'snapshots/{r["div"]}/{r["env"]}/{r["run"]}/?env={r["env"]}' + (
-                '' if r['engine'] == engines.DEFAULT else f'&engine={engines.DEFAULT},{r["engine"]}')
+            snap = f'snapshots/{r["div"]}/{r["env"]}/{r["run"]}/?env={r["env"]}'
             lists = f'cases/{r["div"]}/{r["env"]}/README{SUFFIX[lang]}.md'
             tag = envs.tag(r['env'], r['run'], r['div'])
             return (f'| {r["date"]} | {r["div_label"][lang]} | {r["engine_label"]} | {r["label"]} | `{r["run"]}` | '
@@ -167,6 +167,8 @@ def write_snapshots():
     for run in sorted(envs.PUBLISHED.glob('*/*/*/cases'), key=lambda d: envs.finished_ts(d.parent)):
         run = run.parent
         div, env_id = run.parents[1].name, run.parent.name
+        if engines.of_run(run)[0] != engines.DEFAULT:
+            continue
         if (envs.snapshot_dir(env_id, run.name, div) / 'index.html').exists():
             continue
         subprocess.run([sys.executable, '-I', str(ROOT / 'scripts' / 'build_results.py'), '--snapshot', f'{env_id}/{run.name}'],
@@ -203,6 +205,8 @@ def main():
         raise SystemExit(f'{src.relative_to(ROOT)} has no cases/')
     if dst.exists():
         raise SystemExit(f'{dst.relative_to(ROOT)} already exists; publish under a new run id, or remove it first')
+    if engines.of_run(src)[0] != engines.DEFAULT:
+        raise SystemExit(f'This branch publishes only {engines.DEFAULT}')
     queue = src / 'queue.log'
     finished = queue.exists() and 'queue finished' in queue.read_text(errors='replace')
     if not finished and not a.force:

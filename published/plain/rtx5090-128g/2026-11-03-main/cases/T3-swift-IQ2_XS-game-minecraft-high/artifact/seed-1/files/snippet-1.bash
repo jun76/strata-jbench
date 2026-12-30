@@ -1,2 +1,0 @@
-swiftc main.swift
-./main

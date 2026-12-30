@@ -1,1 +1,0 @@
-Four Hy4.1 Flash GSQ-RCO builds on Strata 0.2.46, no reruns. IQ2_S English reasoning excluded after a GPU error. Timing verification failed. IQ2_XXS 4K and Q2_K_XL 32K prefill measurements retained with timing notes.

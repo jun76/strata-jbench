@@ -12,6 +12,7 @@ published with the run.
 import argparse
 import json
 import shutil
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -73,6 +74,10 @@ def main():
                        help='jbench fetched it for itself, or the user named something already on the PC')
         p.add_argument('--note')
     a = ap.parse_args()
+    if a.cmd == 'set-engine':
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import engines
+        engines.entry(a.name)
     if not a.cmd:
         print(json.dumps(load(), ensure_ascii=False, indent=1) if PATH.exists() else 'tools/provision.json: nothing recorded')
         return

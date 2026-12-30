@@ -393,8 +393,6 @@ def collect(run_id, published_only=False, rel=''):
            'tr': i18n.TR}
     out['division'] = envs.division()
     out['headline_defs'] = [h for h in catalog.headlines()]
-    # the page shows one engine at a time: its builds, and for a derived engine the default engine's builds of the same
-    # base model beside them as the reference (never the other way round)
     out['engines'] = {e['id']: {'label': e['label'], 'managed': e['managed']} for e in engines.entries()}
     out['engine_default'] = engines.DEFAULT
     out['tasks'] = [{k: t[k] for k in ('id', 'label', 'question', 'sends', 'headline')} for t in catalog.tasks()]
@@ -417,6 +415,8 @@ def main():
     if a.snapshot:
         env_id, run = a.snapshot.split('/', 1)
         pub = envs.published_dir(env_id, run)
+        if engines.of_run(pub)[0] != engines.DEFAULT:
+            raise SystemExit(f'This branch renders only {engines.DEFAULT}')
         if not envs.finished(pub):
             raise SystemExit(f'{pub.relative_to(ROOT)}: not published, or its queue never finished')
         envs.UNTIL = envs.finished_ts(pub)
@@ -451,6 +451,7 @@ def main():
     data['published'] = bool(snap)
     page = Path(__file__).with_name('results_template.html').read_text()
     blob = json.dumps(data, ensure_ascii=False).replace('</', '<\\/')
+    page = page.replace('{{engine_label}}', html.escape(engines.entry(engines.DEFAULT)['label']))
     page = page.replace('{{data}}', blob).replace('{{generated}}', html.escape(data['generated']))
     boxes = ''.join(f'<div class="envwrap" data-env="{html.escape(e["id"])}">'
                     f'{machine_info.env_box(ROOT, envs.load(e["id"], bool(snap)), bool(snap), how=False)}</div>' for e in data['envs'])
@@ -458,6 +459,8 @@ def main():
     page = page.replace('{{cases}}', html.escape(cases_link))
     # the configurator: the committed page beside the snapshots (GitHub Pages), or the preview one
     conf = os.path.relpath((ROOT / 'configurator/index.html') if snap else envs.PREVIEW / 'configurator.html', page_path.parent)
+    if snap:
+        conf = 'https://jun76.github.io/strata-jbench/sync-strata/configurator/'
     page = page.replace('{{configurator}}', html.escape(conf))
     page = page.replace('{{division}}', i18n.division_html(envs.load_division(data['division']), base))
     page = page.replace('{{i18n_head}}', i18n.HEAD).replace('{{i18n_script}}', i18n.SCRIPT).replace('{{lang_switch}}', i18n.SWITCH)

@@ -93,12 +93,14 @@ move to the engine's entry when engines get a catalog of their own.
 
 ## engines/<engine>.json
 
-One file per engine a run can measure (bench.json "engine").
+One managed engine per checkout. The branch fixes the engine and its builds.
+
+The engine ID in saved settings must match this entry.
 
 | Key | What it is |
 | --- | --- |
 | `id`, `order`, `label`, `source` | The id (the file's name), its place on the pages, its name, where it comes from |
-| `adapter` | The module in `scripts/engines/` that drives it: `strata_cli` (Strata's CLI), `sync_cli` (Sync-Strata's launcher), `openai_endpoint` (attach to a running URL) |
+| `adapter` | The module in `scripts/engines/` that drives it: `strata_cli` (Strata's CLI), `sync_cli` (Sync-Strata's launcher) |
 | `managed` | `true`: jbench starts and stops it and checks what it asked for. `false`: attach only; the results say so and are never mixed with the others |
 | `steps` | The Tiers it is asked (`null`: all). Another engine than Strata gets none of Strata's launch options (the DFlash2 launches, Tier 5) |
 | `max_context` | The longest context it takes (`null`: no limit of its own) |

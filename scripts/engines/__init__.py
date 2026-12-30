@@ -1,19 +1,4 @@
-"""Engines: what the runner measures, behind one small interface.
-
-catalog/engines/<id>.json names an engine (Strata itself, a derived engine, or just an OpenAI-compatible URL) and the
-adapter that drives it; an adapter is one module here with a class `Adapter(Engine)`. The runner knows no engine by
-name: it asks the adapter to start a model, to say what it could not confirm, to hand over its log, to stop, and to
-record what was measured (versions, files). bench.json "engine" picks one (default strata), "track" how it is set:
-
-  exact    every approximation that changes the output is off (the engine's entry says which: Sync-Strata's tail skip)
-  default  the engine as it comes
-  custom   anything else (attach only: whatever the user started)
-
-Three kinds of adapters:
-  strata_cli       managed: `strata launch`, the choices checked against the engine's own command line
-  sync_cli         managed: Sync-Strata's `sync up --api-only`, checked against its resolved config
-  openai_endpoint  attach only: a URL the user started; nothing about the launch can be checked
-"""
+"""One managed engine per branch, defined by the sole catalog entry."""
 import importlib
 import json
 import socket
@@ -24,7 +9,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / 'catalog' / 'engines'
 TOOLS = ROOT / 'tools' / 'engines'          # engines jbench fetched for itself (not in Git; docs/001 3.5)
-DEFAULT = 'strata'
+_entries = list(CATALOG.glob('*.json'))
+if len(_entries) != 1:
+    raise SystemExit('Expected exactly one engine in catalog/engines/ on this branch')
+DEFAULT = _entries[0].stem
 TRACKS = ('exact', 'default', 'custom')
 KEYS = {'id', 'order', 'label', 'source', 'adapter', 'managed', 'steps', 'max_context', 'tracks', 'approximations',
         'pin', 'about'}
@@ -34,7 +22,10 @@ def entries():
     out = []
     for path in sorted(CATALOG.glob('*.json')):
         try:
-            out.append(json.loads(path.read_text()))
+            info = json.loads(path.read_text())
+            if info.get('id') != DEFAULT or not info.get('managed'):
+                raise SystemExit(f'Expected managed engine {DEFAULT} in {path}')
+            out.append(info)
         except ValueError as e:
             raise SystemExit(f'catalog/engines/{path.name} is not valid JSON: {e}')
     return sorted(out, key=lambda e: (e.get('order', 0), e.get('id', '')))
@@ -71,9 +62,9 @@ def of_run(run_dir):
     """(engine id, track) a run measured: its engine.json; a run from before engines were recorded is Strata, exact."""
     try:
         e = json.loads((Path(run_dir) / 'engine.json').read_text())
-        return e.get('id', DEFAULT), e.get('track', 'exact')
+        return e.get('id', 'strata'), e.get('track', 'exact')
     except (OSError, ValueError):
-        return DEFAULT, 'exact'
+        return 'strata', 'exact'
 
 
 def now():
@@ -82,7 +73,7 @@ def now():
 
 class Engine:
     """What an adapter is. ctx: host, port, gpu (card index), launch_timeout (s), run_dir, p_cores, track, and the
-    settings an adapter reads from bench.json (engine_url, engine_note, engine_path)."""
+    settings an adapter reads from bench.json (engine_path)."""
     api_model = 'strata'    # the "model" the requests name (an engine with one model loaded takes any)
 
     def __init__(self, info, **ctx):
@@ -101,7 +92,7 @@ class Engine:
         raise NotImplementedError
 
     def update_check(self):
-        """Is a newer release of this engine out? None when the adapter cannot say (an attached endpoint), else
+        """Is a newer release of this engine out? None when the adapter cannot say, else
         {'installed': version, 'latest': version or None, 'newer': [what is newer], 'error': text or None}."""
         return None
 

@@ -157,6 +157,8 @@ def cmd_recipe(a):
             own.pop(k, None)
         else:
             own[k] = v
+    if errors := config.problems(own):
+        raise SystemExit('; '.join(errors))
     config.PATH.write_text(json.dumps(own, ensure_ascii=False, indent=1) + '\n')
     print(f'{config.PATH.relative_to(ROOT)}: {json.dumps(own, ensure_ascii=False)}')
     print(recipe.text(config.load()), end='')
@@ -255,7 +257,7 @@ def cmd_stop(a):
     rc = config.load(run_dir / 'bench.json') if (run_dir / 'bench.json').exists() else config.load()
     try:
         engines.get(rc.get('engine') or engines.DEFAULT, run_dir=run_dir, track=rc.get('track'), dry=True,
-                    **{k: rc.get(k) for k in ('engine_url', 'engine_path', 'engine_note')}).stop()
+                    engine_path=rc.get('engine_path')).stop()
     except (SystemExit, OSError, RuntimeError, subprocess.SubprocessError) as e:
         print(f'the engine could not be stopped: {e}')
     q = run_dir / 'queue.log'

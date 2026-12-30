@@ -32,22 +32,12 @@ harness's pinned version, its models and its status are in its division.json; on
 (`scripts/strata_agent.mjs` on the extracted app in `tools/harness/strata/<version>/`). Plans, results and case lists are kept in a folder per division, and each
 division has its own pages (`preview/RESULTS-<division>.html`, `snapshots/<division>/...`).
 
-**Engine:** what is measured. `catalog/engines/<engine>.json` is one engine and names its adapter
-(`scripts/engines/<adapter>.py`); bench.json's `engine` picks it (`strata` by default) and a run measures one engine,
-recorded in the run's `engine.json`. `strata` is Strata itself (`strata launch`); `sync-strata` is a derived engine
-with an adapter of its own (its launcher, a settings folder per run, its own builds Sync-XS / S / M); `endpoint`
-attaches to a URL the user started (bench.json `engine_url`, `engine_note`): jbench starts and stops nothing, so
-nothing about the launch is checked and the results say "attach only". An engine's entry limits what it is asked
-(`steps`, `max_context`), and a build belongs to the engines its catalog entry lists (`catalog/models/`, "engines";
-Strata where it says nothing), so the plan's rows carry the engine they are for. bench.json's `track` says how the
-engine is set: `exact` (every approximation that changes the output off: Sync-Strata's tail skip at R10), `default`
-(the engine as it comes) or `custom`. Only runs on the `exact` track of an engine jbench started itself share the
-pages under the same case ids (`envs.comparable`); the others are results of their own. A page shows the results
-of the engines ticked at its top (a checkbox each; `?engine=a,b` in a link): Strata alone by default, so a derived
-engine's builds appear among Strata's only when it is ticked. The README's table of runs names each run's engine (a
-derived engine's link opens with it ticked beside Strata), and the case lists have a table per engine.
-What a run uses on this PC and where it came from (the engine, the harness, the models: fetched by jbench into
-`tools/`, or a place the user named) is `tools/provision.json` (`scripts/provision.py`), copied into the run.
+**Engine:** Each branch contains one managed engine in `catalog/engines/`. Use `master` for Strata and
+`sync-strata` for Sync-Strata. The engine in a recipe or a saved configuration must match the branch.
+Keep `engine.json` and the engine in recipe and condition hashes for provenance. No engine selector or endpoint mode.
+Only exact-track results of this branch's engine enter the case lists and charts. GitHub Pages serves master,
+including the fixed Sync-Strata pages and a copy of its configurator under `sync-strata/configurator/`.
+Original multi-engine pages are archived at tag `archive/before-engine-split`.
 
 **Settings:** what a run measures and how it is run is `bench.json` at the repository's root (not in Git): the
 RUN_ID, the division, the Tiers, models and cases chosen, whether to fetch what is missing, the watch's interval and
@@ -120,7 +110,7 @@ the pages use.
 | 2.0a | When a model, a harness or an engine is missing | [references/setup.md](.claude/skills/strata-jbench/references/setup.md) |
 | – | Choosing what to measure: the configurator and the recipe | [references/configure.md](.claude/skills/strata-jbench/references/configure.md) |
 | 2.1 | When the plan changes (cases, models, tasks) | [references/extend.md](.claude/skills/strata-jbench/references/extend.md) |
-| – | Another engine: derived engines, tracks, attach only | [references/engines.md](.claude/skills/strata-jbench/references/engines.md) |
+| – | Branch engine and tracks | [references/engines.md](.claude/skills/strata-jbench/references/engines.md) |
 | 2.2 | Settings and checks before starting | [references/run.md](.claude/skills/strata-jbench/references/run.md) |
 | 2.3 | Starting, and the watch task | [references/run.md](.claude/skills/strata-jbench/references/run.md) |
 | 2.4 | When something goes wrong | [references/run.md](.claude/skills/strata-jbench/references/run.md) |

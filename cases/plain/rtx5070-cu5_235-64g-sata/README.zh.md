@@ -4,7 +4,7 @@
 
 # Strata 基准测试 用例一览: GeForce RTX 5070 · Core Ultra 5 235 · 64 GB RAM · SATA SSD
 
-**部门: 纯模型（无 harness）** — 模型与引擎本身的性能。不经过智能体 harness：由 runner 直接调用 strata launch 启动的引擎的 OpenAI 兼容 API（/v1/chat/completions）。不使用 tool call。 [部门一览](../../../divisions/README.md)
+**部门: 纯模型（无 harness）** — 模型与引擎本身的性能。不经过智能体 harness：由 runner 直接调用 sync up --api-only 启动的引擎的 OpenAI 兼容 API（/v1/chat/completions）。不使用 tool call。 [部门一览](../../../divisions/README.md)
 
 每个 Tier 一张用例表（每行一个用例）。全部参数与结果见各 Tier 的 CSV（tier-<Tier>.csv）。证据列中的 RUN_ID 打开该用例的记录（summary.json、发送的请求、响应、成果物）。由 `scripts/build_cases.py` 生成。
 
@@ -12,71 +12,43 @@
 
 | | |
 | --- | --- |
-| GPU | NVIDIA GeForce RTX 5070 (12 GB, PCIe 5.0 x16) · driver 595.112.07 / CUDA 13.2 · 功耗上限 250 W（默认 250 W） |
+| GPU | NVIDIA GeForce RTX 5070 (12 GB, PCIe 5.0 x16) · driver 595.99.02 / CUDA 13.2 · 功耗上限 250 W（默认 250 W） |
 | CPU | Intel Core Ultra 5 235 · 14 核 / 14 线程，最高 5.0 GHz · governor powersave · PL1 65 W / PL2 65 W |
 | 内存 | 64 GB（DDR5-5600 32 GB × 2，2 通道；操作系统可见 60.9 GiB） |
 | 主板 | ASUSTeK COMPUTER INC. PRIME Z890-P WIFI |
 | 模型存放 | <strong>SanDisk SD9SB8W1 (SATA SSD)</strong> · SATA SSD 连接（读取最高约 0.55 GB/s，仅为 NVMe 的几分之一）。放不进 RAM + VRAM 的权重需要重读，模型会因此变慢 |
-| OS | Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic) |
-| 推理引擎 | strata 0.2.41 (build 0.1.93) · Sync-Strata 0.1.1 |
+| OS | Ubuntu 26.04.1 LTS (Linux 7.0.0-42-generic) |
+| 推理引擎 | Sync-Strata 0.1.1 |
 
 未使用 Strata 桌面应用。用 CLI <code>strata launch --no-tui</code> 在专用端口（18600）启动引擎，由 <code>scripts/bench_runner.py</code> 直接调用其 OpenAI 兼容的 HTTP API（<code>POST /v1/chat/completions</code>，流式）进行测量。只有 Tier 2 是对同一引擎运行 Strata 自带的基准测试 <code>strata bench run --suite standard-v1</code>。
 
-环境 <code>rtx5070-cu5_235-64g-sata</code> · RUN_ID 2026-12-25-glimmer 的记录（machine.json）
+环境 <code>rtx5070-cu5_235-64g-sata</code> · RUN_ID 2026-11-19-sync-r10 的记录（machine.json）
 
 ## 概要
 
-- 用例: 1,580
-- 正式测量请求: 5,214
-- 引擎启动: 147
-- 预估: 54 小时
-- 基准模型: qwen IQ3_S （env.json 的 ref，否则为 Strata 针对此 RAM + VRAM 推荐的模型）
-- 完成: 1,485
-- 失败: 26
+- 用例: 54
+- 正式测量请求: 162
+- 引擎启动: 3
+- 预估: 0 小时
+- 基准模型: – （env.json 的 ref，否则为 Strata 针对此 RAM + VRAM 推荐的模型）
+- 完成: 54
+- 失败: 0
 
 
 ## 各 Tier 明细
 
 | Tier | 内容 | 模型 | 用例 | 请求 | 预估 h | 完成 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| [0](tier-0.zh.md) | 验证测量工具（基准模型 × 启动 3 次、用 Gyro-S 对照作者的数值、确认编程成果的展开） | 2 | 25 | 183 | 1.2 | 25 |
-| [1](tier-1.zh.md) | 所有模型的基础速度（decode 5 种 × temperature 3 档，prefill 4K / 32K / 128K）；支持 DFlash2 的模型的 decode 也用 DFlash2 测量 | 23 | 564 | 1,692 | 3.4 | 562 |
-| [2](tier-2.zh.md) | 官方 standard-v1（thinking xhigh，temperature 1.0），整个套件 3 次 | 20 | 300 | 900 | 3.4 | 300 |
-| [3](tier-3.zh.md) | 推理 effort none / high × 4 题，编程（帆船）仅 high（所有模型） | 20 | 180 | 540 | 11.3 | 180 |
-| [4a](tier-4a.zh.md) | 预留上下文的代价（128K / 256K / 1M 下相同的 4K 输入） | 20 | 55 | 165 | 1.4 | 55 |
-| [4b](tier-4b.zh.md) | 训练长度内的长文本（32K / 128K / 256K；基准模型、各系列最大的模型、最小的模型） | 9 | 108 | 324 | 3.4 | 63 |
-| [4c](tier-4c.zh.md) | 扩展范围的长文本（512K / 1M；基准模型、最小与最大的模型） | 7 | 56 | 168 | 22.4 | 24 |
-| [4d](tier-4d.zh.md) | YaRN 的影响（基准模型，相同输入只改设置） | 1 | 16 | 48 | 3.0 | 16 |
-| [5](tier-5.zh.md) | 每次只改一个启动选项（基准模型、最大与最小的模型；含自动 tune） | 3 | 276 | 828 | 4.5 | 260 |
+| [1](tier-1.zh.md) | 所有模型的基础速度（decode 5 种 × temperature 3 档，prefill 4K / 32K / 128K）；支持 DFlash2 的模型的 decode 也用 DFlash2 测量 | 3 | 54 | 162 | 0.2 | 54 |
 
 
 ## 模型
 
 | 引擎 | family | model | GB | 类别 | 测量的版本（仓库 @ 提交，RUN_ID 的 models.json） |
 | --- | --- | --- | ---: | --- | --- |
-| Strata | qwen | Q2_0 | 67.3 | 原始权重量化（ISTA） | [ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF @ `ed59f92`](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/tree/ed59f92082b1e93c0e96d60a8b11aab089b52f09) ([2026-11-06-main](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-06-main/models.json), [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/models.json)) |
-| Strata | qwen | IQ2_XS | 68.0 | 原始权重量化（ISTA） | [ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF @ `ed59f92`](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/tree/ed59f92082b1e93c0e96d60a8b11aab089b52f09) ([2026-11-06-main](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-06-main/models.json), [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/models.json)) |
-| Strata | qwen | IQ3_XXS | 75.8 | 原始权重量化（ISTA） | [ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF @ `ed59f92`](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/tree/ed59f92082b1e93c0e96d60a8b11aab089b52f09) ([2026-11-06-main](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-06-main/models.json), [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/models.json)) |
-| Strata | qwen | IQ3_S | 83.6 | 原始权重量化（ISTA） | [ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF @ `ed59f92`](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF/tree/ed59f92082b1e93c0e96d60a8b11aab089b52f09) ([2026-11-06-main](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-06-main/models.json), [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/models.json)) |
-| Strata | coder | IQ1_M | 58.4 | expert 减半的剪枝版 | [ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF @ `5348543`](https://huggingface.co/ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-Coder-GGUF/tree/5348543e0147355ac9cbcb031184a3546350988e) ([2026-11-08-gyro-coder](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-08-gyro-coder/models.json), [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/models.json)) |
-| Strata | gyro | Gyro-S (v1) | 58.5 | 原始权重量化（trellis，最初的版本） | [agentionai/Qwen3.8-Flash-Next-Gyro-GGUF @ `1ada084`](https://huggingface.co/agentionai/Qwen3.8-Flash-Next-Gyro-GGUF/tree/1ada08422e404aca51ab9df665f089f34c419c6b) ([2026-11-08-gyro-coder](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-08-gyro-coder/models.json), [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/models.json)) |
-| Strata | gyro | Gyro-M (v1) | 92.0 | 原始权重量化（trellis，最初的版本） | [agentionai/Qwen3.8-Flash-Next-Gyro-GGUF @ `1ada084`](https://huggingface.co/agentionai/Qwen3.8-Flash-Next-Gyro-GGUF/tree/1ada08422e404aca51ab9df665f089f34c419c6b) ([2026-11-06-main](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-06-main/models.json), [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/models.json)) |
-| Strata | unsloth | UD-IQ1_M (v3.1) | 68.0 | 原始权重量化（Unsloth v3.1） | [unsloth/Qwen3.8-Flash-Next-GGUF @ `d962011`](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/d96201194f103c906994f283f504209dc8d2a10c) ([2026-11-06-main](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-06-main/models.json), [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/models.json)) |
-| Strata | unsloth | UD-Q2_0 (v3.1) | 70.5 | 原始权重量化（Unsloth v3.1） | [unsloth/Qwen3.8-Flash-Next-GGUF @ `d962011`](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/d96201194f103c906994f283f504209dc8d2a10c) ([2026-11-06-main](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-06-main/models.json), [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/models.json)) |
-| Strata | unsloth | UD-IQ2_XS (v3.1) | 75.8 | 原始权重量化（Unsloth v3.1） | [unsloth/Qwen3.8-Flash-Next-GGUF @ `d962011`](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/d96201194f103c906994f283f504209dc8d2a10c) ([2026-11-06-main](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-06-main/models.json), [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/models.json)) |
-| Strata | unsloth | UD-Q2_K_XL (v3.1) | 79.6 | 原始权重量化（Unsloth v3.1） | [unsloth/Qwen3.8-Flash-Next-GGUF @ `d962011`](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/d96201194f103c906994f283f504209dc8d2a10c) ([2026-11-06-main](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-06-main/models.json), [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/models.json)) |
 | Sync-Strata | sync | Sync-XS | 24.1 | Sync-Strata 的量化（适合 24 GB 及以下内存） | 无记录 (2026-11-19-sync-r10) |
 | Sync-Strata | sync | Sync-S | 28.1 | Sync-Strata 的量化（适合 32 GB 内存） | 无记录 (2026-11-19-sync-r10) |
 | Sync-Strata | sync | Sync-M | 34.6 | Sync-Strata 的量化（适合 48 GB 及以上内存） | 无记录 (2026-11-19-sync-r10) |
-| Strata | qwen4-35b-a3b | Compact | 33.3 | Strata 的量化（另一模型 Qwen4-35B-A3B，最小，含 PLE-Q8_0 表） | [strata-engine/Qwen4-35B-A3B-Strata @ `e41f363`](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/tree/e41f3637798568c4e0f7844bf14c217bbbe0f69e) ([2026-12-07-qwen4](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-07-qwen4/models.json)) |
-| Strata | qwen4-35b-a3b | UD-IQ3_XXS | 28.7 | Unsloth 的量化（另一模型 Qwen4-35B-A3B，最小的 GGUF） | [unsloth/Qwen4-35B-A3B-GGUF @ `85a5118`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c) ([2026-12-07-qwen4](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-07-qwen4/models.json)) |
-| Strata | qwen4-35b-a3b | GSQ-RCO-IQ3_S | 38.4 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO，3.50 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) + [unsloth/Qwen4-35B-A3B-GGUF @ `85a5118`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-08-qwen4-gsq/models.json)) |
-| Strata | qwen4-35b-a3b | GSQ-RCO-IQ3_XXS | 37.3 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO，3.25 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-08-qwen4-gsq/models.json)) |
-| Strata | qwen4-35b-a3b | GSQ-RCO-IQ2_S | 35.1 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO，2.75 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-08-qwen4-gsq/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ2_XS | 11.0 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-25-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-25-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ2_S | 11.8 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-25-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-25-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ3_XXS | 12.6 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-25-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-25-glimmer/models.json)) |
-| Strata | glimmer | GSQ-RCO-IQ3_S | 13.4 | ISTA-DASLab 的量化（Muse-Glimmer 1.5 30B，GSQ-RCO） | 无记录 ([2026-12-23-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-23-glimmer/models.json), [2026-12-25-glimmer](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-25-glimmer/models.json)) |
 
 
 ## 所有用例的共同条件

@@ -1,7 +1,7 @@
 """The recipe: what a run measures, as one text that can be pasted, kept and compared.
 
     jbench-recipe/1
-    engine: strata (track exact)
+    engine: sync-strata (track exact)
     driver: plain
     preset: standard
     tasks: long-read

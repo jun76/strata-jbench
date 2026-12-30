@@ -15,6 +15,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import engines  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 PATH = ROOT / 'bench.json'
 
@@ -27,22 +29,14 @@ PARAMS = {
     'division': ('plain', str,
                  'How the models are driven (divisions/README.md): plain (the engine API directly) or a harness '
                  'division (dsh, strata, opencode, hermes, pi). Only a division whose status is active can be measured.'),
-    'engine': ('strata', str,
-               'What is measured (catalog/engines/): strata (Strata itself), a derived engine with an adapter '
-               '(sync-strata), or endpoint (attach to a URL the user started; nothing about its launch is checked). '
-               'A run measures one engine; its models are the catalog\'s builds for that engine.'),
+    'engine': (engines.DEFAULT, str, 'Fixed by the branch. Recorded for reproducibility.'),
     'track': ('exact', str,
               'How the engine is set. exact: every approximation that changes the output is off (the engine\'s entry in '
               'catalog/engines/ says which; Sync-Strata: tail skip R10). default: the engine as it comes. custom: anything '
-              'else (an attached endpoint is always custom). Results of different tracks are never mixed.'),
+              'else. Results of different tracks are never mixed.'),
     'engine_path': (None, str,
                     'Where the engine is, when it is not the one jbench fetched into tools/engines/<engine>/<version>/ '
                     '(tools/provision.json records it; python3 -I scripts/provision.py).'),
-    'engine_url': (None, str,
-                   'engine "endpoint" only: the URL of the running engine, e.g. "http://127.0.0.1:8080".'),
-    'engine_note': (None, str,
-                    'engine "endpoint" only: what the user says is running there (the engine, its version, how it was '
-                    'started). Kept as said in the run\'s engine.json; jbench cannot check it.'),
     'engine_outdated_ok': (None, str,
                            'Preflight fails when a newer release of the engine is out (Strata: strata update --check; '
                            'Sync-Strata: its latest GitHub release against the catalog pin). Update first; or, when the '
@@ -113,7 +107,13 @@ def read(path=None):
 
 def problems(own):
     out = []
+    if engines.DEFAULT != 'strata' and own.get('division', 'plain') != 'plain':
+        out.append('Sync-Strata supports only the plain division')
+    if own.get('engine', engines.DEFAULT) != engines.DEFAULT:
+        out.append(f'this branch measures only {engines.DEFAULT}')
     for k, v in own.items():
+        if k in ('engine_url', 'engine_note') and v is None:  # saved configurations before the split
+            continue
         if k not in PARAMS:
             out.append(f'unknown key {k!r} (python3 -I scripts/bench.py config lists them)')
             continue
@@ -145,15 +145,8 @@ def get(key):
 
 
 def of_engine(engine_id):
-    """The test a plan row passes when this engine can be asked it. An engine jbench starts itself: the rows made for
-    it. An attach-only engine: jbench cannot start it again, so the cases of one start at the usual context, whatever
-    engine the build is listed under (the user says which model is loaded: "models")."""
-    import engines
-    e = engines.entry(engine_id or engines.DEFAULT)
-    if e['managed']:
-        return lambda r: r.get('engine', engines.DEFAULT) == e['id']
-    return lambda r: (r['step'] in e['steps'] and not r['launch_opts'] and r['context'] == 131072 and r['restarts'] == 1
-                      and r.get('engine', engines.DEFAULT) == engines.DEFAULT)
+    engines.entry(engine_id or engines.DEFAULT)
+    return lambda r: r.get('engine', 'strata') == engines.DEFAULT
 
 
 def select(rows, cfg):

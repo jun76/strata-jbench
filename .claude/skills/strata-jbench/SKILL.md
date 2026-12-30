@@ -6,8 +6,7 @@ description: Measure local LLM inference engines (Strata and engines derived fro
 # strata-jbench
 
 strata-jbench measures local LLM inference engines under fixed, repeatable conditions and publishes the results with
-everything needed to run them again. One run measures **one engine** (Strata, a derived engine, or an endpoint the
-user started) on **one environment** (this PC's hardware) through **one driver** (the engine's API directly, or an
+everything needed to run them again. One run measures **one engine** (fixed by this branch) on **one environment** (this PC's hardware) through **one driver** (the engine's API directly, or an
 agent harness), for the **models** and **tasks** chosen. What was chosen is one text, the **recipe**; its id says which
 ruler was used.
 
@@ -25,7 +24,7 @@ in the system without the user's word.
 | start, resume, watch, stop a run; a run failed or is stuck; a run ended | [references/run.md](references/run.md) |
 | see or check results, rebuild the pages | [references/review.md](references/review.md) |
 | make a run final, commit it, share results from another PC | [references/publish.md](references/publish.md) |
-| measure another engine (a derived engine, an engine already running) | [references/engines.md](references/engines.md) |
+| check the branch engine and track | [references/engines.md](references/engines.md) |
 | add or change a model, a case, a task, a headline number | [references/extend.md](references/extend.md) |
 | know where a file is | [references/files.md](references/files.md) |
 | understand a Strata behaviour the runner works around | [references/strata-notes.md](references/strata-notes.md) |
@@ -35,7 +34,7 @@ in the system without the user's word.
 1. **Where are we.** `scripts/jb where` (the environment this hardware matches, the engines here, what bench.json
    says, whether a run is alive). No matching environment: [references/setup.md](references/setup.md) 2.0.
 2. **Choose.** `scripts/jb configure` builds the configurator and prints its path; open it for the user (the browser
-   pane if you have one, else give the path). The user picks the engine, the models and the tasks, sees the time and
+   pane if you have one, else give the path). The user picks the models and the tasks, sees the time and
    the metrics covered, and pastes the recipe back. `scripts/jb recipe --apply FILE` writes it into bench.json.
    A user who already knows what they want may just say it: write bench.json and show `scripts/jb recipe`.
 3. **Show the plan and what is missing.** `scripts/jb plan` (cases, requests, hours) and `scripts/jb check` (what the
