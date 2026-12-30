@@ -45,7 +45,7 @@ def display_model(family, model):
 DERIVATIVE = {k for k, e in _BUILD.items() if e.get('derivative')}
 # The engines that run a build (catalog "engines"; Strata where it says nothing), and the engine a plan is being built
 # for: a build in another engine's format is that engine's alone (Sync-Strata's Sync-XS / S / M).
-ENGINES_OF = {k: e.get('engines') or [engines.DEFAULT] for k, e in _BUILD.items()}
+ENGINES_OF = {k: e.get('engines') or ['strata'] for k, e in _BUILD.items()}
 ENGINE = engines.DEFAULT
 # The environment's reference model and the representatives of Tiers 4b, 4c and 5: set per environment by use_env, from
 # env.json "ref" or Strata's own pick for its RAM + VRAM (envs.ref), and from roles (representatives()), never from a
@@ -241,32 +241,22 @@ def tier1_cases(tier, step, fam, model, **kw):
 
 
 def build(cfg):
-    """Every case of the environment: each engine jbench starts itself (catalog/engines/, "managed") gets the cases of
-    its own builds, limited to what the engine's entry allows ("steps", "max_context"); a row's "engine" says whose it
-    is. An attach-only engine has no rows of its own: it borrows the plain ones (config.select)."""
-    global ENGINE
+    """Only the branch engine's builds, supported steps and contexts."""
     division = envs.load_division(envs.division())
-    rows = []
-    for e in engines.entries():
-        if not e['managed'] or (division.get('harness') and e['id'] != engines.DEFAULT):
-            continue
-        ENGINE = e['id']
-        part = _engine_rows(cfg, division)
-        if e['id'] != engines.DEFAULT:
-            # another engine takes none of Strata's launch options (the DFlash2 launches, Tier 5's variants)
-            part = [r for r in part if not r['launch_opts']]
-        part = [r for r in part if (not e.get('steps') or r['step'] in e['steps'])
-                and (not e.get('max_context') or r['context'] <= e['max_context'])]
-        for r in part:
-            r['engine'] = e['id']
-        rows += part
-    ENGINE = engines.DEFAULT
+    e = engines.entry(ENGINE)
     use_env(cfg)
+    if division.get('harness') and ENGINE != 'strata':
+        return []
+    rows = [r for r in _engine_rows(cfg, division)
+            if (ENGINE == 'strata' or not r['launch_opts'])
+            and (not e.get('steps') or r['step'] in e['steps'])
+            and (not e.get('max_context') or r['context'] <= e['max_context'])]
+    for r in rows:
+        r['engine'] = ENGINE
     return finish(rows, cfg)
 
 
 def _engine_rows(cfg, division):
-    use_env(cfg)
     if division.get('harness'):
         return harness_build(division)
     names = {(f, m) for f, m, *_ in env_models()}
@@ -528,7 +518,7 @@ def use_env(cfg):
     ASSUME_ENV = {**ASSUME, **(cfg.get('assume') or {})}
     models = env_models()
     want = tuple((envs.ref(cfg) or '').split()) or None
-    if ENGINE != engines.DEFAULT:
+    if ENGINE != 'strata':
         want = None      # the reference is Strata's recommendation: another engine has none
     elif want not in {(f, m) for f, m, *_ in models}:
         print(f'{cfg["id"]}: the reference model {" ".join(want) if want else "(none: no Strata source to ask)"} is not '

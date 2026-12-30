@@ -33,6 +33,13 @@
    `master`, `/ (root)`; `.nojekyll` keeps files as they are). Its root `index.html` (written by `publish.py`) sends
    readers to the repository's README. Pages is free only for a public repository.
 
+## Serving the Sync-Strata branch
+
+GitHub Pages deploys master. When publishing a Sync-Strata run, keep its records and case lists on
+`sync-strata`. Copy only its new fixed snapshot to the same relative path on master and its standalone
+configurator to `sync-strata/configurator/index.html` on master. Use the Sync-Strata configurator URL on
+the hosted copy. Do not run the Strata chart generator on a Sync-Strata run.
+
 ## Results from another PC
 
 Anyone can measure with the same recipe and offer the results: a run made final on their PC is the folder

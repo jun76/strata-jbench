@@ -29,6 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 import config  # noqa: E402
+import engines  # noqa: E402
 ENVS = ROOT / 'envs'
 DIVISIONS = ROOT / 'divisions'
 RAM_TOLERANCE = 0.03      # MemTotal moves a little between kernels and firmware settings, not by a whole module
@@ -146,6 +147,8 @@ def division(explicit=None, measuring=False):
     measuring=True: it must be active."""
     div_id = explicit or os.environ.get('BENCH_DIVISION') or config.get('division') or 'plain'
     cfg = load_division(div_id)
+    if measuring and engines.DEFAULT != 'strata' and div_id != 'plain':
+        raise SystemExit('Sync-Strata supports only the plain division')
     if measuring and cfg.get('status') != 'active':
         raise SystemExit(f'division {div_id!r} is {cfg.get("status")!r}, not measured yet (divisions/{div_id}/division.json)')
     return div_id
@@ -242,7 +245,7 @@ def run_dirs(env_id, published_only=False, div=None):
     for root in ([WORK] if not published_only else []) + [PUBLISHED]:
         for d in (root / division(div) / env_id).glob('*/'):
             if d.is_dir() and not d.name.startswith('test-'):
-                if not comparable(d):
+                if engines.of_run(d)[0] != engines.DEFAULT or not comparable(d):
                     continue
                 if UNTIL is not None and (root != PUBLISHED or not finished(d) or finished_ts(d) > UNTIL):
                     continue

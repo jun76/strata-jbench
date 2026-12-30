@@ -168,14 +168,14 @@ def check(env_id, div):
     models, dflash = needed(env_id, div)
     settings = config.load()
     engine_id = settings.get('engine') or engines.DEFAULT
-    if engine_id == engines.DEFAULT:
+    if engine_id == 'strata':
         items = model_items(models)
         if dflash:
             items.append(dflash2_item(dflash))
     else:
         # another engine: its adapter says what is missing (the engine itself, its models)
         eng = engines.get(engine_id, track=settings.get('track'), dry=True, run_dir=ROOT / 'run-status',
-                          **{k: settings.get(k) for k in ('engine_url', 'engine_path', 'engine_note')})
+                          engine_path=settings.get('engine_path'))
         p = eng.probe()
         items = eng.needs(models) or [{'item': f'engine:{engine_id}', 'what': f'{eng.info["label"]} {p.get("version") or ""}'.strip(),
                                        'state': 'ok' if p['ok'] else 'missing', 'detail': p.get('reason', ''), 'fix': ''}]

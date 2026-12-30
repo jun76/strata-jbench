@@ -18,7 +18,7 @@
 | 主板 | ASUSTeK COMPUTER INC. PRIME Z890-P WIFI |
 | 模型存放 | <strong>SanDisk SD9SB8W1 (SATA SSD)</strong> · SATA SSD 连接（读取最高约 0.55 GB/s，仅为 NVMe 的几分之一）。放不进 RAM + VRAM 的权重需要重读，模型会因此变慢 |
 | OS | Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic) |
-| 推理引擎 | strata 0.2.41 (build 0.1.93) · Sync-Strata 0.1.1 |
+| 推理引擎 | strata 0.2.41 (build 0.1.93) |
 
 未使用 Strata 桌面应用。用 CLI <code>strata launch --no-tui</code> 在专用端口（18600）启动引擎，由 <code>scripts/bench_runner.py</code> 直接调用其 OpenAI 兼容的 HTTP API（<code>POST /v1/chat/completions</code>，流式）进行测量。只有 Tier 2 是对同一引擎运行 Strata 自带的基准测试 <code>strata bench run --suite standard-v1</code>。
 
@@ -26,12 +26,12 @@
 
 ## 概要
 
-- 用例: 1,580
-- 正式测量请求: 5,214
-- 引擎启动: 147
+- 用例: 1,526
+- 正式测量请求: 5,052
+- 引擎启动: 144
 - 预估: 54 小时
 - 基准模型: qwen IQ3_S （env.json 的 ref，否则为 Strata 针对此 RAM + VRAM 推荐的模型）
-- 完成: 1,485
+- 完成: 1,431
 - 失败: 26
 
 
@@ -40,7 +40,7 @@
 | Tier | 内容 | 模型 | 用例 | 请求 | 预估 h | 完成 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | [0](tier-0.zh.md) | 验证测量工具（基准模型 × 启动 3 次、用 Gyro-S 对照作者的数值、确认编程成果的展开） | 2 | 25 | 183 | 1.2 | 25 |
-| [1](tier-1.zh.md) | 所有模型的基础速度（decode 5 种 × temperature 3 档，prefill 4K / 32K / 128K）；支持 DFlash2 的模型的 decode 也用 DFlash2 测量 | 23 | 564 | 1,692 | 3.4 | 562 |
+| [1](tier-1.zh.md) | 所有模型的基础速度（decode 5 种 × temperature 3 档，prefill 4K / 32K / 128K）；支持 DFlash2 的模型的 decode 也用 DFlash2 测量 | 20 | 510 | 1,530 | 3.2 | 508 |
 | [2](tier-2.zh.md) | 官方 standard-v1（thinking xhigh，temperature 1.0），整个套件 3 次 | 20 | 300 | 900 | 3.4 | 300 |
 | [3](tier-3.zh.md) | 推理 effort none / high × 4 题，编程（帆船）仅 high（所有模型） | 20 | 180 | 540 | 11.3 | 180 |
 | [4a](tier-4a.zh.md) | 预留上下文的代价（128K / 256K / 1M 下相同的 4K 输入） | 20 | 55 | 165 | 1.4 | 55 |
@@ -65,9 +65,6 @@
 | Strata | unsloth | UD-Q2_0 (v3.1) | 70.5 | 原始权重量化（Unsloth v3.1） | [unsloth/Qwen3.8-Flash-Next-GGUF @ `d962011`](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/d96201194f103c906994f283f504209dc8d2a10c) ([2026-11-06-main](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-06-main/models.json), [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/models.json)) |
 | Strata | unsloth | UD-IQ2_XS (v3.1) | 75.8 | 原始权重量化（Unsloth v3.1） | [unsloth/Qwen3.8-Flash-Next-GGUF @ `d962011`](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/d96201194f103c906994f283f504209dc8d2a10c) ([2026-11-06-main](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-06-main/models.json), [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/models.json)) |
 | Strata | unsloth | UD-Q2_K_XL (v3.1) | 79.6 | 原始权重量化（Unsloth v3.1） | [unsloth/Qwen3.8-Flash-Next-GGUF @ `d962011`](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/d96201194f103c906994f283f504209dc8d2a10c) ([2026-11-06-main](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-06-main/models.json), [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/models.json)) |
-| Sync-Strata | sync | Sync-XS | 24.1 | Sync-Strata 的量化（适合 24 GB 及以下内存） | 无记录 (2026-11-19-sync-r10) |
-| Sync-Strata | sync | Sync-S | 28.1 | Sync-Strata 的量化（适合 32 GB 内存） | 无记录 (2026-11-19-sync-r10) |
-| Sync-Strata | sync | Sync-M | 34.6 | Sync-Strata 的量化（适合 48 GB 及以上内存） | 无记录 (2026-11-19-sync-r10) |
 | Strata | qwen4-35b-a3b | Compact | 33.3 | Strata 的量化（另一模型 Qwen4-35B-A3B，最小，含 PLE-Q8_0 表） | [strata-engine/Qwen4-35B-A3B-Strata @ `e41f363`](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/tree/e41f3637798568c4e0f7844bf14c217bbbe0f69e) ([2026-12-07-qwen4](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-07-qwen4/models.json)) |
 | Strata | qwen4-35b-a3b | UD-IQ3_XXS | 28.7 | Unsloth 的量化（另一模型 Qwen4-35B-A3B，最小的 GGUF） | [unsloth/Qwen4-35B-A3B-GGUF @ `85a5118`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c) ([2026-12-07-qwen4](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-07-qwen4/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-IQ3_S | 38.4 | ISTA-DASLab 的量化（另一模型 Qwen4-35B-A3B，GSQ-RCO，3.50 bpw） | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) + [unsloth/Qwen4-35B-A3B-GGUF @ `85a5118`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-08-qwen4-gsq/models.json)) |

@@ -976,7 +976,6 @@ def main():
     ap.add_argument('--ids', default='', help='only these case ids (comma separated)')
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--env', default='', help='the environment (default: the one this hardware matches)')
-    ap.add_argument('--engine', default='', help='the engine (catalog/engines/; default: bench.json "engine", else strata)')
     ap.add_argument('--track', default='', help='exact, default or custom (default: bench.json "track", else exact)')
     a = ap.parse_args()
     P_CORES = lscpu_pcores()
@@ -1001,7 +1000,7 @@ def main():
     ids = set(filter(None, a.ids.split(',')))
     rows = [json.loads(l) for l in (envs.plan_dir(env_id) / 'cases.jsonl').read_text().splitlines()]
     settings = config.load()
-    engine_id = a.engine or settings.get('engine') or engines.DEFAULT
+    engine_id = engines.DEFAULT
     mine = config.of_engine(engine_id)
     rows = [r for r in rows if r['step'] in steps and (not models or (r['family'], r['model']) in models)
             and (not ids or r['id'] in ids) and mine(r)]
@@ -1013,10 +1012,10 @@ def main():
             rows = [r for r in rows if r['id'] in picked]
     ENGINE = engines.get(engine_id, host=HOST, port=PORT, gpu=GPU, launch_timeout=LAUNCH_TIMEOUT, run_dir=run_dir,
                          p_cores=P_CORES, track=a.track or settings.get('track'), dry=a.dry_run,
-                         **{k: settings.get(k) for k in ('engine_url', 'engine_note', 'engine_path')})
+                         engine_path=settings.get('engine_path'))
     if not (run_dir / 'machine.json').exists():
         machine = {**machine_info.collect(P_CORES, cfg.get('memory'), GPU), 'env_id': env_id, 'created_at': now()}
-        if ENGINE.id != engines.DEFAULT and not a.dry_run:   # the "Test system" box names the engine measured
+        if ENGINE.id != 'strata' and not a.dry_run:   # the "Test system" box names the engine measured
             machine['env']['strata'] = f'{ENGINE.info["label"]} {ENGINE.probe().get("version") or ""}'.strip()
         (run_dir / 'machine.json').write_text(json.dumps(machine, indent=2, ensure_ascii=False) + '\n')
     # the env.json this start measured with (envs/ is outside Git): published with the run, and the pages read it

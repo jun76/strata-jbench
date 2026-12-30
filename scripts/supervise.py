@@ -109,7 +109,7 @@ def stop_engine(run_dir, cfg):
     import engines
     try:
         engines.get(cfg.get('engine') or engines.DEFAULT, run_dir=run_dir, track=cfg.get('track'), dry=True,
-                    **{k: cfg.get(k) for k in ('engine_url', 'engine_path', 'engine_note')}).stop()
+                    engine_path=cfg.get('engine_path')).stop()
     except (SystemExit, OSError, RuntimeError, subprocess.SubprocessError) as e:
         print(f'the engine could not be stopped: {e}', file=sys.stderr)
 

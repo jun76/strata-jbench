@@ -18,7 +18,7 @@ One table of cases per Tier (a row per case). Every parameter and result: the CS
 | Motherboard | MSI Z790 GAMING PLUS WIFI (MS-7E06) |
 | Model storage | Fanxiang S880E 2TB (NVMe) |
 | OS | Ubuntu 26.10 (Linux 7.3.0-23-generic) |
-| Inference engine | strata 0.2.46 (build 0.1.98) · Sync-Strata 0.2.0 |
+| Inference engine | strata 0.2.46 (build 0.1.98) |
 
 The Strata desktop app is not used. The CLI (<code>strata launch --no-tui</code>) starts the engine on a dedicated port (18600), and <code>scripts/bench_runner.py</code> calls its OpenAI-compatible HTTP API (<code>POST /v1/chat/completions</code>, streaming) directly. Only Tier 2 runs Strata's bundled benchmark, <code>strata bench run --suite standard-v1</code>, against the same engine.
 
@@ -26,12 +26,12 @@ environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-30-hy41-
 
 ## Overview
 
-- cases: 3,877
-- measured requests: 12,879
-- engine launches: 281
-- estimate: 71 h
+- cases: 3,732
+- measured requests: 12,444
+- engine launches: 271
+- estimate: 69 h
 - reference model: qwen IQ3_S (env.json "ref", else the model Strata recommends for this RAM + VRAM)
-- done: 3,601
+- done: 3,456
 - failed: 113
 
 
@@ -40,10 +40,10 @@ environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-30-hy41-
 | Tier | what | models | cases | requests | est. h | done |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | [0](tier-0.en.md) | validating the harness (the reference model × 3 launches, Gyro-S against the author's figures, unpacking the coding result) | 2 | 25 | 183 | 0.5 | 25 |
-| [1](tier-1.en.md) | base speed of every model (5 decode kinds × 3 temperatures, prefill 4K / 32K / 128K); decode also with DFlash2 on the models that have it | 68 | 1,554 | 4,662 | 6.4 | 1482 |
+| [1](tier-1.en.md) | base speed of every model (5 decode kinds × 3 temperatures, prefill 4K / 32K / 128K); decode also with DFlash2 on the models that have it | 63 | 1,464 | 4,392 | 6.0 | 1392 |
 | [2](tier-2.en.md) | the official standard-v1 (thinking xhigh, temperature 1.0), the whole suite 3 times | 63 | 945 | 2,835 | 8.8 | 915 |
-| [3](tier-3.en.md) | reasoning effort none / high × 4 tasks, the coding task (sailing ship) at high only (every model) | 68 | 607 | 1,821 | 21.8 | 588 |
-| [4a](tier-4a.en.md) | the cost of reserving context (the same 4K input at 128K / 256K / 1M) | 68 | 178 | 534 | 3.5 | 175 |
+| [3](tier-3.en.md) | reasoning effort none / high × 4 tasks, the coding task (sailing ship) at high only (every model) | 63 | 562 | 1,686 | 20.1 | 543 |
+| [4a](tier-4a.en.md) | the cost of reserving context (the same 4K input at 128K / 256K / 1M) | 63 | 168 | 504 | 3.3 | 165 |
 | [4b](tier-4b.en.md) | long inputs within the trained length (32K / 128K / 256K; the reference model, the largest of each family, the smallest) | 17 | 204 | 612 | 4.7 | 100 |
 | [4c](tier-4c.en.md) | long inputs in the extended range (512K / 1M; the reference model, the smallest and the largest) | 9 | 72 | 216 | 20.2 | 24 |
 | [4d](tier-4d.en.md) | the effect of YaRN (the reference model, same input, only the setting changes) | 1 | 16 | 48 | 1.1 | 16 |
@@ -83,10 +83,6 @@ environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-30-hy41-
 | Strata | nvfp4 | NVFP4 | 128.0 | quantized from the original weights (GPTQ) | [Maximilian228/Qwen3.8-Flash-Next-NVFP4-GPTQ-Strata @ `640a1db`](https://huggingface.co/Maximilian228/Qwen3.8-Flash-Next-NVFP4-GPTQ-Strata/tree/640a1db97446ddd5e89d2b70ecd0297987192c93) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json), [2026-11-27-fix](../../../published/plain/rtx5090-128g/2026-11-27-fix/models.json)) |
 | Strata | nvfp4 | NVFP4-NVIDIA | 128.0 | quantized from the original weights (RTN) | [Maximilian228/Qwen3.8-Flash-Next-NVIDIA-NVFP4-Strata @ `cca8f7f`](https://huggingface.co/Maximilian228/Qwen3.8-Flash-Next-NVIDIA-NVFP4-Strata/tree/cca8f7fee5ce0af932097340a75e06df25c4e57d) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
 | Strata | nvfp4 | NVFP4-QAD | 102.3 | retrained for FP4 | [nvidia/Qwen3.8-Flash-Next-FP4-Local @ `b9ce18a`](https://huggingface.co/nvidia/Qwen3.8-Flash-Next-FP4-Local/tree/b9ce18a6887e18c089fdea8509a33e63429a3300) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
-| Sync-Strata | sync | Sync-XS | 24.1 | Sync-Strata's quantization (for 24 GB of RAM or less) | not recorded (2026-12-13-sync-0.2.0) |
-| Sync-Strata | sync | Sync-S | 28.1 | Sync-Strata's quantization (for 32 GB of RAM) | not recorded (2026-12-13-sync-0.2.0) |
-| Sync-Strata | sync | Sync-M | 34.6 | Sync-Strata's quantization (for 48 GB of RAM or more) | not recorded (2026-12-13-sync-0.2.0) |
-| Sync-Strata | sync | Sync-L | 47.6 | Sync-Strata's quantization (the largest, from Sync-Strata 0.2.0) | not recorded (2026-12-13-sync-0.2.0) |
 | Strata | hy4-flash | SQ-64 | 62.0 | Strata's quantization (another model, Hy4-Flash; for 64 GB of RAM) | [strata-engine/Hy4-Flash-Strata @ `995bac2`](https://huggingface.co/strata-engine/Hy4-Flash-Strata/tree/995bac227ab7e0d221772be641e2b5954a9fac06) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
 | Strata | hy4-flash | SQ-96 | 89.6 | Strata's quantization (another model, Hy4-Flash; for 96 GB of RAM) | [strata-engine/Hy4-Flash-Strata @ `995bac2`](https://huggingface.co/strata-engine/Hy4-Flash-Strata/tree/995bac227ab7e0d221772be641e2b5954a9fac06) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
 | Strata | hy4-flash | SQ-128 | 113.7 | Strata's quantization (another model, Hy4-Flash; for 128 GB of RAM, the closest to the original weights) | [strata-engine/Hy4-Flash-Strata @ `995bac2`](https://huggingface.co/strata-engine/Hy4-Flash-Strata/tree/995bac227ab7e0d221772be641e2b5954a9fac06) ([2026-11-25-main](../../../published/plain/rtx5090-128g/2026-11-25-main/models.json)) |
@@ -115,7 +111,6 @@ environment <code>rtx5090-128g</code> · as recorded for RUN_ID 2026-12-30-hy41-
 | Strata | qwen4-35b-a3b | GSQ-RCO-Q3_K | 38.4 | ISTA-DASLab's quantization (another model, Qwen4-35B-A3B; a GSQ-RCO K-quant, 3.50 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `fb2076c`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/fb2076cf859b596140ca665b2f51b4d5ed91568d) ([2026-12-16-kquants](../../../published/plain/rtx5090-128g/2026-12-16-kquants/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-Q3_K_XL | 40.5 | ISTA-DASLab's quantization (another model, Qwen4-35B-A3B; a GSQ-RCO K-quant, 4.00 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `fb2076c`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/fb2076cf859b596140ca665b2f51b4d5ed91568d) ([2026-12-16-kquants](../../../published/plain/rtx5090-128g/2026-12-16-kquants/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-Q4_K_S | 42.7 | ISTA-DASLab's quantization (another model, Qwen4-35B-A3B; a GSQ-RCO K-quant, 4.50 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `fb2076c`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/fb2076cf859b596140ca665b2f51b4d5ed91568d) ([2026-12-16-kquants](../../../published/plain/rtx5090-128g/2026-12-16-kquants/models.json)) |
-| Sync-Strata | melc | Melc-L | 27.0 | Sync-Strata's quantization (another model, Qwen4-35B-A3B, 3.0 bits, from Sync-Strata 0.2.0; its size is the 12.9 GB pack plus the 2.6 GB trunk and the 11.5 GB PLE table only this model reads) | not recorded (2026-12-13-sync-0.2.0) |
 | Strata | glimmer | GSQ-RCO-IQ2_XS | 11.0 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
 | Strata | glimmer | GSQ-RCO-IQ2_S | 11.8 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |
 | Strata | glimmer | GSQ-RCO-IQ3_XXS | 12.6 | ISTA-DASLab quantization (Muse-Glimmer 1.5 30B, GSQ-RCO) | not recorded ([2026-12-25-glimmer](../../../published/plain/rtx5090-128g/2026-12-25-glimmer/models.json)) |

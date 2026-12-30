@@ -18,7 +18,7 @@ One table of cases per Tier (a row per case). Every parameter and result: the CS
 | Motherboard | ASUSTeK COMPUTER INC. PRIME Z890-P WIFI |
 | Model storage | <strong>SanDisk SD9SB8W1 (SATA SSD)</strong> · attached over SATA SSD (reads top out near 0.55 GB/s, a fraction of NVMe): a model whose weights do not fit in RAM + VRAM is slowed by it |
 | OS | Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic) |
-| Inference engine | strata 0.2.41 (build 0.1.93) · Sync-Strata 0.1.1 |
+| Inference engine | strata 0.2.41 (build 0.1.93) |
 
 The Strata desktop app is not used. The CLI (<code>strata launch --no-tui</code>) starts the engine on a dedicated port (18600), and <code>scripts/bench_runner.py</code> calls its OpenAI-compatible HTTP API (<code>POST /v1/chat/completions</code>, streaming) directly. Only Tier 2 runs Strata's bundled benchmark, <code>strata bench run --suite standard-v1</code>, against the same engine.
 
@@ -26,12 +26,12 @@ environment <code>rtx5070-cu5_235-64g-sata</code> · as recorded for RUN_ID 2026
 
 ## Overview
 
-- cases: 1,580
-- measured requests: 5,214
-- engine launches: 147
+- cases: 1,526
+- measured requests: 5,052
+- engine launches: 144
 - estimate: 54 h
 - reference model: qwen IQ3_S (env.json "ref", else the model Strata recommends for this RAM + VRAM)
-- done: 1,485
+- done: 1,431
 - failed: 26
 
 
@@ -40,7 +40,7 @@ environment <code>rtx5070-cu5_235-64g-sata</code> · as recorded for RUN_ID 2026
 | Tier | what | models | cases | requests | est. h | done |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | [0](tier-0.en.md) | validating the harness (the reference model × 3 launches, Gyro-S against the author's figures, unpacking the coding result) | 2 | 25 | 183 | 1.2 | 25 |
-| [1](tier-1.en.md) | base speed of every model (5 decode kinds × 3 temperatures, prefill 4K / 32K / 128K); decode also with DFlash2 on the models that have it | 23 | 564 | 1,692 | 3.4 | 562 |
+| [1](tier-1.en.md) | base speed of every model (5 decode kinds × 3 temperatures, prefill 4K / 32K / 128K); decode also with DFlash2 on the models that have it | 20 | 510 | 1,530 | 3.2 | 508 |
 | [2](tier-2.en.md) | the official standard-v1 (thinking xhigh, temperature 1.0), the whole suite 3 times | 20 | 300 | 900 | 3.4 | 300 |
 | [3](tier-3.en.md) | reasoning effort none / high × 4 tasks, the coding task (sailing ship) at high only (every model) | 20 | 180 | 540 | 11.3 | 180 |
 | [4a](tier-4a.en.md) | the cost of reserving context (the same 4K input at 128K / 256K / 1M) | 20 | 55 | 165 | 1.4 | 55 |
@@ -65,9 +65,6 @@ environment <code>rtx5070-cu5_235-64g-sata</code> · as recorded for RUN_ID 2026
 | Strata | unsloth | UD-Q2_0 (v3.1) | 70.5 | quantized from the original weights (Unsloth v3.1) | [unsloth/Qwen3.8-Flash-Next-GGUF @ `d962011`](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/d96201194f103c906994f283f504209dc8d2a10c) ([2026-11-06-main](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-06-main/models.json), [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/models.json)) |
 | Strata | unsloth | UD-IQ2_XS (v3.1) | 75.8 | quantized from the original weights (Unsloth v3.1) | [unsloth/Qwen3.8-Flash-Next-GGUF @ `d962011`](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/d96201194f103c906994f283f504209dc8d2a10c) ([2026-11-06-main](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-06-main/models.json), [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/models.json)) |
 | Strata | unsloth | UD-Q2_K_XL (v3.1) | 79.6 | quantized from the original weights (Unsloth v3.1) | [unsloth/Qwen3.8-Flash-Next-GGUF @ `d962011`](https://huggingface.co/unsloth/Qwen3.8-Flash-Next-GGUF/tree/d96201194f103c906994f283f504209dc8d2a10c) ([2026-11-06-main](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-06-main/models.json), [2026-11-09-harbor-gyro-long-t5](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-11-09-harbor-gyro-long-t5/models.json)) |
-| Sync-Strata | sync | Sync-XS | 24.1 | Sync-Strata's quantization (for 24 GB of RAM or less) | not recorded (2026-11-19-sync-r10) |
-| Sync-Strata | sync | Sync-S | 28.1 | Sync-Strata's quantization (for 32 GB of RAM) | not recorded (2026-11-19-sync-r10) |
-| Sync-Strata | sync | Sync-M | 34.6 | Sync-Strata's quantization (for 48 GB of RAM or more) | not recorded (2026-11-19-sync-r10) |
 | Strata | qwen4-35b-a3b | Compact | 33.3 | Strata's quantization (another model, Qwen4-35B-A3B; the smallest, with the PLE-Q8_0 table) | [strata-engine/Qwen4-35B-A3B-Strata @ `e41f363`](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/tree/e41f3637798568c4e0f7844bf14c217bbbe0f69e) ([2026-12-07-qwen4](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-07-qwen4/models.json)) |
 | Strata | qwen4-35b-a3b | UD-IQ3_XXS | 28.7 | Unsloth's quantization (another model, Qwen4-35B-A3B; the smallest GGUF) | [unsloth/Qwen4-35B-A3B-GGUF @ `85a5118`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c) ([2026-12-07-qwen4](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-07-qwen4/models.json)) |
 | Strata | qwen4-35b-a3b | GSQ-RCO-IQ3_S | 38.4 | ISTA-DASLab's quantization (another model, Qwen4-35B-A3B; GSQ-RCO, 3.50 bpw) | [ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF @ `57c1c9f`](https://huggingface.co/ISTA-DASLab/Qwen4-35B-A3B-GSQ-RCO-GGUF/tree/57c1c9fe6aeb68330d48cbe970f17e514896ba88) + [unsloth/Qwen4-35B-A3B-GGUF @ `85a5118`](https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF/tree/85a51187d937d87d799be9a10fa30732ee31432c) ([2026-12-08-qwen4-gsq](../../../published/plain/rtx5070-cu5_235-64g-sata/2026-12-08-qwen4-gsq/models.json)) |

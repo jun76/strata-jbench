@@ -13,10 +13,10 @@ the user:
 - without one: give the user the absolute path.
 
 `#env=<id>` in the URL opens it on a given environment (the page picks this PC's by itself when it was built here),
-`#engine=<id>` on an engine, `#lang=ja|en|zh` in a language. `--published` writes `configurator/index.html`, the
+`#lang=ja|en|zh` in a language. `--published` writes `configurator/index.html`, the
 committed page GitHub Pages serves (published runs' environments only).
 
-On the page the user picks, top to bottom: the environment (for the time estimate), the engine and its track, the
+On the page the user picks, top to bottom: the environment (for the time estimate), the track for the fixed engine, the
 driver (the API directly, or a harness), the models, and the tasks (a preset, or task by task; each card shows what
 is sent, and opens to the prompt itself). The right column follows every click: the estimated time by task, the
 headline numbers the selection gives and what to add for the missing ones, the metrics covered, and the recipe.

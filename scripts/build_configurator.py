@@ -5,7 +5,7 @@
 
 The page is the skill's template (.claude/skills/strata-jbench/assets/configurator.template.html) with the catalog
 and, per environment, the plan's cases with their estimates written into it; nothing in the template names a model, an
-engine or a task. In the browser the reader picks an environment, an engine, models and tasks, sees which metrics
+engine or a task. In the browser the reader picks an environment, models and tasks, sees which metrics
 that covers and how long it takes, and copies the recipe (scripts/recipe.py) to hand to the agent.
 """
 import argparse
@@ -60,7 +60,6 @@ def rows_of(cfg, division, published_only):
         for group in catalog.headline_rows(h, plan).values():
             for r in group:
                 serves.setdefault(r['id'], []).append(h['id'])
-    endpoint = engines.entry('endpoint')
     out = []
     for r in plan:
         if r['step'] == '2':
@@ -72,9 +71,7 @@ def rows_of(cfg, division, published_only):
             key = f'{r["step"]}/{r["session"]}'
         out.append({'d': division, 'e': r['engine'], 'f': r['family'], 'm': r['model'], 't': r['task'], 's': r['step'],
                     'k': key, 'est': r['est_s'], 'l': round(launch), 'rq': r['requests'], 'fx': r['fixture'],
-                    'h': serves.get(r['id'], []), 'sc': r['size_class'], 'done': r['status'] == 'done',
-                    'a': int(r['step'] in endpoint['steps'] and not r['launch_opts'] and r['context'] == 131072
-                             and r['restarts'] == 1 and r['engine'] == engines.DEFAULT)})
+                    'h': serves.get(r['id'], []), 'sc': r['size_class'], 'done': r['status'] == 'done'})
     return out
 
 
@@ -82,6 +79,8 @@ def collect(published_only):
     was = os.environ.get('BENCH_DIVISION')
     divisions = []
     for d in envs.division_ids():
+        if engines.DEFAULT != 'strata' and d != 'plain':
+            continue
         cfg = envs.load_division(d)
         divisions.append({'id': d, 'status': cfg.get('status'), 'harness': cfg.get('harness'), 'label': cfg['label'],
                           'summary': cfg['summary'], 'pin': {k: (cfg.get('pin') or {}).get(k) for k in ('name', 'version')}})
@@ -100,7 +99,7 @@ def collect(published_only):
             if d['status'] == 'active':
                 rows += rows_of(cfg, d['id'], published_only)
         found.append({'id': env_id, 'label': envs.label(cfg), 'hardware': cfg.get('hardware') or {},
-                      'drafters': cfg.get('drafters'), 'local': env_id == local, 'ref': envs.ref(cfg), 'rows': rows})
+                      'drafters': cfg.get('drafters'), 'local': env_id == local, 'ref': envs.ref(cfg) if engines.DEFAULT == 'strata' else None, 'rows': rows})
     if was is None:
         os.environ.pop('BENCH_DIVISION', None)
     else:

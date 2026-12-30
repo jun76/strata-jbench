@@ -134,13 +134,9 @@ def collect(p_cores=None, memory=None, gpu_index=0):
 
 
 def latest_env(root, env_id, published_only=False):
-    """The env of the environment's newest run that has one (test- runs left out), else None. The box names the
-    engines measured there: Strata's line is the newest Strata run's, and each other engine's newest run adds its own
-    (engine.json says which engine a run measured)."""
+    """Newest machine description for this branch's engine."""
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    import engines
     import envs
-    found, others = None, {}
     for d in reversed(envs.run_dirs(env_id, published_only)):
         p = d / 'machine.json'
         try:
@@ -149,19 +145,8 @@ def latest_env(root, env_id, published_only=False):
             env = None
         if not env:
             continue
-        engine_id = engines.of_run(d)[0]
-        if engine_id != engines.DEFAULT:
-            others.setdefault(engine_id, env.get('strata'))
-        elif not found:
-            found = (env, p.parent.name)
-        if not found and not others.get(engine_id):
-            continue
-    if not found:
-        return None, None
-    env, run_id = found
-    if others:   # kept apart from Strata's own line: the page shows them only in that engine's view
-        env = {**env, 'other_engines': {k: v for k, v in others.items() if v}}
-    return env, run_id
+        return env, d.name
+    return None, None
 
 
 def env_for(root, cfg, published_only=False):

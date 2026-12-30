@@ -147,7 +147,7 @@ const TXT = {
   lenv: ['所要時間の目安を出すためのハードウェアです。自分の PC に近いものを選びます。', 'The hardware the time estimate is for. Pick the one closest to your PC.', '用于估算耗时的硬件。请选择最接近你电脑的一项。'],
   local: ['この PC', 'this PC', '本机'],
   engine: ['エンジン', 'Engine', '引擎'],
-  lengine: ['測る推論エンジンです。1 回の計測では 1 つのエンジンだけを測ります。', 'The inference engine to measure. One run measures one engine.', '要测量的推理引擎。一次测量只测一个引擎。'],
+  lengine: ['このブランチのエンジンは固定です。', 'The engine is fixed for this branch.', '此分支使用固定引擎。'],
   managed: ['jbench が起動・停止し、設定の反映を確認', 'jbench starts and stops it and checks the settings', '由 jbench 启动、停止并核对设置'],
   attach: ['接続のみ（起動時の設定は検証できない）', 'attach only (the launch cannot be checked)', '仅连接（无法核对启动方式）'],
   track: ['設定の系統', 'Track', '设置类别'],
@@ -197,7 +197,7 @@ const TXT = {
   gen: ['生成', 'generated', '生成于'], preview: ['確認用（この PC の環境と未公開の結果も含む）', 'preview (this PC\'s environments and unpublished results too)', '预览（含本机环境与未发布结果）'],
 };
 const LANGS = ['ja', 'en', 'zh'], LNAME = {ja: '日本語', en: 'English', zh: '中文'};
-const S = {lang: 'ja', env: 0, engine: 'strata', track: 'exact', driver: 'plain', models: new Set(), tasks: new Map(), preset: null};
+const S = {lang: 'ja', env: 0, engine: D.engines[0].id, track: 'exact', driver: 'plain', models: new Set(), tasks: new Map(), preset: null};
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v); } for (const k of kids.flat()) e.append(k?.nodeType ? k : document.createTextNode(k ?? '')); return e; };
 const t = (key, vars = {}) => { let s = (TXT[key] || [key, key, key])[LANGS.indexOf(S.lang)]; for (const [k, v] of Object.entries(vars)) s = s.replace('{' + k + '}', v); return s; };
@@ -207,15 +207,14 @@ const rich = text => String(text).split('`').map((part, i) => i % 2 ? el('code',
 const COLORS = ['--c0', '--c1', '--c2', '--c3', '--c4', '--c5', '--c6', '--c7', '--c8', '--c9', '--c10'];
 const taskColor = id => `var(${COLORS[D.tasks.findIndex(x => x.id === id) % COLORS.length]})`;
 const env = () => D.envs[S.env];
-const engine = () => D.engines.find(e => e.id === S.engine);
+const engine = () => D.engines[0];
 const division = () => D.divisions.find(d => d.id === S.driver);
 const buildsOf = () => D.bases.flatMap(b => b.builds.map(x => ({...x, base: b})));
 const key = b => b.family + ' ' + b.model;
 
 // rows of the environment this engine and driver can be asked
 function pool() {
-  const e = engine();
-  return env().rows.filter(r => r.d === S.driver && (e.managed ? r.e === e.id : r.a === 1));
+  return env().rows.filter(r => r.d === S.driver);
 }
 function modelsHere() { return new Set(pool().map(r => r.f + ' ' + r.m)); }
 function chosen() {
@@ -268,7 +267,7 @@ function recipeText() {
   const here = [...modelsHere()], picked = buildsOf().map(key).filter(k => S.models.has(k) && here.includes(k));
   const lines = ['jbench-recipe/1', `engine: ${S.engine} (track ${S.track})`, `driver: ${S.driver}`];
   lines.push(S.preset ? `preset: ${S.preset}` : 'tasks: ' + sp.map(s => s.task).join(', '));
-  lines.push('models: ' + (picked.length === here.length && engine().managed ? 'all' : picked.join(', ')));
+  lines.push('models: ' + (picked.length === here.length ? 'all' : picked.join(', ')));
   lines.push('id: r1-' + sha256(pyJson(what)).slice(0, 8));
   return lines.join('\n');
 }
@@ -279,12 +278,10 @@ function seg(node, items, current, set) {
 }
 function fixState() {
   const e = engine();
-  if (!(S.track in e.tracks)) S.track = e.managed ? 'exact' : 'custom';
-  if (!e.managed && S.track === 'exact') S.track = 'custom';
+  if (!(S.track in e.tracks)) S.track = 'exact';
   if (S.driver !== 'plain' && S.engine !== 'strata') S.driver = 'plain';
   const here = modelsHere();
   for (const m of [...S.models]) if (!here.has(m)) S.models.delete(m);
-  if (!e.managed && S.models.size > 1) S.models = new Set([[...S.models][0]]);
   const tasksHere = new Set(pool().map(r => r.t));
   for (const k of [...S.tasks.keys()]) if (!tasksHere.has(k)) { S.tasks.delete(k); S.preset = null; }
 }
@@ -310,11 +307,8 @@ function draw() {
   $('env-info').textContent = `${env().id} · VRAM ${hw.gpu_vram_gib ?? '?'} GiB · RAM ${hw.ram_gib ?? '?'} GiB · drafters: ${(env().drafters || []).join(', ')}`;
 
   // 2 engine and track
-  $('engines').replaceChildren(...D.engines.map(e => el('button', {class: 'card' + (e.id === S.engine ? ' on' : ''), onclick: () => { S.engine = e.id; draw(); }},
-    el('div', {class: 't'}, e.label), el('p', {class: 'd'}, rich(L(e.about))),
-    el('div', {class: 'tags'}, el('span', {class: 'tag ' + (e.managed ? 'g' : 'w')}, t(e.managed ? 'managed' : 'attach')),
-      e.pin ? el('span', {class: 'tag'}, 'pin ' + e.pin.version) : ''))));
-  $('tracks').replaceChildren(el('span', {class: 'small'}, t('track') + ':'), ...Object.keys(engine().tracks).filter(k => engine().managed || k === 'custom')
+  $('engines').textContent = engine().label;
+  $('tracks').replaceChildren(el('span', {class: 'small'}, t('track') + ':'), ...Object.keys(engine().tracks)
     .map(k => el('button', {class: 'btn' + (k === S.track ? ' on' : ''), onclick: () => { S.track = k; draw(); }}, k)));
   const ap = (engine().approximations || []).map(a => `${a.option}: exact = ${a.exact}; default = ${a.default}`).join(' / ');
   $('track-info').textContent = t('t' + S.track) + (ap ? '  —  ' + ap : '');
@@ -331,17 +325,17 @@ function draw() {
   // 4 models
   const here = modelsHere(), memGb = ((env().hardware.ram_gib || 0) + (env().hardware.gpu_vram_gib || 0)) * 1.073741824;
   $('model-buttons').replaceChildren(
-    el('button', {class: 'btn', onclick: () => { S.models = engine().managed ? new Set(here) : new Set([...here].slice(0, 1)); draw(); }}, t('all')),
+    el('button', {class: 'btn', onclick: () => { S.models = new Set(here); draw(); }}, t('all')),
     el('button', {class: 'btn', onclick: () => { S.models.clear(); draw(); }}, t('none')),
-    el('span', {class: 'small'}, engine().managed ? '' : t('one')));
+    el('span', {class: 'small'}, ''));
   const body = [el('tr', {class: 'head'}, el('th', {}, ''), el('th', {}, t('colmodel')), el('th', {class: 'num'}, t('colsize')), el('th', {class: 'num'}, t('colmem')))];
   for (const b of D.bases) {
     body.push(el('tr', {class: 'base'}, el('td', {colspan: 4}, `${b.label}  ·  tokenizer ${b.tokenizer}${b.thinking ? '' : '  ·  thinking off only'}`)));
     for (const x of b.builds) {
       const k = key(x), ok = here.has(k);
       body.push(el('tr', {class: ok ? '' : 'dis'},
-        el('td', {}, el('input', {type: engine().managed ? 'checkbox' : 'radio', name: 'm', id: 'm-' + k, checked: S.models.has(k), disabled: !ok,
-          onchange: ev => { if (!engine().managed) S.models.clear(); if (ev.target.checked) S.models.add(k); else S.models.delete(k); draw(); }})),
+        el('td', {}, el('input', {type: 'checkbox', name: 'm', id: 'm-' + k, checked: S.models.has(k), disabled: !ok,
+          onchange: ev => { if (ev.target.checked) S.models.add(k); else S.models.delete(k); draw(); }})),
         el('td', {}, el('label', {for: 'm-' + k}, `${x.family} ${x.display || x.model}`), el('span', {class: 'small'}, (D.i18n_roles?.[x.role]?.[S.lang]) || x.role)),
         el('td', {class: 'num'}, x.size_gb.toFixed(1) + ' GB'),
         el('td', {class: 'num'}, ok ? (memGb ? el('span', {class: 'tag ' + (x.size_gb < memGb ? 'g' : 'w')}, Math.round(100 * x.size_gb / memGb) + '%') : '') : el('span', {class: 'small'}, t('notfor')))));
@@ -357,7 +351,7 @@ function draw() {
     el('span', {class: 'small', style: 'flex-basis:100%'}, S.preset ? L(D.presets.find(p => p.id === S.preset).about) : ''));
   $('tasks').replaceChildren(...D.tasks.filter(x => tasksHere.has(x.id)).map(x => {
     const rows = mine.filter(r => r.t === x.id), on = S.tasks.has(x.id), fx = [...new Set(havePool.filter(r => r.t === x.id).map(r => r.fx))];
-    const envsDone = D.envs.filter(e => e.rows.some(r => r.t === x.id && r.e === (engine().managed ? S.engine : 'strata') && r.done)).length;
+    const envsDone = D.envs.filter(e => e.rows.some(r => r.t === x.id && r.e === S.engine && r.done)).length;
     const p = fx.map(f => D.prompts[f] ? `── ${f}${D.prompts[f].tokens ? ` (${D.prompts[f].tokens} tokens)` : ''}\n${D.prompts[f].text}${D.prompts[f].cut ? ' … ' + t('cut') : ''}` : '').filter(Boolean).join('\n\n');
     return el('div', {class: 'card' + (on ? ' on' : ''), onclick: () => { if (on) S.tasks.delete(x.id); else S.tasks.set(x.id, 'all'); S.preset = null; draw(); }},
       el('div', {class: 't'}, el('span', {class: 'sw', style: `background:${taskColor(x.id)}`}), L(x.label)),
@@ -424,7 +418,7 @@ const nav = (navigator.language || 'ja').slice(0, 2); S.lang = LANGS.includes(na
 const q = new URLSearchParams(location.hash.slice(1));
 if (q.get('lang') && LANGS.includes(q.get('lang'))) S.lang = q.get('lang');
 S.env = Math.max(0, D.envs.findIndex(e => q.get('env') ? e.id === q.get('env') : e.local));
-if (q.get('engine') && D.engines.some(e => e.id === q.get('engine'))) S.engine = q.get('engine');
+
 const pickRef = () => { const here = modelsHere(); S.models = new Set(env().ref && here.has(env().ref) ? [env().ref] : [...here].slice(0, 1)); };
 pickRef();
 setPreset('standard');

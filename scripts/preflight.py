@@ -143,7 +143,7 @@ def bench_checks(steps, env_id):
     check('fixtures: every case of the selected steps has its prompt file', not missing, ', '.join(missing))
     models = list(dict.fromkeys((r['family'], r['model']) for r in rows))
     card = str(envs.gpu_index(cfg))              # the environment's card: the runner launches on it alone (--gpu)
-    if engine_id == engines.DEFAULT:
+    if engine_id == 'strata':
         bad = []
         for fam, model in models:
             why = own_build.state(fam, model) if own_build.own(fam, model) else \
@@ -230,13 +230,13 @@ def bench_checks(steps, env_id):
         # another engine: what its adapter can check without starting it (it is here, its models are on disk, ...)
         eng = engines.get(engine_id, gpu=int(card), track=settings.get('track'), dry=True,
                           run_dir=Path(os.environ.get('BENCH_ENGINE_HOME') or ROOT / 'run-status'),
-                          **{k: settings.get(k) for k in ('engine_url', 'engine_path', 'engine_note')})
+                          engine_path=settings.get('engine_path'))
         for what, ok, detail in eng.preflight(models):
             check(what, ok, detail)
     # the engine's newest release (AGENTS.md 2.2): a run on an older version only when the user chose it
     upd = engines.get(engine_id, gpu=int(card), track=settings.get('track'), dry=True,
                       run_dir=Path(os.environ.get('BENCH_ENGINE_HOME') or ROOT / 'run-status'),
-                      **{k: settings.get(k) for k in ('engine_url', 'engine_path', 'engine_note')}).update_check()
+                      engine_path=settings.get('engine_path')).update_check()
     if upd is not None:
         keep = settings.get('engine_outdated_ok')
         if upd['error']:
@@ -271,7 +271,7 @@ def bench_checks(steps, env_id):
         check('no other Strata engine is running', not pids, f'PIDs: {pids}')
     chrome = shutil.which('google-chrome') or shutil.which('chromium')
     check('headless Chrome for game screenshots', chrome, 'not found')
-    disk_checks(models if engine_id == engines.DEFAULT else [])
+    disk_checks(models if engine_id == 'strata' else [])
 
 
 def harness_checks(div):
@@ -309,7 +309,7 @@ def smoke(env_id):
     case = min(cand, key=lambda r: sizes.get((r['family'], r['model']), 1e9))
     run_dir = envs.run_dir(env_id, 'test-preflight', 'plain')
     rc, out = run([sys.executable, 'scripts/bench_runner.py', '--run-id', 'test-preflight', '--steps', '1', '--env', env_id,
-                   '--ids', case['id'], '--engine', engine_id], timeout=1800, cwd=ROOT,
+                   '--ids', case['id']], timeout=1800, cwd=ROOT,
                   env={**os.environ, 'BENCH_DIVISION': 'plain', 'BENCH_ENGINE_HOME': str(run_dir)})
     s = run_dir / 'cases' / case['id'] / 'summary.json'
     ok = s.exists() and json.loads(s.read_text()).get('status') == 'done'
@@ -331,7 +331,7 @@ def main():
     a = ap.parse_args()
     env_id = None
     if a.phase in ('acquire', 'all'):
-        if (config.load().get('engine') or engines.DEFAULT) == engines.DEFAULT:
+        if (config.load().get('engine') or engines.DEFAULT) == 'strata':
             acquire_checks()
         else:
             import acquire     # another engine: what its adapter says the run needs (scripts/acquire.py check)
